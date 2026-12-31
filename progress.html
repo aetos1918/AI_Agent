@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress Tracker — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="assets/css/platform.css">
+<style>
+.prog-hero{background:linear-gradient(135deg,#161b22,#0d1117);border:1px solid var(--border);border-radius:12px;padding:32px;margin-bottom:28px;position:relative;overflow:hidden}
+.prog-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(63,185,80,.1) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.prog-hero h1{font-size:26px;background:linear-gradient(90deg,#3fb950,#58a6ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-box .num{font-size:26px;font-weight:900;line-height:1}
+.stat-box .lbl{font-size:10.5px;color:var(--text2);margin-top:5px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.stat-box:nth-child(1) .num{color:#3fb950}
+.stat-box:nth-child(2) .num{color:#58a6ff}
+.stat-box:nth-child(3) .num{color:#ffa657}
+.stat-box:nth-child(4) .num{color:#d2a8ff}
+.stat-box:nth-child(5) .num{color:#e3b341}
+.vol-section{background:var(--bg2);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:16px}
+.vol-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bg3);cursor:pointer;user-select:none;transition:background .15s}
+.vol-header:hover{background:var(--bg4)}
+.vol-header-left{display:flex;align-items:center;gap:12px}
+.vol-num-badge{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.vol-title{font-size:14px;font-weight:700}
+.vol-chapters-count{font-size:11px;color:var(--text2);margin-top:1px}
+.vol-header-right{display:flex;align-items:center;gap:12px}
+.vol-pct{font-size:12px;font-weight:700;color:var(--text2)}
+.vol-mini-bar{width:80px;height:6px;background:var(--bg);border-radius:4px;overflow:hidden}
+.vol-mini-fill{height:100%;border-radius:4px;transition:width .4s}
+.vol-toggle-icon{font-size:12px;color:var(--text3);transition:transform .2s}
+.vol-toggle-icon.open{transform:rotate(90deg)}
+.vol-chapters{display:none;padding:8px 0}
+.vol-chapters.open{display:block}
+.ch-row{display:flex;align-items:center;padding:9px 18px;border-bottom:1px solid var(--border);gap:12px;transition:background .1s}
+.ch-row:last-child{border-bottom:none}
+.ch-row:hover{background:rgba(88,166,255,.04)}
+.ch-status{font-size:14px;flex-shrink:0;width:20px;text-align:center}
+.ch-info{flex:1}
+.ch-name{font-size:13px;font-weight:600;color:var(--text)}
+.ch-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.ch-badges{display:flex;gap:5px;align-items:center}
+.ch-link{color:var(--accent);text-decoration:none;font-size:11.5px;font-weight:600;padding:3px 10px;border:1px solid rgba(88,166,255,.3);border-radius:5px;transition:all .15s;white-space:nowrap}
+.ch-link:hover{background:rgba(88,166,255,.1)}
+.ch-link.locked{color:var(--text3);border-color:var(--border);cursor:default;pointer-events:none}
+.mark-btn{padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text2);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.mark-btn:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.mark-btn.done{background:rgba(63,185,80,.15);color:#3fb950;border-color:rgba(63,185,80,.4);cursor:default}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:28px}
+.proj-track-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:18px;position:relative;overflow:hidden}
+.proj-track-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.p1b::before{background:linear-gradient(90deg,#3fb950,#58a6ff)}
+.p2b::before{background:linear-gradient(90deg,#58a6ff,#d2a8ff)}
+.p3b::before{background:linear-gradient(90deg,#d2a8ff,#ffa657)}
+.p4b::before{background:linear-gradient(90deg,#ffa657,#f78166)}
+.p5b::before{background:linear-gradient(90deg,#f78166,#e3b341)}
+.proj-status-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.backup-section{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:24px}
+.backup-section h3{margin-top:0;margin-bottom:14px;font-size:15px;display:flex;align-items:center;gap:8px}
+.backup-actions{display:flex;gap:10px;flex-wrap:wrap}
+.backup-btn{padding:9px 18px;border-radius:7px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:7px}
+.backup-btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.backup-btn.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
+.backup-btn.primary:hover{background:#79bcff}
+.revision-schedule-section{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:24px}
+.rev-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.rev-table th{background:var(--bg3);color:var(--accent);padding:8px 12px;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border)}
+.rev-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.rev-table tr:last-child td{border-bottom:none}
+.rev-table tr:hover td{background:rgba(88,166,255,.04)}
+.rev-due{color:#f85149;font-weight:700}
+.rev-today{color:#ffa657;font-weight:700}
+.rev-future{color:var(--text3)}
+.rev-done-cell{color:#3fb950}
+.session-log{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:24px}
+.session-entry{padding:12px 0;border-bottom:1px solid var(--border);display:flex;gap:16px}
+.session-entry:last-child{border-bottom:none}
+.session-date{font-size:11px;color:var(--text3);min-width:80px;padding-top:2px}
+.session-content .session-title{font-size:13px;font-weight:600;color:var(--text)}
+.session-content .session-detail{font-size:12px;color:var(--text2);margin-top:3px}
+.overall-bar-section{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:24px}
+.overall-bar-section h3{margin-top:0;margin-bottom:16px}
+.vol-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.vol-bar-label{font-size:12px;color:var(--text2);min-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vol-bar-track{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.vol-bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.vol-bar-pct{font-size:11px;color:var(--text3);min-width:30px;text-align:right}
+</style>
+</head>
+<body data-chapter-id="progress">
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Progress Tracker</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <a class="nav-link active" href="progress.html"><span class="nav-icon">📊</span> Progress Tracker</a>
+    <a class="nav-link" href="setup.html"><span class="nav-icon">⚙️</span> Environment Setup</a>
+    <a class="nav-link" href="revision.html"><span class="nav-icon">🔁</span> Revision Planner</a>
+    <div class="nav-section">Volume 1 — LLM Foundations</div>
+    <a class="nav-link" href="vol1/ch01_llm_fundamentals.html" data-chapter-id="v1c1"><span class="nav-icon">📖</span> Ch 1: LLM Fundamentals <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch02_transformer_architecture.html" data-chapter-id="v1c2"><span class="nav-icon">🏗️</span> Ch 2: Transformer Architecture <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch03_tokenization_attention.html" data-chapter-id="v1c3"><span class="nav-icon">🔤</span> Ch 3: Tokenization & Attention <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch04_llm_apis.html" data-chapter-id="v1c4"><span class="nav-icon">🔌</span> Ch 4: LLM APIs in Python <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch05_prompt_engineering.html" data-chapter-id="v1c5"><span class="nav-icon">✏️</span> Ch 5: Prompt Engineering <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch06_structured_outputs.html" data-chapter-id="v1c6"><span class="nav-icon">📋</span> Ch 6: Structured Outputs <span class="nav-progress np-lock">—</span></a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">📊 Progress Tracker</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️ Settings</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div><div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div></div>
+</div>
+
+<div id="search-modal">
+  <div class="search-panel">
+    <div class="search-panel-header"><span>🔍</span><input class="search-panel-input" placeholder="Search..."><button id="close-search" class="tb-btn">✕</button></div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<!-- HERO -->
+<div class="prog-hero">
+  <h1>📊 Your Learning Progress</h1>
+  <p style="color:var(--text2);font-size:14px;margin-bottom:16px">Track every chapter, project, quiz, and revision session. Progress is saved to your browser automatically.</p>
+  <div style="background:rgba(63,185,80,.06);border:1px solid rgba(63,185,80,.2);border-radius:8px;padding:14px 18px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px">
+      <span style="font-weight:700;color:var(--text)">Overall Curriculum Progress</span>
+      <span id="overall-progress-text" style="color:var(--text2)">0/36 chapters</span>
+    </div>
+    <div class="progress-wrap" style="height:12px">
+      <div class="progress-bar" id="overall-progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-box">
+    <div class="num" id="stat-chapters-done">0</div>
+    <div class="lbl">Chapters Done</div>
+  </div>
+  <div class="stat-box">
+    <div class="num" id="stat-chapters-total">36</div>
+    <div class="lbl">Total Chapters</div>
+  </div>
+  <div class="stat-box">
+    <div class="num" id="stat-quizzes-done">0</div>
+    <div class="lbl">Quizzes Taken</div>
+  </div>
+  <div class="stat-box">
+    <div class="num" id="stat-bookmarks">0</div>
+    <div class="lbl">Bookmarks</div>
+  </div>
+  <div class="stat-box">
+    <div class="num" id="stat-streak">0d</div>
+    <div class="lbl">Study Streak</div>
+  </div>
+</div>
+
+<!-- VOLUME PROGRESS BARS -->
+<div class="overall-bar-section">
+  <h3 style="color:var(--accent)">📈 Progress by Volume</h3>
+  <div id="volume-bars">
+    <!-- Generated by JavaScript -->
+  </div>
+</div>
+
+<!-- BACKUP / RESTORE -->
+<div class="backup-section">
+  <h3>💾 Progress Backup &amp; Restore</h3>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Your progress is saved in browser localStorage. Export a backup file to preserve it across browsers or devices.</p>
+  <div class="backup-actions">
+    <button class="backup-btn primary" onclick="AIEM.exportProgress()">⬇️ Export Progress Backup</button>
+    <label class="backup-btn" style="cursor:pointer">
+      ⬆️ Import Progress Backup
+      <input type="file" accept=".json" style="display:none" onchange="AIEM.importProgress(this.files[0])">
+    </label>
+    <button class="backup-btn" onclick="confirmResetProgress()">🗑️ Reset All Progress</button>
+  </div>
+</div>
+
+<!-- CHAPTER-BY-CHAPTER PROGRESS -->
+<h2 style="margin-bottom:16px">📚 Chapter Progress</h2>
+
+<!-- Volume 1 -->
+<div class="vol-section" id="vol-section-1">
+  <div class="vol-header" onclick="toggleVolSection(1)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(88,166,255,.15);color:#58a6ff">V1</div>
+      <div>
+        <div class="vol-title">Volume 1 — LLM Foundations</div>
+        <div class="vol-chapters-count">6 chapters · ~4 weeks</div>
+      </div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol1-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol1-mini" style="width:0%;background:#58a6ff"></div></div>
+      <span class="vol-toggle-icon" id="vol1-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters open" id="vol1-chapters">
+    <div class="ch-row" id="ch-row-v1c1">
+      <div class="ch-status" id="ch-status-v1c1">⬜</div>
+      <div class="ch-info">
+        <div class="ch-name">Chapter 1: LLM Fundamentals</div>
+        <div class="ch-meta">Tokens · Temperature · Context Windows · API Calls · Multi-turn Chat · Streaming</div>
+      </div>
+      <div class="ch-badges">
+        <span class="tag tag-hybrid">Hybrid</span>
+        <a href="vol1/ch01_llm_fundamentals.html" class="ch-link">Read →</a>
+        <button class="mark-btn" id="mark-v1c1" onclick="toggleChapter('v1c1', this)">Mark Done</button>
+      </div>
+    </div>
+    <div class="ch-row">
+      <div class="ch-status">🔒</div>
+      <div class="ch-info">
+        <div class="ch-name">Chapter 2: Transformer Architecture</div>
+        <div class="ch-meta">Self-attention · Multi-head attention · Feed-forward layers · Positional encoding</div>
+      </div>
+      <div class="ch-badges">
+        <span class="tag tag-offline">Offline</span>
+        <a href="vol1/ch02_transformer_architecture.html" class="ch-link locked">Coming Soon</a>
+      </div>
+    </div>
+    <div class="ch-row">
+      <div class="ch-status">🔒</div>
+      <div class="ch-info">
+        <div class="ch-name">Chapter 3: Tokenization &amp; Attention</div>
+        <div class="ch-meta">BPE tokenization · Attention visualization · Context window math · tiktoken</div>
+      </div>
+      <div class="ch-badges">
+        <span class="tag tag-offline">Offline</span>
+        <a href="vol1/ch03_tokenization_attention.html" class="ch-link locked">Coming Soon</a>
+      </div>
+    </div>
+    <div class="ch-row">
+      <div class="ch-status">🔒</div>
+      <div class="ch-info">
+        <div class="ch-name">Chapter 4: LLM APIs in Python</div>
+        <div class="ch-meta">Gemini · Groq · Claude · OpenAI · LangChain interface · Provider abstraction</div>
+      </div>
+      <div class="ch-badges">
+        <span class="tag tag-online">Online</span>
+        <a href="vol1/ch04_llm_apis.html" class="ch-link locked">Coming Soon</a>
+      </div>
+    </div>
+    <div class="ch-row">
+      <div class="ch-status">🔒</div>
+      <div class="ch-info">
+        <div class="ch-name">Chapter 5: Prompt Engineering</div>
+        <div class="ch-meta">Zero-shot · Few-shot · Chain-of-thought · System prompt design · Prompt versioning</div>
+      </div>
+      <div class="ch-badges">
+        <span class="tag tag-online">Online</span>
+        <a href="vol1/ch05_prompt_engineering.html" class="ch-link locked">Coming Soon</a>
+      </div>
+    </div>
+    <div class="ch-row">
+      <div class="ch-status">🔒</div>
+      <div class="ch-info">
+        <div class="ch-name">Chapter 6: Structured Outputs</div>
+        <div class="ch-meta">Pydantic v2 · JSON mode · Output parsers · Schema enforcement · Retry strategies</div>
+      </div>
+      <div class="ch-badges">
+        <span class="tag tag-online">Online</span>
+        <a href="vol1/ch06_structured_outputs.html" class="ch-link locked">Coming Soon</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Volume 2 -->
+<div class="vol-section" id="vol-section-2">
+  <div class="vol-header" onclick="toggleVolSection(2)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(63,185,80,.15);color:#3fb950">V2</div>
+      <div>
+        <div class="vol-title">Volume 2 — Embeddings &amp; Vector DBs</div>
+        <div class="vol-chapters-count">3 chapters · ~2 weeks</div>
+      </div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol2-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol2-mini" style="width:0%;background:#3fb950"></div></div>
+      <span class="vol-toggle-icon" id="vol2-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol2-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 7: Embeddings Deep Dive</div><div class="ch-meta">Dense vectors · Cosine similarity · Embedding models · Visualization</div></div><div class="ch-badges"><span class="tag tag-hybrid">Hybrid</span><a href="vol2/ch07_embeddings.html" class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 8: Semantic Search</div><div class="ch-meta">ANN algorithms · Similarity metrics · BM25 vs semantic · Hybrid retrieval</div></div><div class="ch-badges"><span class="tag tag-hybrid">Hybrid</span><a href="vol2/ch08_semantic_search.html" class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 9: Vector Databases</div><div class="ch-meta">ChromaDB · FAISS · Qdrant · CRUD ops · Metadata filtering · Persistence</div></div><div class="ch-badges"><span class="tag tag-offline">Offline</span><a href="vol2/ch09_vector_databases.html" class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<!-- Volume 3 -->
+<div class="vol-section" id="vol-section-3">
+  <div class="vol-header" onclick="toggleVolSection(3)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(210,168,255,.15);color:#d2a8ff">V3</div>
+      <div><div class="vol-title">Volume 3 — RAG Systems</div><div class="vol-chapters-count">3 chapters · ~3 weeks</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol3-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol3-mini" style="width:0%;background:#d2a8ff"></div></div>
+      <span class="vol-toggle-icon" id="vol3-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol3-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 10: RAG Fundamentals</div><div class="ch-meta">Load · Chunk · Embed · Index · Retrieve · Generate · Citations</div></div><div class="ch-badges"><span class="tag tag-hybrid">Hybrid</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 11: Advanced RAG</div><div class="ch-meta">Hybrid search · Reranking · HyDE · Multi-query · Parent document retriever</div></div><div class="ch-badges"><span class="tag tag-hybrid">Hybrid</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 12: RAG Evaluation</div><div class="ch-meta">RAGAS · Faithfulness · Answer relevancy · Context recall · LLM-as-judge</div></div><div class="ch-badges"><span class="tag tag-online">Online</span><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<!-- Volume 4 -->
+<div class="vol-section" id="vol-section-4">
+  <div class="vol-header" onclick="toggleVolSection(4)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(255,166,87,.15);color:#ffa657">V4</div>
+      <div><div class="vol-title">Volume 4 — FastAPI &amp; Async Python</div><div class="vol-chapters-count">3 chapters · ~2 weeks</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol4-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol4-mini" style="width:0%;background:#ffa657"></div></div>
+      <span class="vol-toggle-icon" id="vol4-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol4-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 13: Async Python</div><div class="ch-meta">async/await · Event loops · asyncio · Concurrent API calls · aiohttp</div></div><div class="ch-badges"><span class="tag tag-offline">Offline</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 14: FastAPI AI Services</div><div class="ch-meta">Routes · Pydantic v2 · Dependency injection · Background tasks · Health checks</div></div><div class="ch-badges"><span class="tag tag-offline">Offline</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 15: Streaming &amp; SSE</div><div class="ch-meta">Server-Sent Events · StreamingResponse · LLM token streaming · WebSockets</div></div><div class="ch-badges"><span class="tag tag-offline">Offline</span><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<!-- Volume 5 -->
+<div class="vol-section" id="vol-section-5">
+  <div class="vol-header" onclick="toggleVolSection(5)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(247,129,102,.15);color:#f78166">V5</div>
+      <div><div class="vol-title">Volume 5 — AI Agents</div><div class="vol-chapters-count">6 chapters · ~5 weeks</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol5-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol5-mini" style="width:0%;background:#f78166"></div></div>
+      <span class="vol-toggle-icon" id="vol5-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol5-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 16: Agent Fundamentals</div><div class="ch-meta">ReAct pattern · Reason + Act loop · Agent vs chains · Tool selection</div></div><div class="ch-badges"><span class="tag tag-online">Online</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 17: Tool Calling</div><div class="ch-meta">@tool decorator · Custom tools · Built-in tools · Tool schemas · Error handling</div></div><div class="ch-badges"><span class="tag tag-online">Online</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 18: LangChain Agents</div><div class="ch-meta">create_react_agent · AgentExecutor · Multi-tool agents · Agent memory</div></div><div class="ch-badges"><span class="tag tag-online">Online</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 19: LangGraph Workflows</div><div class="ch-meta">StateGraph · Nodes · Edges · Conditional routing · Checkpointing · Human-in-loop</div></div><div class="ch-badges"><span class="tag tag-online">Online</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 20: Agent Memory</div><div class="ch-meta">Conversation memory · Entity memory · Summary memory · Long-term persistence</div></div><div class="ch-badges"><span class="tag tag-offline">Offline</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 21: Multi-Agent Systems</div><div class="ch-meta">Agent orchestration · Supervisor patterns · Parallel agents · Communication protocols</div></div><div class="ch-badges"><span class="tag tag-online">Online</span><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<!-- Volumes 6-10 collapsed by default -->
+<div class="vol-section" id="vol-section-6">
+  <div class="vol-header" onclick="toggleVolSection(6)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(121,192,255,.15);color:#79c0ff">V6</div>
+      <div><div class="vol-title">Volume 6 — MCP &amp; Integration</div><div class="vol-chapters-count">2 chapters · ~1 week</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol6-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol6-mini" style="width:0%;background:#79c0ff"></div></div>
+      <span class="vol-toggle-icon" id="vol6-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol6-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 22: MCP Protocol</div><div class="ch-meta">Model Context Protocol · MCP client · Filesystem server · GitHub server</div></div><div class="ch-badges"><span class="tag tag-offline">Offline</span><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 23: Building MCP Servers</div><div class="ch-meta">Python MCP server · Custom tools · Security considerations · LangGraph integration</div></div><div class="ch-badges"><span class="tag tag-offline">Offline</span><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<div class="vol-section" id="vol-section-7">
+  <div class="vol-header" onclick="toggleVolSection(7)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(86,211,100,.15);color:#56d364">V7</div>
+      <div><div class="vol-title">Volume 7 — Security, Eval &amp; Observability</div><div class="vol-chapters-count">4 chapters · ~3 weeks</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol7-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol7-mini" style="width:0%;background:#56d364"></div></div>
+      <span class="vol-toggle-icon" id="vol7-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol7-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 24: LLM Security</div><div class="ch-meta">Threat model · Input validation · Output sanitization · Sensitive data</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 25: Prompt Injection Defense</div><div class="ch-meta">Attack types · Detection · Guardrails · Sandboxing · Input filtering</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 26: Model Evaluation</div><div class="ch-meta">Benchmarks · Custom eval datasets · A/B testing · LangSmith experiments</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 27: Observability</div><div class="ch-meta">LangSmith traces · Phoenix dashboards · Latency profiling · Cost tracking</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<div class="vol-section" id="vol-section-8">
+  <div class="vol-header" onclick="toggleVolSection(8)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(227,179,65,.15);color:#e3b341">V8</div>
+      <div><div class="vol-title">Volume 8 — Fine-tuning</div><div class="vol-chapters-count">2 chapters · ~2 weeks</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol8-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol8-mini" style="width:0%;background:#e3b341"></div></div>
+      <span class="vol-toggle-icon" id="vol8-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol8-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 28: Fine-tuning Fundamentals</div><div class="ch-meta">When to fine-tune · SFT · Dataset preparation · Training loop · Colab GPU</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 29: LoRA &amp; QLoRA</div><div class="ch-meta">Parameter-efficient fine-tuning · Rank decomposition · 4-bit quantization</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<div class="vol-section" id="vol-section-9">
+  <div class="vol-header" onclick="toggleVolSection(9)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(88,166,255,.15);color:#58a6ff">V9</div>
+      <div><div class="vol-title">Volume 9 — Production &amp; Deployment</div><div class="vol-chapters-count">5 chapters · ~3 weeks</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol9-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol9-mini" style="width:0%;background:#58a6ff"></div></div>
+      <span class="vol-toggle-icon" id="vol9-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol9-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 30: Docker for AI</div><div class="ch-meta">Dockerfile · Docker Compose · FastAPI container · Qdrant container</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 31: CI/CD</div><div class="ch-meta">GitHub Actions · Automated tests · Build · Push · Deploy pipeline</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 32: Production Deployment</div><div class="ch-meta">Render · Railway · HuggingFace Spaces · Environment variables · Health checks</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 33: Cost &amp; Latency</div><div class="ch-meta">Token optimization · Caching · Batching · Model selection trade-offs</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 34: AI System Design</div><div class="ch-meta">Architecture patterns · Scaling · Fallbacks · Multi-provider design</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<div class="vol-section" id="vol-section-10">
+  <div class="vol-header" onclick="toggleVolSection(10)">
+    <div class="vol-header-left">
+      <div class="vol-num-badge" style="background:rgba(63,185,80,.15);color:#3fb950">V10</div>
+      <div><div class="vol-title">Volume 10 — Interview Preparation</div><div class="vol-chapters-count">2 chapters · ~1 week</div></div>
+    </div>
+    <div class="vol-header-right">
+      <span class="vol-pct" id="vol10-pct">0%</span>
+      <div class="vol-mini-bar"><div class="vol-mini-fill" id="vol10-mini" style="width:0%;background:#3fb950"></div></div>
+      <span class="vol-toggle-icon" id="vol10-toggle">▶</span>
+    </div>
+  </div>
+  <div class="vol-chapters" id="vol10-chapters">
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 35: Interview Preparation</div><div class="ch-meta">60+ Q&A · LLM concepts · RAG · Agents · Behavioral questions · Portfolio tips</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+    <div class="ch-row"><div class="ch-status">🔒</div><div class="ch-info"><div class="ch-name">Chapter 36: System Design Interviews</div><div class="ch-meta">AI system design patterns · RAG at scale · Agent architecture · Trade-off analysis</div></div><div class="ch-badges"><a class="ch-link locked">Coming Soon</a></div></div>
+  </div>
+</div>
+
+<!-- PORTFOLIO PROJECTS -->
+<h2 style="margin:28px 0 16px">🚀 Portfolio Projects</h2>
+<div class="proj-grid">
+  <div class="proj-track-card p1b">
+    <div class="proj-num" style="font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#3fb950;font-weight:700;margin-bottom:4px">Project 1 · Available Now</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:7px">🔬 LLM Log Analyzer</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Analyze test logs with LLMs. Structured output, Pydantic, retry logic, CLI tool.</div>
+    <div class="proj-status-row">
+      <a href="projects/p1_log_analyzer/README.html" style="color:var(--accent);font-size:12px;font-weight:600;text-decoration:none">View Project →</a>
+      <button class="mark-btn" id="mark-p1" onclick="toggleProject('p1', this)">Mark Done</button>
+    </div>
+  </div>
+  <div class="proj-track-card p2b">
+    <div class="proj-num" style="font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#58a6ff;font-weight:700;margin-bottom:4px">Project 2 · Coming Soon</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:7px;color:var(--text2)">📄 Document Q&amp;A RAG</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px">PDF ingestion, ChromaDB, Gemini embeddings, citation-aware answers.</div>
+    <div class="proj-status-row"><span style="font-size:11px;color:var(--text3)">Unlocks after Ch 10</span></div>
+  </div>
+  <div class="proj-track-card p3b">
+    <div class="proj-num" style="font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#d2a8ff;font-weight:700;margin-bottom:4px">Project 3 · Coming Soon</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:7px;color:var(--text2)">🏛️ Knowledge Base API</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px">FastAPI + hybrid search + reranking + SSE streaming.</div>
+    <div class="proj-status-row"><span style="font-size:11px;color:var(--text3)">Unlocks after Ch 15</span></div>
+  </div>
+  <div class="proj-track-card p4b">
+    <div class="proj-num" style="font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#ffa657;font-weight:700;margin-bottom:4px">Project 4 · Coming Soon</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:7px;color:var(--text2)">🤖 AI Engineering Agent</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px">LangGraph + MCP + custom tools + multi-step automation.</div>
+    <div class="proj-status-row"><span style="font-size:11px;color:var(--text3)">Unlocks after Ch 23</span></div>
+  </div>
+  <div class="proj-track-card p5b">
+    <div class="proj-num" style="font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#f78166;font-weight:700;margin-bottom:4px">Project 5 · Coming Soon</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:7px;color:var(--text2)">🚀 Production AI Platform</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Full-stack: FastAPI + LangGraph + RAG + Docker + evaluation.</div>
+    <div class="proj-status-row"><span style="font-size:11px;color:var(--text3)">Unlocks after Ch 34</span></div>
+  </div>
+</div>
+
+<!-- SPACED REPETITION SCHEDULE -->
+<div class="revision-schedule-section">
+  <h3 style="margin-top:0;color:var(--accent4)">🔁 Spaced Repetition Schedule</h3>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:0">Review each chapter on Day 1, 3, 7, 14, and 30 after first reading. Reviewing without notes first, then checking, is essential.</p>
+  <table class="rev-table">
+    <thead><tr><th>Chapter</th><th>Last Studied</th><th>Next Review</th><th>Reviews Done</th><th>Status</th></tr></thead>
+    <tbody id="revision-table-body">
+      <tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">Complete chapters to populate your revision schedule.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SESSION LOG -->
+<div class="session-log">
+  <h3 style="margin-top:0;color:var(--accent5)">📅 Activity Log</h3>
+  <div id="session-log-entries">
+    <div style="text-align:center;color:var(--text3);font-size:13px;padding:20px">No activity recorded yet. Start reading Chapter 1 to begin your log.</div>
+  </div>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="assets/js/platform.js"></script>
+<script>
+// ── VOLUME SECTION TOGGLE ───────────────────────────────────────────
+function toggleVolSection(num) {
+  const chapters = document.getElementById('vol' + num + '-chapters');
+  const icon = document.getElementById('vol' + num + '-toggle');
+  if (!chapters) return;
+  const isOpen = chapters.classList.contains('open');
+  chapters.classList.toggle('open', !isOpen);
+  icon.classList.toggle('open', !isOpen);
+  icon.textContent = isOpen ? '▶' : '▼';
+}
+
+// Set Vol 1 icon to open state
+document.getElementById('vol1-toggle').textContent = '▼';
+document.getElementById('vol1-toggle').classList.add('open');
+
+// ── CHAPTER TOGGLE ──────────────────────────────────────────────────
+function toggleChapter(chapterId, btn) {
+  const isCompleted = AIEMasterclass.progress.completed && AIEMasterclass.progress.completed[chapterId];
+  if (isCompleted) return; // Can't unmark (by design — prevents accidental reset)
+  
+  AIEM.markChapterComplete(chapterId);
+  btn.textContent = '✓ Done';
+  btn.classList.add('done');
+  
+  const statusEl = document.getElementById('ch-status-' + chapterId);
+  if (statusEl) statusEl.textContent = '✅';
+  
+  updateAllStats();
+  scheduleRevisionForChapter(chapterId);
+  logActivity('Completed chapter: ' + chapterId);
+}
+
+function toggleProject(projectId, btn) {
+  if (!AIEMasterclass.progress.projects) AIEMasterclass.progress.projects = {};
+  AIEMasterclass.progress.projects[projectId] = new Date().toISOString();
+  saveProgress();
+  btn.textContent = '✓ Done';
+  btn.classList.add('done');
+  updateAllStats();
+}
+
+// ── STATS UPDATE ───────────────────────────────────────────────────
+function updateAllStats() {
+  const completed = Object.keys(AIEMasterclass.progress.completed || {});
+  document.getElementById('stat-chapters-done').textContent = completed.length;
+  
+  const quizzes = Object.keys(AIEMasterclass.progress.quizzes || {});
+  document.getElementById('stat-quizzes-done').textContent = quizzes.length;
+  
+  document.getElementById('stat-bookmarks').textContent = AIEMasterclass.bookmarks.length;
+  
+  updateVolumeBars();
+  updateProgressBars();
+  restoreCompletedState();
+  updateRevisionTable();
+}
+
+// ── VOLUME BARS ─────────────────────────────────────────────────────
+const VOLUME_DATA = {
+  1: { chapters: ['v1c1','v1c2','v1c3','v1c4','v1c5','v1c6'], color: '#58a6ff', title: 'Vol 1 — LLM Foundations' },
+  2: { chapters: ['v2c7','v2c8','v2c9'], color: '#3fb950', title: 'Vol 2 — Embeddings & Vector DBs' },
+  3: { chapters: ['v3c10','v3c11','v3c12'], color: '#d2a8ff', title: 'Vol 3 — RAG Systems' },
+  4: { chapters: ['v4c13','v4c14','v4c15'], color: '#ffa657', title: 'Vol 4 — FastAPI & Async' },
+  5: { chapters: ['v5c16','v5c17','v5c18','v5c19','v5c20','v5c21'], color: '#f78166', title: 'Vol 5 — AI Agents' },
+  6: { chapters: ['v6c22','v6c23'], color: '#79c0ff', title: 'Vol 6 — MCP & Integration' },
+  7: { chapters: ['v7c24','v7c25','v7c26','v7c27'], color: '#56d364', title: 'Vol 7 — Security & Eval' },
+  8: { chapters: ['v8c28','v8c29'], color: '#e3b341', title: 'Vol 8 — Fine-tuning' },
+  9: { chapters: ['v9c30','v9c31','v9c32','v9c33','v9c34'], color: '#58a6ff', title: 'Vol 9 — Production' },
+  10: { chapters: ['v10c35','v10c36'], color: '#3fb950', title: 'Vol 10 — Interview Prep' },
+};
+
+function updateVolumeBars() {
+  const barsContainer = document.getElementById('volume-bars');
+  if (!barsContainer) return;
+  
+  let html = '';
+  for (const [num, data] of Object.entries(VOLUME_DATA)) {
+    const done = data.chapters.filter(id => AIEMasterclass.progress.completed?.[id]).length;
+    const total = data.chapters.length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    html += `
+      <div class="vol-bar-row">
+        <div class="vol-bar-label">${data.title}</div>
+        <div class="vol-bar-track">
+          <div class="vol-bar-fill" style="width:${pct}%;background:${data.color}"></div>
+        </div>
+        <div class="vol-bar-pct">${done}/${total}</div>
+      </div>`;
+    
+    // Update volume section mini bars
+    const miniBar = document.getElementById('vol' + num + '-mini');
+    const pctEl = document.getElementById('vol' + num + '-pct');
+    if (miniBar) miniBar.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+  }
+  barsContainer.innerHTML = html;
+}
+
+function updateProgressBars() {
+  const totalChapters = 36;
+  const completed = Object.keys(AIEMasterclass.progress.completed || {}).length;
+  const pct = Math.round((completed / totalChapters) * 100);
+  
+  const bar = document.getElementById('overall-progress-bar');
+  const text = document.getElementById('overall-progress-text');
+  if (bar) bar.style.width = pct + '%';
+  if (text) text.textContent = `${completed}/${totalChapters} chapters (${pct}%)`;
+}
+
+// ── RESTORE COMPLETED STATE ─────────────────────────────────────────
+function restoreCompletedState() {
+  const completed = AIEMasterclass.progress.completed || {};
+  
+  for (const chapterId of Object.keys(completed)) {
+    const statusEl = document.getElementById('ch-status-' + chapterId);
+    const markBtn = document.getElementById('mark-' + chapterId);
+    
+    if (statusEl) statusEl.textContent = '✅';
+    if (markBtn) {
+      markBtn.textContent = '✓ Done';
+      markBtn.classList.add('done');
+    }
+  }
+  
+  // Projects
+  const projects = AIEMasterclass.progress.projects || {};
+  for (const pid of Object.keys(projects)) {
+    const btn = document.getElementById('mark-' + pid);
+    if (btn) {
+      btn.textContent = '✓ Done';
+      btn.classList.add('done');
+    }
+  }
+}
+
+// ── ACTIVITY LOG ───────────────────────────────────────────────────
+function logActivity(action) {
+  if (!AIEMasterclass.progress.activityLog) AIEMasterclass.progress.activityLog = [];
+  AIEMasterclass.progress.activityLog.unshift({
+    date: new Date().toISOString(),
+    action: action
+  });
+  // Keep last 50 entries
+  AIEMasterclass.progress.activityLog = AIEMasterclass.progress.activityLog.slice(0, 50);
+  saveProgress();
+  renderActivityLog();
+}
+
+function renderActivityLog() {
+  const container = document.getElementById('session-log-entries');
+  if (!container) return;
+  
+  const log = AIEMasterclass.progress.activityLog || [];
+  if (!log.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--text3);font-size:13px;padding:20px">No activity recorded yet.</div>';
+    return;
+  }
+  
+  container.innerHTML = log.slice(0, 20).map(entry => {
+    const date = new Date(entry.date);
+    const dateStr = date.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+    const timeStr = date.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+    return `
+      <div class="session-entry">
+        <div class="session-date">${dateStr}<br>${timeStr}</div>
+        <div class="session-content">
+          <div class="session-title">${entry.action}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── REVISION TABLE ─────────────────────────────────────────────────
+const CHAPTER_NAMES = {
+  'v1c1': 'Ch 1: LLM Fundamentals',
+  'v1c2': 'Ch 2: Transformer Architecture',
+  'v1c3': 'Ch 3: Tokenization & Attention',
+  'v1c4': 'Ch 4: LLM APIs in Python',
+  'v1c5': 'Ch 5: Prompt Engineering',
+  'v1c6': 'Ch 6: Structured Outputs',
+  'v2c7': 'Ch 7: Embeddings Deep Dive',
+  'v2c8': 'Ch 8: Semantic Search',
+  'v2c9': 'Ch 9: Vector Databases',
+  'v3c10': 'Ch 10: RAG Fundamentals',
+  'v3c11': 'Ch 11: Advanced RAG',
+  'v3c12': 'Ch 12: RAG Evaluation',
+  'v4c13': 'Ch 13: Async Python',
+  'v4c14': 'Ch 14: FastAPI AI Services',
+  'v4c15': 'Ch 15: Streaming & SSE',
+  'v5c16': 'Ch 16: Agent Fundamentals',
+  'v5c17': 'Ch 17: Tool Calling',
+  'v5c18': 'Ch 18: LangChain Agents',
+  'v5c19': 'Ch 19: LangGraph Workflows',
+  'v5c20': 'Ch 20: Agent Memory',
+  'v5c21': 'Ch 21: Multi-Agent Systems',
+  'v6c22': 'Ch 22: MCP Protocol',
+  'v6c23': 'Ch 23: Building MCP Servers',
+  'v7c24': 'Ch 24: LLM Security',
+  'v7c25': 'Ch 25: Prompt Injection Defense',
+  'v7c26': 'Ch 26: Model Evaluation',
+  'v7c27': 'Ch 27: Observability',
+  'v8c28': 'Ch 28: Fine-tuning Fundamentals',
+  'v8c29': 'Ch 29: LoRA & QLoRA',
+  'v9c30': 'Ch 30: Docker for AI',
+  'v9c31': 'Ch 31: CI/CD',
+  'v9c32': 'Ch 32: Production Deployment',
+  'v9c33': 'Ch 33: Cost & Latency',
+  'v9c34': 'Ch 34: AI System Design',
+  'v10c35': 'Ch 35: Interview Preparation',
+  'v10c36': 'Ch 36: System Design Interviews'
+};
+
+function scheduleRevisionForChapter(chapterId) {
+  AIEM.scheduleRevision(chapterId, CHAPTER_NAMES[chapterId] || chapterId);
+  updateRevisionTable();
+}
+
+function updateRevisionTable() {
+  const tbody = document.getElementById('revision-table-body');
+  if (!tbody) return;
+  
+  const schedule = AIEMasterclass.progress.revisionSchedule || {};
+  const entries = Object.entries(schedule);
+  
+  if (!entries.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">Complete chapters to populate your revision schedule.</td></tr>';
+    return;
+  }
+  
+  const now = new Date();
+  
+  tbody.innerHTML = entries
+    .sort((a, b) => new Date(a[1].next) - new Date(b[1].next))
+    .map(([id, data]) => {
+      const nextDate = new Date(data.next);
+      const lastDate = new Date(data.lastReview);
+      const isOverdue = nextDate < now;
+      const isToday = nextDate.toDateString() === now.toDateString();
+      
+      let statusClass = 'rev-future';
+      let statusText = 'Upcoming';
+      if (isOverdue) { statusClass = 'rev-due'; statusText = 'OVERDUE'; }
+      else if (isToday) { statusClass = 'rev-today'; statusText = 'DUE TODAY'; }
+      
+      return `<tr>
+        <td>${data.name || CHAPTER_NAMES[id] || id}</td>
+        <td>${lastDate.toLocaleDateString('en-US', {month:'short',day:'numeric'})}</td>
+        <td class="${statusClass}">${nextDate.toLocaleDateString('en-US', {month:'short',day:'numeric'})}</td>
+        <td>${data.reviews || 0} / 5</td>
+        <td class="${statusClass}">${statusText}</td>
+      </tr>`;
+    }).join('');
+}
+
+// ── RESET PROGRESS ─────────────────────────────────────────────────
+function confirmResetProgress() {
+  if (confirm('Reset ALL progress? This cannot be undone.\n\nThis will clear: completed chapters, quiz results, revision schedule, and activity log.\n\nBookmarks and notes will be preserved.')) {
+    AIEMasterclass.progress = {};
+    saveProgress();
+    updateAllStats();
+    renderActivityLog();
+    alert('Progress reset successfully. Bookmarks and notes are preserved.');
+  }
+}
+
+// ── STUDY STREAK ───────────────────────────────────────────────────
+function updateStreak() {
+  const log = AIEMasterclass.progress.activityLog || [];
+  if (!log.length) return;
+  
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  
+  const studiedToday = log.some(e => new Date(e.date).toDateString() === today);
+  const studiedYesterday = log.some(e => new Date(e.date).toDateString() === yesterday);
+  
+  if (!studiedToday && !studiedYesterday) {
+    AIEMasterclass.progress.streak = 0;
+  } else if (studiedToday) {
+    const lastStreak = AIEMasterclass.progress.streak || 0;
+    if (!studiedYesterday && lastStreak === 0) {
+      AIEMasterclass.progress.streak = 1;
+    }
+  }
+  
+  const streak = AIEMasterclass.progress.streak || 0;
+  const streakEl = document.getElementById('stat-streak');
+  if (streakEl) streakEl.textContent = streak + 'd';
+}
+
+// ── INITIALIZE PAGE ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  updateAllStats();
+  renderActivityLog();
+  updateStreak();
+  
+  // Check for revision reminders
+  const schedule = AIEMasterclass.progress.revisionSchedule || {};
+  const now = new Date();
+  const dueCount = Object.values(schedule).filter(d => new Date(d.next) <= now).length;
+  if (dueCount > 0) {
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:rgba(255,166,87,.12);border:1px solid rgba(255,166,87,.4);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#ffa657;display:flex;align-items:center;gap:10px';
+    banner.innerHTML = '<span style="font-size:18px">📚</span> <strong>' + dueCount + ' chapter(s)</strong> are due for revision today! Scroll down to the Revision Schedule.';
+    const hero = document.querySelector('.prog-hero');
+    if (hero) hero.insertAdjacentElement('afterend', banner);
+  }
+});
+</script>
+</body>
+</html>

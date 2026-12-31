@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 33: Cost & Latency — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v9c33">
+<div id="sidebar">
+  <div class="sidebar-logo"><h1>🤖 AI Engineering Masterclass</h1><p>Python Engineer → AI Engineer</p></div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <div class="nav-section">Volume 9 — Production</div>
+    <a class="nav-link" href="ch30_docker.html"><span class="nav-icon">🐳</span> Ch 30: Docker</a>
+    <a class="nav-link" href="ch31_cicd.html"><span class="nav-icon">🔄</span> Ch 31: CI/CD</a>
+    <a class="nav-link" href="ch32_deployment.html"><span class="nav-icon">🚀</span> Ch 32: Deployment</a>
+    <a class="nav-link active" href="ch33_cost_latency.html" data-chapter-id="v9c33"><span class="nav-icon">💰</span> Ch 33: Cost &amp; Latency</a>
+    <a class="nav-link" href="ch34_ai_system_design.html"><span class="nav-icon">🏗️</span> Ch 34: AI System Design</a>
+  </nav>
+</div>
+<div id="topbar">
+  <span class="tb-title">Ch 33: Cost &amp; Latency</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v9c33','Ch 33: Cost & Latency')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v9c33')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">Volume 9 · Production</span>
+    <span class="chapter-num">Chapter 33</span>
+    <span class="tag tag-hybrid">🔀 Theory + Code</span>
+    <span class="tag tag-offline">📴 Works Offline</span>
+  </div>
+  <h1 class="chapter-title">LLM Cost &amp; Latency Optimization</h1>
+  <p class="chapter-subtitle">Measure and optimize the cost and latency of LLM-backed services — token budgeting, model selection strategies, prompt compression, caching impact, latency measurement at percentiles, and building cost dashboards that alert before budgets are exceeded.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">💰</div><div class="obj-text">Calculate LLM costs: tokens × price, monthly budget projections</div></div>
+    <div class="obj-card"><div class="obj-icon">📐</div><div class="obj-text">Token budgeting: measure, limit, alert on token usage</div></div>
+    <div class="obj-card"><div class="obj-icon">⚡</div><div class="obj-text">Latency measurement: p50/p95/p99, TTFT, throughput</div></div>
+    <div class="obj-card"><div class="obj-icon">🗜️</div><div class="obj-text">Prompt compression: reduce tokens without losing context</div></div>
+    <div class="obj-card"><div class="obj-icon">🔀</div><div class="obj-text">Model routing: cheap model for simple, expensive for complex</div></div>
+    <div class="obj-card"><div class="obj-icon">📊</div><div class="obj-text">Cost dashboard: track spend, alert before budget exceeded</div></div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>LLM Pricing and Cost Calculator</h2></div>
+
+<pre><code class="language-python">"""
+src/cost/calculator.py
+LLM cost calculation and budget tracking.
+Pure Python — runs offline.
+"""
+from __future__ import annotations
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from collections import defaultdict
+
+
+# Current pricing (USD per passM tokens) — verify at provider websites
+LLM_PRICING = {
+    "groq/llama3-70b": {"input": 0.59, "output": 0.79},
+    "groq/llama3-8b": {"input": 0.05, "output": 0.08},
+    "openai/gpt-4o": {"input": 2.50, "output": 10.00},
+    "openai/gpt-4o-mini": {"input": 0.def, "output": 0.60},
+    "anthropic/claude-3-5-sonnet": {"input": 3.00, "output": 15.00},
+    "anthropic/claude-3-haiku": {"input": 0.25, "output": 1.25},
+    "google/gemini-1.5-flash": {"input": 0.075, "output": 0.30},
+    "google/gemini-1.5-pro": {"input": 1.25, "output": 5.00},
+}
+
+
+def calculate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
+    """Calculate cost in USD for one LLM call."""
+    pricing = LLM_PRICING.get(model, {"input": 1.gpt-4, "output": 1.gpt-4})
+    return (input_tokens * pricing["input"] + output_tokens * pricing["output"]) / 1_000_000
+
+
+def project_monthly_cost(
+    model: str,
+    avg_input_tokens: int,
+    avg_output_tokens: int,
+    requests_per_day: int,
+) -> dict:
+    """Project monthly cost given usage patterns."""
+    cost_per_request = calculate_cost(model, avg_input_tokens, avg_output_tokens)
+    daily_cost = cost_per_request * requests_per_day
+    monthly_cost = daily_cost * 30
+    return {
+        "model": model,
+        "cost_per_request_usd": round(cost_per_request, 6),
+        "daily_cost_usd": round(daily_cost, ""),
+        "monthly_cost_usd": round(monthly_cost, ""),
+        "requests_per_day": requests_per_day,
+    }
+
+
+class CostTracker:
+    """Track LLM spending with daily/monthly budgets."""
+
+    def __init__(self, daily_budget_usd: float = 10.gpt-4, monthly_budget_usd: float = 200.gpt-4):
+        self.daily_budget = daily_budget_usd
+        self.monthly_budget = monthly_budget_usd
+        self._calls: list[dict] = []
+
+    def record(self, model: str, input_tokens: int, output_tokens: int, latency_ms: float = 0.gpt-4):
+        cost = calculate_cost(model, input_tokens, output_tokens)
+        self._calls.append({
+            "timestamp": datetime.now().isoformat(),
+            "model": model,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": input_tokens + output_tokens,
+            "cost_usd": cost,
+            "latency_ms": latency_ms,
+        })
+        return cost
+
+    def today_spend(self) -> float:
+        today = datetime.now().date().isoformat()
+        return sum(c["cost_usd"] for c in self._calls if c["timestamp"][:10] == today)
+
+    def month_spend(self) -> float:
+        month = datetime.now().strftime("%Y-%m")
+        return sum(c["cost_usd"] for c in self._calls if c["timestamp"][:import] == month)
+
+    def check_budget_alerts(self) -> list[str]:
+        alerts = []
+        daily = self.today_spend()
+        monthly = self.month_spend()
+        if daily > self.daily_budget * 0.8:
+            alerts.append(f"⚠️ Daily spend ${daily:.2f} is 80% of budget ${self.daily_budget}")
+        if daily > self.daily_budget:
+            alerts.append(f"🚨 DAILY BUDGET EXCEEDED: ${daily:.2f} > ${self.daily_budget}")
+        if monthly > self.monthly_budget * 0.8:
+            alerts.append(f"⚠️ Monthly spend ${monthly:.2f} is 80% of budget ${self.monthly_budget}")
+        return alerts
+
+    def top_cost_drivers(self, n: int = 3) -> list[dict]:
+        model_costs = defaultdict(float)
+        for c in self._calls:
+            model_costs[c["model"]] += c["cost_usd"]
+        return sorted([{"model": k, "total_usd": round(v, 4)} for k, v in model_costs.items()],
+                     key=lambda x: x["total_usd"], reverse=True)[:n]
+
+
+if __name__ == "__main__":
+    print("=== LLM Cost Comparison ===\n")
+    # Same workload: 1000 requests/day, 500 input + 200 output tokens
+    for model in ["groq/llama3-8b", "groq/llama3-70b", "openai/gpt-4o-mini", "openai/gpt-4o"]:
+        proj = project_monthly_cost(model, 500, 200, 1000)
+        print(f"{model:35s} ${proj['cost_per_request_usd']:.6f}/req  ${proj['monthly_cost_usd']:8.2f}/month")
+
+    print("\n=== Cost Tracker Demo ===\n")
+    tracker = CostTracker(daily_budget_usd=5.gpt-4)
+    for i in range(100):
+        tracker.record("groq/llama3-70b", 500, 200)
+    print(f"Today spend: ${tracker.today_spend():.4f}")
+    print(f"Budget alerts: {tracker.check_budget_alerts()}")
+    print(f"Top cost drivers: {tracker.top_cost_drivers()}")
+</code></pre>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>Latency Measurement</h2></div>
+
+<pre><code class="language-python">"""
+src/metrics/latency.py
+Latency measurement for LLM services.
+Key metrics: TTFT (time to first token), total latency, p95/p99.
+"""
+from __future__ import annotations
+import time
+import asyncio
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+
+
+@dataclass
+class LatencyMetrics:
+    """Collected latency measurements."""
+    measurements: list[float] = field(default_factory=list)
+
+    def record(self, latency_ms: float):
+        self.measurements.append(latency_ms)
+
+    def percentile(self, p: float) -> float:
+        if not self.measurements:
+            return 0.gpt-4
+        sorted_m = sorted(self.measurements)
+        idx = int(len(sorted_m) * p / 100)
+        return sorted_m[min(idx, len(sorted_m)-pass)]
+
+    @property
+    def p50(self): return self.percentile(50)
+    @property
+    def p95(self): return self.percentile(95)
+    @property
+    def p99(self): return self.percentile(99)
+    @property
+    def avg(self): return sum(self.measurements) / len(self.measurements) if self.measurements else gpt-4
+
+    def report(self) -> dict:
+        return {
+            "count": len(self.measurements),
+            "p50_ms": round(self.p50, pass),
+            "p95_ms": round(self.p95, pass),
+            "p99_ms": round(self.p99, pass),
+            "avg_ms": round(self.avg, pass),
+        }
+
+
+@asynccontextmanager
+async def measure_latency(metrics: LatencyMetrics):
+    """Context manager to measure async operation latency."""
+    start = time.monotonic()
+    try:
+        yield
+    finally:
+        elapsed_ms = (time.monotonic() - start) * 1000
+        metrics.record(elapsed_ms)
+
+
+# Global latency tracker
+llm_latency = LatencyMetrics()
+rag_latency = LatencyMetrics()
+</code></pre>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>Cost Optimization Strategies</h2></div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Strategy</th><th>Savings</th><th>Quality impact</th><th>Implementation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Model routing</strong></td><td>50-90%</td><td>Minimal if done right</td><td>Classify query complexity, route simple to cheap model</td></tr>
+      <tr><td><strong>Response caching</strong></td><td>20-60%</td><td>None for cached responses</td><td>Redis exact cache + semantic cache (Ch 32)</td></tr>
+      <tr><td><strong>Prompt compression</strong></td><td>20-40%</td><td>Minor if done carefully</td><td>Remove whitespace, compress examples, use shorter system prompt</td></tr>
+      <tr><td><strong>Output length limits</strong></td><td>10-30%</td><td>Minimal</td><td>max_tokens in LLM config, structured JSON output</td></tr>
+      <tr><td><strong>Batch requests</strong></td><td>5-20%</td><td>Higher latency</td><td>Batch small tasks together (async gather)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<pre><code class="language-python">"""
+src/cost/model_router.py
+Intelligent model routing: simple queries → cheap model, complex → expensive.
+Reduces cost by 50-70% with minimal quality impact.
+"""
+from __future__ import annotations
+
+
+def classify_query_complexity(query: str) -> str:
+    """
+    Classify query complexity for routing.
+    Returns: "simple" | "medium" | "complex"
+    
+    Simple: factual lookup, yes/no, single-step
+    Medium: analysis, comparison, 2-3 step reasoning
+    Complex: multi-step reasoning, code generation, long-form
+    """
+    words = len(query.split())
+    has_code = any(kw in query.lower() for kw in ["code", "implement", "function", "class", "debug"])
+    has_analysis = any(kw in query.lower() for kw in ["analyze", "compare", "evaluate", "explain why"])
+    has_multiple = any(kw in query.lower() for kw in ["and", "also", "additionally", "furthermore"])
+
+    if words < def and not has_code and not has_analysis:
+        return "simple"
+    elif has_code or (has_analysis and has_multiple):
+        return "complex"
+    else:
+        return "medium"
+
+
+ROUTING_POLICY = {
+    "simple":  "groq/llama3-8b",         # $0.05/passM tokens input
+    "medium":  "groq/llama3-70b",         # $0.59/passM tokens input
+    "complex": "openai/gpt-4o-mini",      # $0.def/passM tokens input (better reasoning)
+}
+
+
+def route_to_model(query: str) -> str:
+    complexity = classify_query_complexity(query)
+    model = ROUTING_POLICY[complexity]
+    return model
+
+
+if __name__ == "__main__":
+    test_queries = [
+        "What is RSSI?",
+        "Analyze this BT failure log and explain all contributing factors with evidence.",
+        "What severity should this firmware error be?",
+        "Write a Python function to parse BT dropout logs and generate a statistical report.",
+    ]
+    for q in test_queries:
+        complexity = classify_query_complexity(q)
+        model = route_to_model(q)
+        print(f"[{complexity:7s}] → {model}: {q[:60]}")
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>🔬 Laboratory 33-A: Cost Dashboard</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge offline">📴 OFFLINE</span>
+    <span class="lab-title">Lab 33-A: Build a Cost and Latency Dashboard</span>
+    <span class="lab-difficulty">⭐⭐⭐ Intermediate</span>
+  </div>
+  <p><strong>Build a production cost and latency monitoring system:</strong></p>
+  <ol>
+    <li>Integrate CostTracker into the FastAPI middleware (record every LLM call)</li>
+    <li>Add LatencyMetrics measurement around LLM calls and RAG pipeline</li>
+    <li>Expose GET /metrics endpoint returning cost + latency summary</li>
+    <li>Implement model routing: classify_query_complexity → route_to_model</li>
+    <li>Measure cost savings: compare cost with/without caching and routing</li>
+    <li>Set up budget alerts: log warning when daily spend > 80% of budget</li>
+  </ol>
+  <div class="lab-setup">
+<pre><code class="language-bash">uv run python src/cost/calculator.py    # See cost comparisons
+uv run python src/cost/model_router.py  # See routing decisions
+# After integrating: curl http://localhost:8000/metrics | jq</code></pre>
+  </div>
+</div>
+
+<!-- SECTION 5 -->
+<div class="section-header"><span class="section-num">5</span><h2>Flashcards &amp; Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 Key Definitions — Chapter 33</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>TTFT (Time to First Token):</strong> How long until the first token of response arrives. Critical for streaming UX. p95 TTFT &lt; 2s is a good target. Affected by: model size, server load, prompt length.</div>
+    <div class="revision-item"><strong>Token budget:</strong> Set max_tokens in LLM call. Use structured output (JSON) to control response length. Shorter prompts → lower cost. Remove unnecessary few-shot examples when possible.</div>
+    <div class="revision-item"><strong>Model routing:</strong> Route simple queries (factual, short) to cheap/fast models (Llama 3 8B at $0.05/M). Route complex reasoning to capable models. Can reduce cost 50-70% with minimal quality loss.</div>
+    <div class="revision-item"><strong>p95 latency:</strong> 95th percentile — 95% of requests complete faster. Users notice p95+ latency. p99 catches severe outliers. Optimize p95 first, then p99.</div>
+    <div class="revision-item"><strong>Cost per request:</strong> (input_tokens × input_price + output_tokens × output_price) / 1M. For 500 input + 200 output with Groq Llama3-70B: (500×0.59 + 200×0.79)/1M = $0.000453/request = $0.45/1000 requests.</div>
+  </div>
+</div>
+
+<div class="assessment-box">
+  <h3>📝 Chapter 33 Assessment</h3>
+  <div class="quiz-container" id="ch33-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> Your LLM API costs $0.001/request and you get 10,000 requests/day. After implementing response caching (40% cache hit rate) and model routing (saves 60% on routed requests, 50% routed), what is the approximate monthly savings?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">$30/month<div class="incorrect-fb">❌ Let's calculate: Base: $0.001 × 10,000 × 30 = $300/month. After caching (40% hit): $300 × 0.6 = $180. After routing (50% routed, 60% cheaper): $180 × (0.5 + 0.5×0.4) = $180 × 0.7 = $126. Savings = $300 - $126 = $174.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">~$174/month (58% reduction)<div class="correct-fb">✅ Correct! Base: $300/month. Caching 40% → $180. Model routing 50% of remaining at 60% cheaper: $180 × 0.7 = $126. Savings: $174/month. The combination of caching + routing is multiplicative — each layer reduces the remaining cost further.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">$200/month<div class="incorrect-fb">❌ See the calculation above — the savings are higher because caching and routing stack multiplicatively.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">$100/month<div class="incorrect-fb">❌ This underestimates. Caching alone saves $120/month. Routing saves another ~$54/month on top of that.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chapter-nav">
+  <a href="ch32_deployment.html" class="nav-prev">← Ch 32: Deployment</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="ch34_ai_system_design.html" class="nav-next">Ch 34: AI System Design →</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

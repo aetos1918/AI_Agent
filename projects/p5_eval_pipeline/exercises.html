@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Exercises | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.level-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;margin-right:8px;}
+.level-1{background:rgba(63,185,80,.2);color:#3fb950;border:1px solid rgba(63,185,80,.4);}
+.level-2{background:rgba(255,166,87,.2);color:#ffa657;border:1px solid rgba(255,166,87,.4);}
+.level-3{background:rgba(248,81,73,.2);color:#f85149;border:1px solid rgba(248,81,73,.4);}
+.exercise-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;}
+.hint-box{background:#1a1a0d;border:1px solid #bb8009;border-radius:6px;padding:10px 14px;margin:12px 0;font-size:12px;color:#e3b341;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:12px;}
+.check-list li::before{content:"☐ ";color:#58a6ff;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item active">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>✏️ Exercises</h1>
+<p>Three levels of exercises plus the capstone independent challenge. Solutions in <a href="solutions.html">solutions.html</a>.</p>
+
+<h2>Level 1 — Guided</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-1">Level 1</span> Exercise 1.1 — Add a /version Endpoint</h3>
+  <p>Add a <code>GET /version</code> endpoint that returns the platform version, Python version, and environment name. No auth required.</p>
+  <div class="hint-box"><strong>Hint:</strong> <code>import sys; sys.version</code> for Python version. Use <code>get_settings().app_version</code> and <code>get_settings().environment</code>.</div>
+  <ul class="check-list"><li>GET /version returns 200</li><li>Response includes version, python_version, environment</li><li>Test added and passes</li></ul>
+</div>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-1">Exercise 1.2 — Add a 5th Evaluation Metric</h3>
+  <p>Add a <code>answer_completeness</code> metric that measures what fraction of ground truth keywords appear in the generated answer.</p>
+  <div class="hint-box"><strong>Hint:</strong> <code>|ground_truth_keywords ∩ answer_keywords| / |ground_truth_keywords|</code>. Add to EvalMetrics model and RAGEvaluator.evaluate_sample().</div>
+  <ul class="check-list"><li>EvalMetrics has answer_completeness field</li><li>compute_answer_completeness() implemented</li><li>Test for new metric passes</li></ul>
+</div>
+
+<h2>Level 2 — Partial Scaffolding</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-2">Level 2</span> Exercise 2.1 — Add Per-Key Rate Limiting</h3>
+  <p>Upgrade the rate limiter from per-IP to per-API-key. This prevents clients with many IPs from bypassing the rate limit.</p>
+  <pre>class RateLimiter:
+    def check(self, key: str) -> bool:
+        # TODO: use api_key as the rate limit key instead of client_ip
+        ...
+
+# In check_rate_limit dependency:
+# Change: client_ip = request.client.host
+# To:     api_key = ...  (from X-API-Key header)</pre>
+  <ul class="check-list"><li>Rate limiting uses API key, not IP</li><li>Test: same key gets rate limited</li><li>Test: different keys have independent limits</li></ul>
+</div>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-2">Exercise 2.2 — Add Prometheus-style Metrics Export</h3>
+  <p>Add a <code>GET /metrics/prometheus</code> endpoint that returns metrics in Prometheus text format (no library needed).</p>
+  <pre># Prometheus text format:
+# # HELP platform_requests_total Total HTTP requests
+# # TYPE platform_requests_total counter
+# platform_requests_total 42
+# platform_avg_latency_ms 150.3
+
+@app.get("/metrics/prometheus")
+async def prometheus_metrics(...):
+    snap = metrics.snapshot()
+    # TODO: format as Prometheus text</pre>
+  <ul class="check-list"><li>Endpoint returns Content-Type: text/plain</li><li>Metrics in correct Prometheus format</li><li>Test verifies format</li></ul>
+</div>
+
+<h2>Level 3 — Capstone Challenge</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-3">Capstone</span> Independent Challenge — Add a New Feature End-to-End</h3>
+  <p>Design and implement a <code>POST /api/v1/compare</code> endpoint that evaluates and compares two different RAG configurations on the same question set.</p>
+
+  <h3>Requirements:</h3>
+  <ol>
+    <li>Accept: list of questions + config_a (retrieval mode, top_k) + config_b</li>
+    <li>For each question: run search with both configs, generate answers</li>
+    <li>Evaluate both answer sets with RAGEvaluator</li>
+    <li>Return: side-by-side comparison of all 4 metrics per config</li>
+    <li>Return: winner per metric (A or B or tie)</li>
+    <li>Write Pydantic models for request and response</li>
+    <li>Write 3 tests: basic comparison, same config returns tie, empty questions 422</li>
+    <li>Update /docs to show new endpoint</li>
+  </ol>
+
+  <ul class="check-list">
+    <li>Pydantic models created</li>
+    <li>Endpoint implemented</li>
+    <li>Comparison logic correct</li>
+    <li>All 3 tests pass</li>
+    <li>No changes to existing tests</li>
+    <li>Visible in /docs</li>
+  </ul>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# Docker Compose for Production AI Engineering Platform
+#
+# Services:
+#   platform  - FastAPI application
+#   (optional) qdrant - vector database (uncomment for production)
+#
+# Usage:
+#   docker compose up           # Start all services
+#   docker compose up --build   # Rebuild + start
+#   docker compose down         # Stop all services
+#
+# Default API key: dev-key-123
+# Access: http://localhost:8000/docs
+
+version: "3.9"
+
+services:
+  platform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ai-platform:latest
+    container_name: ai-platform
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=AI Engineering Platform
+      - ENVIRONMENT=development
+      - LOG_LEVEL=INFO
+      - AUTH_ENABLED=true
+      - API_KEYS=dev-key-123,test-key-456
+      - RATE_LIMIT_ENABLED=true
+      - RATE_LIMIT_PER_MINUTE=60
+      - VECTOR_STORE_TYPE=mock
+      # Uncomment for real providers:
+      # - GEMINI_API_KEY=${GEMINI_API_KEY}
+      # - GROQ_API_KEY=${GROQ_API_KEY}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    volumes:
+      - platform_data:/app/.vectorstore
+
+  # Uncomment to use Qdrant vector database:
+  # qdrant:
+  #   image: qdrant/qdrant:latest
+  #   container_name: qdrant
+  #   ports:
+  #     - "6333:6333"
+  #   volumes:
+  #     - qdrant_data:/qdrant/storage
+
+volumes:
+  platform_data:
+  # qdrant_data:

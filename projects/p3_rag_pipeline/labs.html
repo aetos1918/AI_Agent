@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3: Labs 1–8 | Knowledge Base API</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.lab-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:22px;margin-bottom:28px;}
+.lab-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.lab-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:20px;}
+.lab-title{font-size:16px;font-weight:700;color:#e6edf3;}
+.lab-meta{font-size:11px;color:#8b949e;margin-left:auto;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:12px;}
+.check-list li::before{content:"☐ ";color:#58a6ff;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P3</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P3: Knowledge Base API</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item active">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🧪 Hands-On Labs: Knowledge Base API</h1>
+<p>Eight guided labs building the complete Knowledge Base API from a bare FastAPI skeleton to a production-grade hybrid RAG service.</p>
+
+<div class="info-box">
+  <strong>Prerequisites:</strong> Navigate to <code>projects/p3_rag_pipeline/app</code> and install:
+  <pre style="margin:6px 0 0;background:transparent;border:none;padding:0">uv venv && source .venv/bin/activate
+uv pip install fastapi uvicorn pydantic python-dotenv python-multipart pytest httpx</pre>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 1</span>
+    <span class="lab-title">Create a Basic FastAPI Application</span>
+    <span class="lab-meta">~30 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Start the existing app and explore the auto-generated documentation.</p>
+  <pre>cd projects/p3_rag_pipeline/app
+uvicorn knowledge_api.app:app --reload --port 8000</pre>
+  <h4>Explore</h4>
+  <ul>
+    <li>Open <code>http://localhost:8000/docs</code> — Swagger UI with all endpoints</li>
+    <li>Open <code>http://localhost:8000/redoc</code> — ReDoc alternative</li>
+    <li>Try: <code>curl http://localhost:8000/health</code></li>
+    <li>Try: <code>curl http://localhost:8000/metrics</code></li>
+  </ul>
+  <h4>Examine the lifespan pattern</h4>
+  <pre>@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # Startup: runs before first request
+    app.state.app_state = AppState(persist_dir=".chroma_db_p3")
+    yield
+    # Shutdown: runs after last request
+    app.state.app_state.shutdown()</pre>
+  <ul class="check-list">
+    <li>Server starts without errors</li>
+    <li>/health returns {"status": "healthy"}</li>
+    <li>/docs shows all endpoints with schemas</li>
+    <li>lifespan startup message visible in logs</li>
+  </ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 2</span>
+    <span class="lab-title">Document Ingestion Endpoints</span>
+    <span class="lab-meta">~45 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Ingest text content and an uploaded file, then verify they appear in the document list.</p>
+  <pre># Ingest text via JSON
+curl -X POST http://localhost:8000/api/v1/documents/ingest \
+  -H "Content-Type: application/json" \
+  -d '{
+    "content": "FastAPI is a modern, fast web framework for building APIs with Python. It uses Pydantic for validation and generates OpenAPI docs automatically.",
+    "title": "FastAPI Overview",
+    "source": "fastapi_intro.txt",
+    "chunk_size": 100,
+    "chunk_overlap": 20
+  }'
+
+# List documents
+curl http://localhost:8000/api/v1/documents
+
+# Try duplicate detection
+curl -X POST http://localhost:8000/api/v1/documents/ingest \
+  -H "Content-Type: application/json" \
+  -d '{"content": "FastAPI is a modern, fast web framework for building APIs with Python. It uses Pydantic for validation and generates OpenAPI docs automatically.", "source": "fastapi_intro.txt"}'
+# already_indexed should be true</pre>
+  <ul class="check-list">
+    <li>POST /documents/ingest returns 201 with doc_id and chunk_count</li>
+    <li>GET /documents shows the indexed document</li>
+    <li>Duplicate ingestion returns already_indexed: true</li>
+    <li>Too-short content returns 422</li>
+  </ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 3</span>
+    <span class="lab-title">Vector (Semantic) Retrieval</span>
+    <span class="lab-meta">~30 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Use the semantic search mode and inspect similarity scores.</p>
+  <pre># First, ingest the sample document
+curl -X POST http://localhost:8000/api/v1/documents/ingest \
+  -H "Content-Type: application/json" \
+  -d @- &lt;&lt;'EOF'
+{
+  "content": "RAG is Retrieval-Augmented Generation. It combines document retrieval with language model generation. Embeddings represent text as dense vectors. Cosine similarity measures vector closeness.",
+  "source": "rag_intro.txt",
+  "chunk_size": 80, "chunk_overlap": 10
+}
+EOF
+
+# Semantic search
+curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What is RAG?", "mode": "semantic", "top_k": 3}'</pre>
+  <p>Examine: scores, citations, retrieval_mode in the response.</p>
+  <ul class="check-list">
+    <li>Semantic search returns results with 0.0–1.0 scores</li>
+    <li>Results are ranked by score (highest first)</li>
+    <li>retrieval_mode is "semantic" in the response</li>
+  </ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 4</span>
+    <span class="lab-title">BM25 Keyword Search</span>
+    <span class="lab-meta">~30 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Compare BM25 keyword search vs semantic search on the same query.</p>
+  <pre># BM25 search
+curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "RAG retrieval", "mode": "bm25", "top_k": 3}'
+
+# Compare with semantic
+curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "RAG retrieval", "mode": "semantic", "top_k": 3}'</pre>
+  <p>Notice: BM25 excels at exact keyword matches. Try a proper noun query and see which mode finds it:</p>
+  <pre>curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "RAG", "mode": "bm25"}' | python -m json.tool</pre>
+  <ul class="check-list">
+    <li>BM25 mode returns results</li>
+    <li>Scores are normalised 0–1</li>
+    <li>BM25 finds exact term "RAG" reliably</li>
+  </ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 5</span>
+    <span class="lab-title">Hybrid Retrieval with RRF</span>
+    <span class="lab-meta">~45 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Compare all three retrieval modes on the same query and document set.</p>
+  <pre># Run the same query in all three modes
+for MODE in semantic bm25 hybrid; do
+  echo "=== Mode: $MODE ==="
+  curl -s -X POST http://localhost:8000/api/v1/search \
+    -H "Content-Type: application/json" \
+    -d "{\"query\": \"RAG embeddings retrieval\", \"mode\": \"$MODE\", \"top_k\": 3}" \
+    | python -m json.tool | grep -E '"rank"|"score"|"mode"'
+done</pre>
+  <p>Experiment with semantic_weight:</p>
+  <pre>curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "RAG", "mode": "hybrid", "semantic_weight": 0.8}'</pre>
+  <ul class="check-list">
+    <li>All three modes return valid results</li>
+    <li>Hybrid merges from both retrievers</li>
+    <li>reranked flag is true when rerank: true</li>
+    <li>semantic_weight shifts the balance</li>
+  </ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 6</span>
+    <span class="lab-title">Reranking</span>
+    <span class="lab-meta">~30 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Compare search results with and without reranking.</p>
+  <pre># With reranking (default: true)
+curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "how does RAG work?", "mode": "hybrid", "rerank": true}'
+
+# Without reranking
+curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "how does RAG work?", "mode": "hybrid", "rerank": false}'</pre>
+  <p>The mock reranker uses Jaccard similarity between query tokens and chunk tokens. It blends: <code>0.4 * original_score + 0.6 * jaccard</code>. With a real cross-encoder, install: <code>uv pip install sentence-transformers</code></p>
+  <ul class="check-list">
+    <li>reranked: true in response when rerank=true</li>
+    <li>Rank order may change after reranking</li>
+    <li>Scores are recalculated by reranker</li>
+  </ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 7</span>
+    <span class="lab-title">SSE Streaming with /ask/stream</span>
+    <span class="lab-meta">~45 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Consume the SSE streaming endpoint and parse individual events.</p>
+  <pre># Stream a question (pipe through cat to see events as they arrive)
+curl -N -X POST http://localhost:8000/api/v1/ask/stream \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is RAG?"}' | head -50</pre>
+
+  <h4>Parse events in Python:</h4>
+  <pre>import requests
+
+resp = requests.post(
+    "http://localhost:8000/api/v1/ask/stream",
+    json={"question": "What is RAG?"},
+    stream=True,
+)
+answer_tokens = []
+for line in resp.iter_lines():
+    line = line.decode() if isinstance(line, bytes) else line
+    if line.startswith("event: sources"):
+        print("Sources event received")
+    elif line.startswith("data: ") and answer_tokens or not line.startswith("event:"):
+        if not line.startswith("event:") and not line.startswith("data: {"):
+            if line.startswith("data: "):
+                answer_tokens.append(line[6:])
+    elif line.startswith("event: done"):
+        print(f"Answer: {''.join(answer_tokens)}")
+        print("Done!")</pre>
+  <ul class="check-list">
+    <li>Response Content-Type is text/event-stream</li>
+    <li>event: sources arrives first</li>
+    <li>event: token arrives for each word</li>
+    <li>event: done arrives last with metadata</li>
+  </ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 8</span>
+    <span class="lab-title">API Integration Tests</span>
+    <span class="lab-meta">~45 min</span>
+  </div>
+  <h4>Objective</h4>
+  <p>Run the existing test suite and understand the TestClient + dependency override pattern.</p>
+  <pre>cd projects/p3_rag_pipeline/app
+python -m pytest tests/ -v
+
+# Run a specific test class
+python -m pytest tests/test_api.py::TestBM25Search -v
+
+# Run tests matching a name
+python -m pytest tests/ -k "stream" -v
+
+# See coverage
+uv pip install pytest-cov
+python -m pytest tests/ --cov=knowledge_api --cov-report=term-missing</pre>
+  <h4>Add a new test</h4>
+  <p>Add this test to <code>tests/test_api.py</code> in the <code>TestIngestion</code> class:</p>
+  <pre>def test_ingest_multiple_docs_all_appear_in_list(self, client):
+    for i in range(3):
+        client.post("/api/v1/documents/ingest", json={
+            "content": f"Document number {i} about RAG and retrieval systems.",
+            "source": f"doc_{i}.txt",
+        })
+    data = client.get("/api/v1/documents").json()
+    assert data["total"] == 3</pre>
+  <ul class="check-list">
+    <li>All existing tests pass</li>
+    <li>New test passes</li>
+    <li>TestClient uses dependency override (no real HTTP)</li>
+    <li>Tests are isolated (each gets fresh state)</li>
+  </ul>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

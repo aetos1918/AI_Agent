@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Architecture | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.module-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;margin-bottom:12px;}
+.module-name{font-family:monospace;font-size:14px;color:#58a6ff;font-weight:700;margin-bottom:4px;}
+.module-desc{font-size:13px;color:#8b949e;margin-bottom:6px;}
+.module-key{font-size:12px;color:#8b949e;}
+.module-key strong{color:#e6edf3;}
+.decision-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #d2a8ff;border-radius:8px;padding:14px;margin-bottom:12px;}
+.decision-card h4{color:#d2a8ff;margin:0 0 6px;font-size:14px;}
+.decision-card p{font-size:12px;color:#8b949e;margin:0;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item active">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🏛️ Architecture</h1>
+<p>System design, module interactions, and production patterns for the AI Engineering Platform.</p>
+
+<h2>High-Level Architecture</h2>
+<pre>
+Client (curl / browser / httpx)
+           │
+           ▼
+┌──────────────────────────────────────────┐
+│          FastAPI Application             │
+│                                          │
+│  ┌──────────────┐  ┌──────────────────┐  │
+│  │ Observability│  │ Security         │  │
+│  │ Middleware   │  │ (auth + rate     │  │
+│  │ (request ID, │  │  limiting)       │  │
+│  │  timing)     │  │                  │  │
+│  └──────────────┘  └──────────────────┘  │
+│                                          │
+│  ┌──────────────────────────────────┐    │
+│  │   Route Handlers                 │    │
+│  │   /health  /metrics              │    │
+│  │   /api/v1/documents              │    │
+│  │   /api/v1/search                 │    │
+│  │   /api/v1/ask (SSE)              │    │
+│  │   /api/v1/evaluate               │    │
+│  └──────────────┬───────────────────┘    │
+└─────────────────┼────────────────────────┘
+                  │ Depends(get_platform)
+                  ▼
+┌─────────────────────────────────────┐
+│          PlatformState              │
+│                                     │
+│  ┌────────────────────────────────┐ │
+│  │  RAGPipeline                   │ │
+│  │  ├── BM25Index                 │ │
+│  │  ├── MockVectorStore           │ │
+│  │  ├── MockEmbedder              │ │
+│  │  └── chunk_text() / ask()      │ │
+│  └────────────────────────────────┘ │
+│                                     │
+│  ┌────────────────────────────────┐ │
+│  │  RAGEvaluator                  │ │
+│  │  ├── faithfulness              │ │
+│  │  ├── answer_relevance          │ │
+│  │  ├── context_recall            │ │
+│  │  └── context_precision         │ │
+│  └────────────────────────────────┘ │
+└─────────────────────────────────────┘
+</pre>
+
+<h2>Module Responsibilities</h2>
+
+<div class="module-card">
+  <div class="module-name">config.py</div>
+  <div class="module-desc">All configuration via Pydantic Settings (env vars + .env file). Offline defaults for all fields.</div>
+  <div class="module-key"><strong>Key:</strong> Settings class, get_settings() cached singleton, api_key_set, is_offline property</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">models.py</div>
+  <div class="module-desc">All Pydantic request/response models. Used by FastAPI for validation + OpenAPI schema generation.</div>
+  <div class="module-key"><strong>Key:</strong> IngestRequest, SearchRequest, AskRequest, EvalRequest/Response, HealthResponse, MetricsSnapshot</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">rag.py</div>
+  <div class="module-desc">Complete RAG pipeline: text chunking, MOCK embedding, BM25 index, in-memory vector store, RRF fusion, mock LLM generator.</div>
+  <div class="module-key"><strong>Key:</strong> RAGPipeline, BM25Index, MockEmbedder, MockVectorStore, rrf_fuse(), mock_generate()</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">evaluation.py</div>
+  <div class="module-desc">RAGAS-inspired offline evaluation. 4 metrics using keyword overlap as LLM proxies.</div>
+  <div class="module-key"><strong>Key:</strong> RAGEvaluator, compute_faithfulness(), compute_answer_relevance(), compute_context_recall(), compute_context_precision()</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">observability.py</div>
+  <div class="module-desc">Request tracing (request ID via contextvars), metrics collector, cost tracker, structured logging.</div>
+  <div class="module-key"><strong>Key:</strong> MetricsCollector, CostTracker, StructuredLogger, LatencyTimer, get_request_id()</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">security.py</div>
+  <div class="module-desc">API key authentication (X-API-Key header), sliding-window rate limiter (60 rpm per IP).</div>
+  <div class="module-key"><strong>Key:</strong> verify_api_key(), check_rate_limit(), RateLimiter class</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">api.py</div>
+  <div class="module-desc">FastAPI application with lifespan, CORS, request ID middleware, exception handlers, all 11 route handlers.</div>
+  <div class="module-key"><strong>Key:</strong> app, PlatformState, lifespan(), observability_middleware, all route handlers</div>
+</div>
+
+<h2>RAGAS Evaluation Metrics (Offline Proxies)</h2>
+<pre>
+FAITHFULNESS: fraction of answer keywords found in retrieved contexts
+  = |answer_keywords ∩ context_keywords| / |answer_keywords|
+  → "Is the answer grounded in the evidence?"
+
+ANSWER RELEVANCE: overlap coefficient between question and answer keywords
+  = |question_keywords ∩ answer_keywords| / min(|Q|, |A|)
+  → "Does the answer address the question?"
+
+CONTEXT RECALL: fraction of ground-truth keywords covered by contexts
+  = |ground_truth_keywords ∩ context_keywords| / |ground_truth_keywords|
+  → "Do the retrieved passages cover the expected answer?"
+
+CONTEXT PRECISION: rank-weighted Jaccard between question and each context
+  = Σ (Jaccard(Q, C_i) / rank_i) / Σ (1 / rank_i)
+  → "Are the retrieved passages relevant to the question?"
+
+OVERALL = average of all 4 metrics
+</pre>
+
+<h2>Key Design Decisions</h2>
+
+<div class="decision-card">
+  <h4>1. Pydantic Settings for all configuration</h4>
+  <p>Settings is a BaseSettings subclass that reads from environment variables + .env file. All fields have offline defaults. This enables the platform to run in development (no env vars), staging (partial), and production (full) without code changes — only environment variables change.</p>
+</div>
+
+<div class="decision-card">
+  <h4>2. RAGAS-proxy metrics (no LLM calls for evaluation)</h4>
+  <p>Real RAGAS uses LLM-based NLI and semantic similarity. Our offline proxies use keyword overlap. This makes evaluation deterministic, free, and fast (&lt;1ms per sample). The interface is identical to real RAGAS — swap the implementation when API keys are available.</p>
+</div>
+
+<div class="decision-card">
+  <h4>3. Multi-stage Dockerfile (builder + runtime)</h4>
+  <p>The builder stage installs uv and dependencies. The runtime stage copies only the venv and application source — no build tools. This reduces the final image size from ~600MB to ~200MB. Non-root user for security.</p>
+</div>
+
+<div class="decision-card">
+  <h4>4. PlatformState via lifespan (not global)</h4>
+  <p>PlatformState is created in the lifespan context manager and stored on app.state. Tests override get_platform() with a function that returns mock state. This enables full test isolation without touching any application code.</p>
+</div>
+
+<div class="decision-card">
+  <h4>5. GitHub Actions CI: offline all jobs</h4>
+  <p>All CI jobs run without API keys: test uses MOCK providers, docker uses no-auth mode. This means CI passes on every push with zero cost. Add real integration tests as a separate workflow that only runs on release branches.</p>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 8: Semantic Search — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v2c8">
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Python Engineer → AI Engineer</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <a class="nav-link" href="../progress.html"><span class="nav-icon">📊</span> Progress Tracker</a>
+    <div class="nav-section">Volume 1 — LLM Foundations</div>
+    <a class="nav-link" href="../vol1/ch01_llm_fundamentals.html"><span class="nav-icon">📖</span> Ch 1: LLM Fundamentals</a>
+    <a class="nav-link" href="../vol1/ch02_transformer_architecture.html"><span class="nav-icon">🏗️</span> Ch 2: Transformer Architecture</a>
+    <a class="nav-link" href="../vol1/ch03_tokenization_attention.html"><span class="nav-icon">🔤</span> Ch 3: Tokenization &amp; Attention</a>
+    <a class="nav-link" href="../vol1/ch04_llm_apis.html"><span class="nav-icon">🔌</span> Ch 4: LLM APIs in Python</a>
+    <a class="nav-link" href="../vol1/ch05_prompt_engineering.html"><span class="nav-icon">✏️</span> Ch 5: Prompt Engineering</a>
+    <a class="nav-link" href="../vol1/ch06_structured_outputs.html"><span class="nav-icon">📋</span> Ch 6: Structured Outputs</a>
+    <div class="nav-section">Volume 2 — Embeddings &amp; Vector DBs</div>
+    <a class="nav-link" href="ch07_embeddings.html" data-chapter-id="v2c7"><span class="nav-icon">🧮</span> Ch 7: Embeddings Deep Dive</a>
+    <a class="nav-link active" href="ch08_semantic_search.html" data-chapter-id="v2c8"><span class="nav-icon">🔍</span> Ch 8: Semantic Search</a>
+    <a class="nav-link" href="ch09_vector_databases.html" data-chapter-id="v2c9"><span class="nav-icon">🗄️</span> Ch 9: Vector Databases</a>
+    <div class="nav-section">Volume 3 — RAG Systems</div>
+    <a class="nav-link" href="../vol3/ch10_rag_fundamentals.html"><span class="nav-icon">📚</span> Ch 10: RAG Fundamentals</a>
+    <a class="nav-link" href="../vol3/ch11_advanced_rag.html"><span class="nav-icon">🚀</span> Ch 11: Advanced RAG</a>
+    <a class="nav-link" href="../vol3/ch12_rag_evaluation.html"><span class="nav-icon">📏</span> Ch 12: RAG Evaluation</a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">Ch 8: Semantic Search</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v2c8','Ch 8: Semantic Search')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v2c8')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div>
+    <div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#3fb950,#1a7f37)">Volume 2 · Embeddings &amp; Vector DBs</span>
+    <span class="chapter-num">Chapter 8</span>
+    <span class="tag tag-hybrid">🔀 Hybrid Lab</span>
+    <span class="tag tag-offline">📴 Works Offline</span>
+  </div>
+  <h1 class="chapter-title">Semantic Search</h1>
+  <p class="chapter-subtitle">Master the full semantic search pipeline — from brute-force cosine similarity to production-grade Approximate Nearest Neighbor (ANN) search with HNSW indexing. Understand why semantic search outperforms keyword search, implement similarity thresholds, metadata filtering, and hybrid search combining BM25 with dense vectors.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">🔍</div><div class="obj-text">Understand the complete semantic search pipeline from query embedding to ranked results</div></div>
+    <div class="obj-card"><div class="obj-icon">⚡</div><div class="obj-text">Implement brute-force search and understand when it fails at scale</div></div>
+    <div class="obj-card"><div class="obj-icon">🌲</div><div class="obj-text">Master HNSW (Hierarchical Navigable Small Worlds) — the ANN algorithm powering modern vector DBs</div></div>
+    <div class="obj-card"><div class="obj-icon">🎯</div><div class="obj-text">Apply similarity thresholds and metadata filtering for precision-controlled retrieval</div></div>
+    <div class="obj-card"><div class="obj-icon">🔀</div><div class="obj-text">Build hybrid search combining BM25 keyword matching with semantic vectors</div></div>
+    <div class="obj-card"><div class="obj-icon">🏗️</div><div class="obj-text">Build a complete offline semantic search engine for engineering test reports using FAISS</div></div>
+  </div>
+  <div class="prereq-box">
+    <strong>Prerequisites:</strong> Chapter 7 complete (embeddings, cosine similarity, Sentence Transformers). NumPy required. All labs work offline with FAISS-cpu. No API key needed for core exercises.
+  </div>
+</div>
+
+<div class="revision-box">
+  <h3>🔁 Ch 7 Revision — Key Concepts for Semantic Search</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>Embedding:</strong> Dense float vector. Similar texts → nearby vectors. L2-normalized → cosine_sim = dot_product.</div>
+    <div class="revision-item"><strong>Cosine similarity:</strong> Angle between vectors. Scale-invariant. Range [-1,1]. The metric semantic search is built on.</div>
+    <div class="revision-item"><strong>MiniLM-L6-v2:</strong> 384-dim local model, ~300 texts/sec CPU. The go-to for offline semantic search.</div>
+    <div class="revision-item"><strong>Brute force limit:</strong> Comparing 1 query against 1M 384-dim vectors = 384M multiplications per query. Becomes slow at scale.</div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>Semantic Search vs. Keyword Search — Why It Matters</h2></div>
+
+<p>Traditional keyword search (like BM25, Elasticsearch) works by counting word occurrences and computing TF-IDF scores. It's fast and reliable but has a fundamental limitation: it can only find what you literally typed. Semantic search understands <em>meaning</em>.</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Query</th><th>BM25/Keyword Result</th><th>Semantic Search Result</th></tr></thead>
+    <tbody>
+      <tr><td>"BT disconnection problem"</td><td>Docs with "BT", "disconnection", "problem"</td><td>Docs about Bluetooth dropping, audio failures, link loss — even without exact words</td></tr>
+      <tr><td>"headset audio dropout"</td><td>Docs with "headset", "audio", "dropout"</td><td>Also finds: "earphone connection interrupted", "wireless audio glitch"</td></tr>
+      <tr><td>"charging not working"</td><td>Misses: "battery won't charge", "power delivery failure"</td><td>Finds all semantically related battery/charging issues</td></tr>
+      <tr><td>"error code 0x8004"</td><td>✅ Exact match (keyword wins here)</td><td>May miss exact code if not in training data (keyword wins here)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout callout-concept">
+  <strong>🧠 Key Insight:</strong> Semantic search and keyword search have complementary strengths. That's why production systems use <strong>hybrid search</strong> — combining both. BM25 catches exact matches and rare terms; semantic search handles paraphrases, synonyms, and conceptual similarity. The optimal RAG system uses both and merges results with reciprocal rank fusion.
+</div>
+
+<h3>The Semantic Search Pipeline</h3>
+<div class="concept-flow">
+  <div class="cf-step">
+    <div class="cf-icon">📝</div>
+    <div class="cf-label">1. Index Time</div>
+    <div class="cf-desc">Embed all documents. Build an ANN index (HNSW or IVF). Store metadata. This happens once (or incrementally).</div>
+  </div>
+  <div class="cf-arrow">→</div>
+  <div class="cf-step">
+    <div class="cf-icon">🔍</div>
+    <div class="cf-label">2. Query Time</div>
+    <div class="cf-desc">Embed the query. Run ANN search against index. Apply metadata filters. Apply similarity threshold.</div>
+  </div>
+  <div class="cf-arrow">→</div>
+  <div class="cf-step">
+    <div class="cf-icon">📊</div>
+    <div class="cf-label">3. Ranking</div>
+    <div class="cf-desc">Sort by similarity score. Optionally rerank with cross-encoder. Return top-k with scores and snippets.</div>
+  </div>
+  <div class="cf-arrow">→</div>
+  <div class="cf-step">
+    <div class="cf-icon">✅</div>
+    <div class="cf-label">4. Results</div>
+    <div class="cf-desc">Return ranked list. Each result has: score, document, metadata, highlighted snippet.</div>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>Brute-Force Search — The Foundation (and Its Limits)</h2></div>
+
+<p>Brute-force search computes similarity between the query and <em>every</em> document in the corpus. It's exact (100% recall) but O(n) per query — which becomes prohibitive at scale.</p>
+
+<pre><code class="language-python">"""
+ch08/brute_force_search.py
+Complete brute-force semantic search implementation.
+Works offline. 100% accurate. Slow for large corpora.
+
+uv add sentence-transformers numpy
+uv run python brute_force_search.py
+"""
+from __future__ import annotations
+import time
+import logging
+from dataclasses import dataclass, field
+from pathlib import Path
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Document:
+    """A searchable document with metadata."""
+    doc_id: str
+    text: str
+    metadata: dict = field(default_factory=dict)
+
+
+@dataclass
+class SearchResult:
+    """A single search result with score and document."""
+    score: float
+    document: Document
+    rank: int
+
+
+class BruteForceSemanticSearch:
+    """
+    Exact semantic search via brute-force cosine similarity.
+    
+    Time complexity: O(n * d) per query (n=corpus size, d=embedding dim)
+    Suitable for: up to ~100K documents on modern CPU
+    
+    For larger corpora → use FAISS ANN (Section 3).
+    """
+
+    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
+        self.model = SentenceTransformer(model_name)
+        self.documents: list[Document] = []
+        self.embeddings: np.ndarray | None = None  # shape [n, dim]
+        self._indexed = False
+
+    def add_documents(self, documents: list[Document]) -> None:
+        """Add documents to the search corpus."""
+        self.documents.extend(documents)
+        self._indexed = False
+
+    def build_index(self) -> None:
+        """Embed all documents and build the search index."""
+        if not self.documents:
+            raise ValueError("No documents to index")
+
+        log.info(f"Indexing {len(self.documents)} documents...")
+        t0 = time.perf_counter()
+
+        texts = [doc.text for doc in self.documents]
+        self.embeddings = self.model.encode(
+            texts,
+            normalize_embeddings=True,
+            show_progress_bar=len(texts) > 100,
+            batch_size=64,
+            convert_to_numpy=True,
+        )
+        self._indexed = True
+        elapsed = time.perf_counter() - t0
+        log.info(f"Indexed {len(self.documents)} docs in {elapsed:.2f}s | shape: {self.embeddings.shape}")
+
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        min_score: float = 0.0,
+        filter_metadata: dict | None = None,
+    ) -> list[SearchResult]:
+        """
+        Search for documents similar to query.
+        
+        Args:
+            query: Natural language search query
+            top_k: Maximum results to return
+            min_score: Minimum cosine similarity threshold [0, 1]
+            filter_metadata: Only return docs where all key=value match
+        
+        Returns:
+            List of SearchResult sorted by score descending
+        """
+        if not self._indexed:
+            self.build_index()
+
+        # Embed query
+        query_emb = self.model.encode(
+            [query], normalize_embeddings=True, convert_to_numpy=True
+        )[0]  # shape [dim]
+
+        # Compute similarity to all documents: dot product of normalized vectors
+        scores = self.embeddings @ query_emb  # shape [n]
+
+        # Apply metadata filter
+        if filter_metadata:
+            for idx, doc in enumerate(self.documents):
+                for key, value in filter_metadata.items():
+                    if doc.metadata.get(key) != value:
+                        scores[idx] = -2.0  # mark as filtered out
+
+        # Apply minimum score threshold
+        scores[scores < min_score] = -2.0
+
+        # Sort by score descending
+        sorted_indices = np.argsort(scores)[::-1]
+
+        results = []
+        rank = 1
+        for idx in sorted_indices:
+            if scores[idx] < min_score or scores[idx] == -2.0:
+                break
+            if rank > top_k:
+                break
+            results.append(SearchResult(
+                score=float(scores[idx]),
+                document=self.documents[idx],
+                rank=rank,
+            ))
+            rank += 1
+
+        return results
+
+    def save_index(self, path: str) -> None:
+        """Persist the embedding index to disk."""
+        if self.embeddings is None:
+            raise ValueError("No index to save. Call build_index() first.")
+        p = Path(path)
+        p.mkdir(parents=True, exist_ok=True)
+        np.save(p / "embeddings.npy", self.embeddings)
+        import json
+        docs_data = [
+            {"doc_id": d.doc_id, "text": d.text, "metadata": d.metadata}
+            for d in self.documents
+        ]
+        (p / "documents.json").write_text(json.dumps(docs_data, indent=""))
+        log.info(f"Index saved to {path}")
+
+    def load_index(self, path: str) -> None:
+        """Load a previously saved index — no re-embedding needed."""
+        p = Path(path)
+        self.embeddings = np.load(p / "embeddings.npy")
+        import json
+        docs_data = json.loads((p / "documents.json").read_text())
+        self.documents = [
+            Document(d["doc_id"], d["text"], d.get("metadata", {}))
+            for d in docs_data
+        ]
+        self._indexed = True
+        log.info(f"Loaded index: {len(self.documents)} docs, dim={self.embeddings.shape[1]}")
+
+
+def print_results(results: list[SearchResult], query: str) -> None:
+    print(f"\n🔍 Query: '{query}'")
+    if not results:
+        print("   No results above threshold.")
+        return
+    for r in results:
+        bar = "█" * int(r.score * 25)
+        severity = r.document.metadata.get("severity", "")
+        category = r.document.metadata.get("category", "")
+        tag = f"[{severity}/{category}]" if severity else ""
+        print(f"  {r.rank}. [{r.score:.3f}] {bar}")
+        print(f"     {tag} {r.document.text[:70]}")
+
+
+if __name__ == "__main__":
+    # Synthetic engineering test reports
+    test_reports = [
+        Document("r001", "Bluetooth connection dropped after 3s during music streaming",
+                 {"severity": "high", "category": "bluetooth", "component": "BT-stack"}),
+        Document("r002", "BT audio stuttering observed with SBC codec at 320kbps",
+                 {"severity": "medium", "category": "bluetooth", "component": "audio"}),
+        Document("r003", "Headset disconnection triggered after 60s of idle",
+                 {"severity": "high", "category": "bluetooth", "component": "BT-stack"}),
+        Document("r004", "WiFi throughput degraded to 2Mbps under 2.4GHz interference",
+                 {"severity": "medium", "category": "wifi", "component": "WiFi-stack"}),
+        Document("r005", "Battery capacity degraded to 73% after 300 charge cycles",
+                 {"severity": "medium", "category": "battery", "component": "power-mgmt"}),
+        Document("r006", "Charging current fluctuating between 0.5A and 1.8A",
+                 {"severity": "high", "category": "battery", "component": "charger"}),
+        Document("r007", "Firmware update failed: flash write error at sector 47",
+                 {"severity": "critical", "category": "firmware", "component": "updater"}),
+        Document("r008", "FW CRC mismatch detected after power cycle",
+                 {"severity": "critical", "category": "firmware", "component": "updater"}),
+        Document("r009", "AVRCP play/pause command latency exceeds 200ms",
+                 {"severity": "low", "category": "bluetooth", "component": "AVRCP"}),
+        Document("r010", "Memory leak: heap growing at 2.1MB/hour in audio stack",
+                 {"severity": "high", "category": "memory", "component": "audio-stack"}),
+        Document("r011", "CPU spikes to 95% during simultaneous BT+WiFi operation",
+                 {"severity": "medium", "category": "performance", "component": "scheduler"}),
+        Document("r012", "Thermal throttling triggered at 71°C during stress test",
+                 {"severity": "medium", "category": "thermal", "component": "thermal-mgmt"}),
+    ]
+
+    searcher = BruteForceSemanticSearch()
+    searcher.add_documents(test_reports)
+    searcher.build_index()
+
+    # Test queries
+    queries_and_filters = [
+        ("bluetooth audio disconnection", None, 0.0),
+        ("battery charging problem", None, 0.0),
+        ("critical firmware issues only", {"severity": "critical"}, 0.0),
+        ("bluetooth problems with high severity", {"severity": "high"}, 0.5),
+        ("memory and performance issue", None, 0.4),
+    ]
+
+    for query, filters, min_score in queries_and_filters:
+        results = searcher.search(query, top_k=3, min_score=min_score, filter_metadata=filters)
+        label = f" (filter={filters}, min={min_score})" if filters or min_score else ""
+        print_results(results, query + label)
+
+    # Save and reload index
+    searcher.save_index("./search_index")
+    new_searcher = BruteForceSemanticSearch()
+    t0 = time.perf_counter()
+    new_searcher.load_index("./search_index")
+    print(f"\n✅ Index loaded in {time.perf_counter()-t0:.3f}s (no re-embedding!)")
+    results = new_searcher.search("BT link failure", top_k=3)
+    print_results(results, "BT link failure (from loaded index)")
+</code></pre>
+
+<div class="expected-output">
+<strong>Expected Output (abbreviated):</strong>
+<pre>INFO: Indexing 12 documents...
+INFO: Indexed 12 docs in 0.09s | shape: (12, 384)
+
+🔍 Query: 'bluetooth audio disconnection'
+  1. [0.887] ██████████████████████
+     [high/bluetooth] Bluetooth connection dropped after 3s during music streaming
+  2. [0.863] █████████████████████
+     [high/bluetooth] Headset disconnection triggered after 60s of idle
+  3. [0.812] ████████████████████
+     [medium/bluetooth] BT audio stuttering observed with SBC codec at 320kbps
+
+🔍 Query: 'critical firmware issues only' (filter={'severity': 'critical'})
+  1. [0.891] ██████████████████████
+     [critical/firmware] Firmware update failed: flash write error at sector 47
+  2. [0.871] █████████████████████
+     [critical/firmware] FW CRC mismatch detected after power cycle
+
+✅ Index loaded in 0.004s (no re-embedding!)</pre>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>Approximate Nearest Neighbor Search — HNSW Algorithm</h2></div>
+
+<p>Brute-force search is O(n) — scanning all n documents. For 1M documents with 384 dims, that's ~1.5GB of data per query. <strong>Approximate Nearest Neighbor (ANN)</strong> search trades a small accuracy loss for massive speed improvements.</p>
+
+<h3>Why Brute-Force Fails at Scale</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Corpus Size</th><th>Brute-Force Time</th><th>HNSW Time</th><th>HNSW Recall</th></tr></thead>
+    <tbody>
+      <tr><td>10K docs</td><td>~2ms</td><td>~0.5ms</td><td>99%+</td></tr>
+      <tr><td>100K docs</td><td>~20ms</td><td>~1ms</td><td>98%+</td></tr>
+      <tr><td>1M docs</td><td>~200ms</td><td>~3ms</td><td>97%+</td></tr>
+      <tr><td>10M docs</td><td>~2,000ms (2s!)</td><td>~8ms</td><td>95%+</td></tr>
+      <tr><td>100M docs</td><td>~20,000ms (20s!)</td><td>~15ms</td><td>93%+</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>HNSW — Hierarchical Navigable Small Worlds</h3>
+<p>HNSW is the dominant ANN algorithm. It builds a multi-layer graph structure where each layer is a "small world network" — any node can reach any other in O(log n) steps. Here's how it works conceptually:</p>
+
+<div class="concept-flow">
+  <div class="cf-step">
+    <div class="cf-icon">🌐</div>
+    <div class="cf-label">Layer 0 (Dense)</div>
+    <div class="cf-desc">Contains ALL vectors with M=16 connections each. Fine-grained local neighborhood.</div>
+  </div>
+  <div class="cf-arrow">↑</div>
+  <div class="cf-step">
+    <div class="cf-icon">🌐</div>
+    <div class="cf-label">Layer 1 (Sparse)</div>
+    <div class="cf-desc">~1/e fraction of vectors. Longer-range connections. Highway between regions.</div>
+  </div>
+  <div class="cf-arrow">↑</div>
+  <div class="cf-step">
+    <div class="cf-icon">🌐</div>
+    <div class="cf-label">Layer k (Coarsest)</div>
+    <div class="cf-desc">Entry point. 1-3 vectors. Jump to the right region of the space in log(n) steps.</div>
+  </div>
+</div>
+
+<p><strong>Search algorithm:</strong> Start at top layer (coarsest). Greedily navigate to the nearest node. Drop to lower layer. Repeat until Layer 0. At Layer 0, do local beam search within ef_search candidates. Return top-k.</p>
+
+<div class="callout callout-concept">
+  <strong>🔑 HNSW Parameters:</strong>
+  <ul>
+    <li><strong>M</strong> (connections per node): Higher = better recall, more memory, slower build. Default: 16. Range: 4–64.</li>
+    <li><strong>ef_construction</strong> (build quality): Higher = better recall, slower index build. Default: 200. Range: 50–500.</li>
+    <li><strong>ef_search</strong> (search quality): Higher = better recall, slower search. Default: 50. Can be changed at runtime.</li>
+    <li><strong>Recall vs speed tradeoff:</strong> ef_search=10 → fast but ~90% recall. ef_search=200 → slow but ~99% recall.</li>
+  </ul>
+</div>
+
+<h3>FAISS — The Standard ANN Library</h3>
+<p>FAISS (Facebook AI Similarity Search) is the most widely used ANN library. It's the backend for many vector databases (Chroma, Milvus, etc.) and can be used directly:</p>
+
+<pre><code class="language-python">"""
+ch08/faiss_search.py
+Semantic search with FAISS — production-grade ANN.
+Offline capable. Runs on CPU.
+
+uv add sentence-transformers faiss-cpu numpy
+uv run python faiss_search.py
+"""
+from __future__ import annotations
+import time
+import logging
+import numpy as np
+from pathlib import Path
+from sentence_transformers import SentenceTransformer
+
+log = logging.getLogger(__name__)
+
+try:
+    import faiss
+    FAISS_AVAILABLE = True
+except ImportError:
+    FAISS_AVAILABLE = False
+    log.warning("faiss-cpu not installed. Run: uv add faiss-cpu")
+
+
+class FAISSSemanticSearch:
+    """
+    Semantic search using FAISS for Approximate Nearest Neighbor search.
+    
+    Two index types:
+    - IndexFlatIP: Exact search with inner product (brute-force, 100% recall)
+    - IndexHNSWFlat: ANN search with HNSW (fast, ~97% recall)
+    
+    Use IndexFlatIP for N < 50K, IndexHNSWFlat for N > 50K.
+    """
+
+    def __init__(
+        self,
+        model_name: str = "all-MiniLM-L6-v2",
+        index_type: str = "flat",  # "flat" | "hnsw"
+        hnsw_m: int = 16,
+    ):
+        if not FAISS_AVAILABLE:
+            raise ImportError("Install faiss-cpu: uv add faiss-cpu")
+        self.model = SentenceTransformer(model_name)
+        self.dim = self.model.get_sentence_embedding_dimension()
+        self.index_type = index_type
+        self.hnsw_m = hnsw_m
+        self.index = None
+        self.texts: list[str] = []
+        self.metadata: list[dict] = []
+        self._build_index()
+
+    def _build_index(self) -> None:
+        """Create the FAISS index structure."""
+        if self.index_type == "flat":
+            # Exact inner product search (fastest for small corpus)
+            # IndexFlatIP = exact search, normalized vectors → cosine similarity
+            self.index = faiss.IndexFlatIP(self.dim)
+        elif self.index_type == "hnsw":
+            # Approximate search with HNSW
+            self.index = faiss.IndexHNSWFlat(self.dim, self.hnsw_m)
+            # ef_construction: build quality (higher = better recall, slower build)
+            self.index.hnsw.efConstruction = 200
+        else:
+            raise ValueError(f"Unknown index_type: {self.index_type}")
+
+    def add_texts(
+        self,
+        texts: list[str],
+        metadata: list[dict] | None = None,
+    ) -> None:
+        """
+        Add texts to the search index.
+        Embeddings are generated and immediately added to FAISS.
+        """
+        embeddings = self.model.encode(
+            texts,
+            normalize_embeddings=True,
+            show_progress_bar=len(texts) > 100,
+            batch_size=64,
+            convert_to_numpy=True,
+        ).astype(np.float32)  # FAISS requires float32
+
+        self.index.add(embeddings)
+        self.texts.extend(texts)
+        self.metadata.extend(metadata or [{} for _ in texts])
+        log.info(f"Added {len(texts)} texts | Total: {self.index.ntotal}")
+
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        min_score: float = 0.0,
+        ef_search: int = 50,
+    ) -> list[dict]:
+        """
+        Search for similar texts.
+        
+        Returns list of dicts: {rank, score, text, metadata}
+        """
+        if self.index.ntotal == 0:
+            return []
+
+        # Set ef_search for HNSW (higher = better recall, slower)
+        if self.index_type == "hnsw":
+            self.index.hnsw.efSearch = ef_search
+
+        # Embed query
+        query_emb = self.model.encode(
+            [query],
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+        ).astype(np.float32)
+
+        # FAISS search: returns (scores, indices)
+        # For IndexFlatIP with normalized vectors: scores = cosine similarity
+        scores, indices = self.index.search(query_emb, top_k)
+
+        results = []
+        for rank, (score, idx) in enumerate(zip(scores[0], indices[0]), 1):
+            if idx == -1:  # FAISS returns -1 for empty slots
+                break
+            if score < min_score:
+                break
+            results.append({
+                "rank": rank,
+                "score": float(score),
+                "text": self.texts[idx],
+                "metadata": self.metadata[idx],
+            })
+        return results
+
+    def benchmark(self, queries: list[str], top_k: int = 5) -> dict:
+        """Benchmark search throughput."""
+        t0 = time.perf_counter()
+        for q in queries:
+            self.search(q, top_k=top_k)
+        elapsed = time.perf_counter() - t0
+        return {
+            "n_queries": len(queries),
+            "total_time_s": elapsed,
+            "qps": len(queries) / elapsed,
+            "latency_ms": (elapsed / len(queries)) * 1000,
+        }
+
+    def save(self, path: str) -> None:
+        """Save FAISS index and metadata to disk."""
+        import json
+        p = Path(path)
+        p.mkdir(parents=True, exist_ok=True)
+        faiss.write_index(self.index, str(p / "index.faiss"))
+        (p / "texts.json").write_text(json.dumps(self.texts))
+        (p / "metadata.json").write_text(json.dumps(self.metadata))
+        log.info(f"Saved FAISS index to {path}")
+
+    @classmethod
+    def load(cls, path: str, model_name: str = "all-MiniLM-L6-v2") -> "FAISSSemanticSearch":
+        """Load a saved FAISS index."""
+        import json
+        p = Path(path)
+        instance = cls.__new__(cls)
+        instance.model = SentenceTransformer(model_name)
+        instance.dim = instance.model.get_sentence_embedding_dimension()
+        instance.index = faiss.read_index(str(p / "index.faiss"))
+        instance.texts = json.loads((p / "texts.json").read_text())
+        instance.metadata = json.loads((p / "metadata.json").read_text())
+        instance.index_type = "loaded"
+        log.info(f"Loaded FAISS index: {instance.index.ntotal} vectors")
+        return instance
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
+    # Engineering test corpus
+    corpus_texts = [
+        "Bluetooth connection dropped during active audio streaming",
+        "BT link disconnection observed after 90 seconds",
+        "Audio stuttering with SBC codec under interference",
+        "WiFi authentication failure after SSID change",
+        "Network packet loss 15% during stress test",
+        "Battery capacity degraded after repeated deep discharge",
+        "Charging current below specification threshold",
+        "Firmware update aborted: insufficient storage space",
+        "CRC verification failed during firmware flash",
+        "Memory heap exhausted in audio processing module",
+        "Thermal throttling at 72°C CPU temperature",
+        "AVRCP command rejected by remote device",
+    ]
+    corpus_meta = [
+        {"severity": "high",   "category": "bluetooth"},
+        {"severity": "high",   "category": "bluetooth"},
+        {"severity": "medium", "category": "bluetooth"},
+        {"severity": "medium", "category": "wifi"},
+        {"severity": "medium", "category": "wifi"},
+        {"severity": "medium", "category": "battery"},
+        {"severity": "high",   "category": "battery"},
+        {"severity": "critical","category": "firmware"},
+        {"severity": "critical","category": "firmware"},
+        {"severity": "high",   "category": "memory"},
+        {"severity": "medium", "category": "thermal"},
+        {"severity": "low",    "category": "bluetooth"},
+    ]
+
+    # Test both index types
+    for idx_type in ["flat", "hnsw"]:
+        print(f"\n{'='*50}")
+        print(f"Index type: {idx_type.upper()}")
+        print('='*50)
+        searcher = FAISSSemanticSearch(index_type=idx_type)
+        searcher.add_texts(corpus_texts, corpus_meta)
+
+        results = searcher.search("bluetooth audio problem", top_k=3)
+        for r in results:
+            print(f"  [{r['score']:.3f}] {r['metadata']['severity']:8s} | {r['text'][:55]}")
+
+    # Benchmark
+    searcher = FAISSSemanticSearch(index_type="hnsw")
+    searcher.add_texts(corpus_texts, corpus_meta)
+    bench_queries = ["bluetooth failure"] * 100
+    stats = searcher.benchmark(bench_queries, top_k=5)
+    print(f"\n📊 Benchmark: {stats['qps']:.0f} QPS | {stats['latency_ms']:.2f}ms/query")
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>Similarity Thresholds — Controlling Search Precision</h2></div>
+
+<p>A similarity threshold determines the minimum score required to include a result. This is critical for production systems — without a threshold, every query returns top-k results even if none are relevant.</p>
+
+<pre><code class="language-python">"""
+ch08/similarity_thresholds.py
+Demonstrate the effect of similarity thresholds on search precision/recall.
+"""
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+
+def analyze_threshold_effects(
+    query: str,
+    corpus: list[str],
+    thresholds: list[float] = None,
+    model_name: str = "all-MiniLM-L6-v2",
+) -> None:
+    """
+    Shows how different thresholds affect precision vs recall tradeoff.
+    
+    HIGH threshold (0.85+): High precision, low recall (misses paraphrases)
+    LOW threshold (0.50):   Low precision, high recall (too much noise)
+    MEDIUM threshold (0.70): Good balance for most engineering use cases
+    """
+    if thresholds is None:
+        thresholds = [0.50, 0.65, 0.75, 0.85, 0.90]
+
+    model = SentenceTransformer(model_name)
+    all_texts = [query] + corpus
+    embeddings = model.encode(all_texts, normalize_embeddings=True)
+
+    query_emb = embeddings[0]
+    corpus_emb = embeddings[1:]
+    scores = corpus_emb @ query_emb
+
+    print(f"\nQuery: '{query}'")
+    print(f"Corpus size: {len(corpus)} documents")
+    print(f"\nAll similarity scores:")
+    sorted_idx = np.argsort(scores)[::-1]
+    for idx in sorted_idx:
+        bar = "█" * int(scores[idx] * len)
+        print(f"  [{scores[idx]:.3f}] {bar} {corpus[idx][:55]}")
+
+    print(f"\nThreshold analysis:")
+    print(f"{'Threshold':<12} {'Results':<10} {'Top result'}")
+    print("-" * 70)
+    for thresh in thresholds:
+        1ing = [(scores[i], corpus[i]) for i in range(len(corpus)) if scores[i] >= thresh]
+        1ing.sort(key=lambda x: x[0], reverse=True)
+        count = len(1ing)
+        top = 1ing[0][1][:45] if 1ing else "— (nothing 1es)"
+        print(f"  {thresh:<10.2f} {count:<10} {top}")
+
+
+if __name__ == "__main__":
+    corpus = [
+        "Bluetooth connection dropped during music playback",  # very similar
+        "BT audio link disconnected after codec error",        # similar
+        "Wireless headset audio intermittent failure",          # related
+        "WiFi signal degraded under interference",             # loosely related
+        "Battery capacity below specification",                # unrelated
+        "Memory allocation failure in audio stack",            # unrelated
+        "Firmware flash write error detected",                 # unrelated
+        "Quarterly performance report Q3 2026",                # completely unrelated
+    ]
+
+    analyze_threshold_effects(
+        query="bluetooth disconnection issue",
+        corpus=corpus,
+        thresholds=[0.50, 0.60, 0.70, 0.80, 0.90]
+    )
+
+    print("\n\n📋 PRODUCTION THRESHOLD GUIDE:")
+    print("  0.85+  : Near-duplicate detection, deduplication")
+    print("  0.75+  : Semantic search (good precision, some misses)")
+    print("  0.65+  : Broad semantic search (more recall, some noise)")
+    print("  0.50+  : Loose association (use with other filtering)")
+    print("  No threshold: Returns top-k regardless of relevance (bad!)")
+</code></pre>
+
+<!-- SECTION 5 -->
+<div class="section-header"><span class="section-num">5</span><h2>Hybrid Search — BM25 + Semantic Vectors</h2></div>
+
+<p>Neither keyword search nor semantic search is perfect alone. Hybrid search combines both approaches using <strong>Reciprocal Rank Fusion (RRF)</strong> — a mathematically sound method for merging ranked lists:</p>
+
+<div class="callout callout-concept">
+  <strong>🔑 Reciprocal Rank Fusion (RRF):</strong><br>
+  <code>RRF_score(doc) = Σ 1/(k + rank_i)</code><br>
+  where k=60 (constant), rank_i = document's rank in search i.<br><br>
+  A document ranked #1 by both methods gets: 1/(60+1) + 1/(60+1) = 0.0328.<br>
+  A document ranked #1 by one and #100 by the other: 1/61 + 1/160 = 0.0227.<br>
+  RRF naturally boosts documents that rank well in multiple systems.
+</div>
+
+<pre><code class="language-python">"""
+ch08/hybrid_search.py
+Hybrid search: BM25 keyword + semantic vector search.
+Offline capable. No external services needed.
+
+uv add sentence-transformers rank-bm25 numpy
+uv run python hybrid_search.py
+"""
+from __future__ import annotations
+import logging
+import re
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+log = logging.getLogger(__name__)
+
+try:
+    from rank_bm25 import BM25Okapi
+    BM25_AVAILABLE = True
+except ImportError:
+    BM25_AVAILABLE = False
+
+
+def tokenize(text: str) -> list[str]:
+    """Simple tokenizer: lowercase, split on non-alphanumeric."""
+    return re.findall(r'\b\w+\b', text.lower())
+
+
+class HybridSearch:
+    """
+    Hybrid search combining BM25 (keyword) and semantic (dense) retrieval.
+    Uses Reciprocal Rank Fusion (RRF) to merge ranked lists.
+    
+    When to use hybrid vs pure semantic:
+    - Hybrid: when users type exact error codes, function names, or specific terms
+    - Pure semantic: when users describe problems in natural language
+    - Hybrid is generally safer — rarely worse, often better
+    """
+
+    def __init__(
+        self,
+        model_name: str = "all-MiniLM-L6-v2",
+        rrf_k: int = 60,
+        semantic_weight: float = 0.import,
+        bm25_weight: float = 0.3,
+    ):
+        if not BM25_AVAILABLE:
+            raise ImportError("Install rank-bm25: uv add rank-bm25")
+
+        self.model = SentenceTransformer(model_name)
+        self.rrf_k = rrf_k
+        self.semantic_weight = semantic_weight
+        self.bm25_weight = bm25_weight
+
+        self.texts: list[str] = []
+        self.metadata: list[dict] = []
+        self._bm25: BM25Okapi | None = None
+        self._embeddings: np.ndarray | None = None
+
+    def add_documents(self, texts: list[str], metadata: list[dict] | None = None) -> None:
+        """Index documents for both BM25 and semantic search."""
+        self.texts = texts
+        self.metadata = metadata or [{} for _ in texts]
+
+        # Build BM25 index
+        tokenized = [tokenize(t) for t in texts]
+        self._bm25 = BM25Okapi(tokenized)
+
+        # Build semantic index
+        self._embeddings = self.model.encode(
+            texts,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+        )
+        log.info(f"Indexed {len(texts)} documents (BM25 + semantic)")
+
+    def _bm25_search(self, query: str, top_n: int = None) -> list[tuple[int, float]]:
+        """Return (index, score) sorted by BM25 score descending."""
+        top_n = top_n or len(self.texts)
+        tokens = tokenize(query)
+        scores = self._bm25.get_scores(tokens)
+        ranked = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)
+        return ranked[:top_n]
+
+    def _semantic_search(self, query: str, top_n: int = None) -> list[tuple[int, float]]:
+        """Return (index, score) sorted by cosine similarity descending."""
+        top_n = top_n or len(self.texts)
+        query_emb = self.model.encode(
+            [query], normalize_embeddings=True, convert_to_numpy=True
+        )[0]
+        scores = self._embeddings @ query_emb
+        ranked = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)
+        return ranked[:top_n]
+
+    def _rrf_fusion(
+        self,
+        bm25_ranked: list[tuple[int, float]],
+        semantic_ranked: list[tuple[int, float]],
+    ) -> list[tuple[int, float]]:
+        """
+        Reciprocal Rank Fusion.
+        RRF_score(doc) = Σ weight_i / (k + rank_i)
+        """
+        rrf_scores: dict[int, float] = {}
+
+        for rank, (idx, _) in enumerate(bm25_ranked, 1):
+            rrf_scores[idx] = rrf_scores.get(idx, 0.0) + \
+                self.bm25_weight / (self.rrf_k + rank)
+
+        for rank, (idx, _) in enumerate(semantic_ranked, 1):
+            rrf_scores[idx] = rrf_scores.get(idx, 0.0) + \
+                self.semantic_weight / (self.rrf_k + rank)
+
+        return sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)
+
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        mode: str = "hybrid",  # "hybrid" | "semantic" | "bm25"
+    ) -> list[dict]:
+        """
+        Search using hybrid, semantic-only, or BM25-only mode.
+        Returns top-k results with scores, texts, and metadata.
+        """
+        n = len(self.texts)
+
+        if mode == "bm25":
+            ranked = self._bm25_search(query, top_n=n)
+            # Normalize BM25 scores to [0, 1]
+            max_score = ranked[0][1] if ranked and ranked[0][1] > 0 else 1.0
+            return [
+                {"rank": i+1, "score": s/max_score, "text": self.texts[idx],
+                 "metadata": self.metadata[idx], "mode": "bm25"}
+                for i, (idx, s) in enumerate(ranked[:top_k])
+            ]
+
+        if mode == "semantic":
+            ranked = self._semantic_search(query, top_n=top_k)
+            return [
+                {"rank": i+1, "score": float(s), "text": self.texts[idx],
+                 "metadata": self.metadata[idx], "mode": "semantic"}
+                for i, (idx, s) in enumerate(ranked)
+            ]
+
+        # Hybrid: RRF fusion
+        bm25_ranked = self._bm25_search(query, top_n=n)
+        semantic_ranked = self._semantic_search(query, top_n=n)
+        fused = self._rrf_fusion(bm25_ranked, semantic_ranked)
+
+        return [
+            {"rank": i+1, "score": float(s), "text": self.texts[idx],
+             "metadata": self.metadata[idx], "mode": "hybrid"}
+            for i, (idx, s) in enumerate(fused[:top_k])
+        ]
+
+
+def compare_search_modes(searcher: HybridSearch, query: str, top_k: int = 4) -> None:
+    """Compare BM25, semantic, and hybrid results for a query."""
+    print(f"\n{'='*65}")
+    print(f"Query: '{query}'")
+    print('='*65)
+
+    for mode in ["bm25", "semantic", "hybrid"]:
+        results = searcher.search(query, top_k=top_k, mode=mode)
+        print(f"\n  [{mode.upper():8s}]")
+        for r in results:
+            cat = r["metadata"].get("category", "")
+            print(f"    {r['rank']}. [{r['score']:.3f}] [{cat:12s}] {r['text'][:55]}")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
+    corpus = [
+        "Bluetooth connection dropped during music streaming",
+        "BT audio link disconnected unexpectedly",
+        "Error code 0x8004: BT stack initialization failure",
+        "WiFi packet loss 20% under 2.4GHz congestion",
+        "Battery capacity degraded to 72% at cycle 350",
+        "Charging error: voltage drop detected at connector",
+        "Firmware update failed with error 0x8004",          # shares exact code with BT error
+        "Memory heap exhaustion in audio processing thread",
+        "Thermal throttling at 73°C ambient temperature",
+        "AVRCP play command timeout: 450ms response delay",
+    ]
+    metadata = [
+        {"category": "bluetooth"}, {"category": "bluetooth"},
+        {"category": "bluetooth"}, {"category": "wifi"},
+        {"category": "battery"},   {"category": "battery"},
+        {"category": "firmware"},  {"category": "memory"},
+        {"category": "thermal"},   {"category": "bluetooth"},
+    ]
+
+    searcher = HybridSearch(semantic_weight=0.import, bm25_weight=0.3)
+    searcher.add_documents(corpus, metadata)
+
+    # Case 1: Semantic query — semantic should win
+    compare_search_modes(searcher, "wireless audio disconnection problem")
+
+    # Case "": Exact error code — BM25 should win (or at least help)
+    compare_search_modes(searcher, "error code 0x8004")
+
+    # Case 3: Mixed — hybrid should win
+    compare_search_modes(searcher, "bluetooth initialization error 0x8004")
+</code></pre>
+
+<!-- SECTION 6 -->
+<div class="section-header"><span class="section-num">6</span><h2>🔬 Laboratory 8-A: Semantic Search Engine for Test Reports (Guided)</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge offline">📴 OFFLINE</span>
+    <span class="lab-title">Lab 8-A: Complete Semantic Search Engine with Persistence</span>
+    <span class="lab-difficulty">⭐⭐⭐ Intermediate-Advanced</span>
+  </div>
+  <p><strong>Objective:</strong> Build a production-ready semantic search engine that:</p>
+  <ul>
+    <li>Loads synthetic test reports from a JSON dataset</li>
+    <li>Builds a FAISS HNSW index for fast retrieval</li>
+    <li>Supports natural language queries with metadata filtering</li>
+    <li>Persists the index to disk (sub-second reload, no re-embedding)</li>
+    <li>Includes a simple CLI interface</li>
+  </ul>
+</div>
+
+<pre><code class="language-python">"""
+Lab 8-A Solution: Production Semantic Search Engine.
+File: semantic_search_engine/src/engine.py
+
+uv init semantic_search_engine && cd semantic_search_engine
+uv add sentence-transformers faiss-cpu numpy
+"""
+from __future__ import annotations
+import json
+import logging
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+import numpy as np
+from sentence_transformers import SentenceTransformer
+import faiss
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class TestReport:
+    id: str
+    title: str
+    summary: str
+    severity: str         # critical | high | medium | low
+    category: str         # bluetooth | battery | firmware | wifi | memory | thermal
+    component: str
+    build_id: str = ""
+
+    @property
+    def searchable_text(self) -> str:
+        """Combine title + summary for embedding."""
+        return f"{self.title}. {self.summary}"
+
+
+@dataclass
+class SearchResult:
+    rank: int
+    score: float
+    report: TestReport
+    snippet: str = ""
+
+
+class TestReportSearchEngine:
+    """
+    Production-ready semantic search engine for engineering test reports.
+    
+    Features:
+    - FAISS HNSW index for fast ANN search
+    - Metadata filtering (severity, category, component)
+    - Persistent index (save/load without re-embedding)
+    - Similarity threshold support
+    - Search statistics
+    """
+
+    INDEX_VERSION = "1.0"
+
+    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
+        self.model = SentenceTransformer(model_name)
+        self.dim = self.model.get_sentence_embedding_dimension()
+        self.reports: list[TestReport] = []
+        self._index: faiss.Index | None = None
+        self._model_name = model_name
+
+    def _create_hnsw_index(self) -> faiss.Index:
+        """Create HNSW index with good defaults for engineering docs."""
+        index = faiss.IndexHNSWFlat(self.dim, 32)   # M=32 for better recall
+        index.hnsw.efConstruction = 200
+        return index
+
+    def load_reports(self, json_path: str) -> int:
+        """Load test reports from JSON file."""
+        data = json.loads(Path(json_path).read_text())
+        self.reports = [TestReport(**r) for r in data]
+        log.info(f"Loaded {len(self.reports)} test reports from {json_path}")
+        return len(self.reports)
+
+    def build_index(self) -> None:
+        """Embed all reports and build FAISS index."""
+        if not self.reports:
+            raise ValueError("No reports loaded. Call load_reports() first.")
+
+        log.info(f"Building index for {len(self.reports)} reports...")
+        t0 = time.perf_counter()
+
+        texts = [r.searchable_text for r in self.reports]
+        embeddings = self.model.encode(
+            texts,
+            normalize_embeddings=True,
+            show_progress_bar=True,
+            batch_size=64,
+            convert_to_numpy=True,
+        ).astype(np.float32)
+
+        self._index = self._create_hnsw_index()
+        self._index.add(embeddings)
+
+        elapsed = time.perf_counter() - t0
+        log.info(f"Index built: {self._index.ntotal} vectors in {elapsed:.2f}s")
+
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        min_score: float = 0.60,
+        severity: str | None = None,
+        category: str | None = None,
+        ef_search: int = 100,
+    ) -> list[SearchResult]:
+        """
+        Search for similar test reports.
+        
+        Args:
+            query: Natural language search query
+            top_k: Maximum results to return
+            min_score: Minimum cosine similarity [0, 1]
+            severity: Filter by severity (critical/high/medium/low)
+            category: Filter by category (bluetooth/battery/etc.)
+            ef_search: HNSW search quality (higher = better recall, slower)
+        """
+        if self._index is None:
+            raise RuntimeError("Index not built. Call build_index() first.")
+
+        self._index.hnsw.efSearch = ef_search
+
+        # Embed query and search FAISS
+        query_emb = self.model.encode(
+            [query], normalize_embeddings=True, convert_to_numpy=True
+        ).astype(np.float32)
+
+        # Retrieve more candidates than needed to allow for filtering
+        n_candidates = min(top_k * 10, self._index.ntotal)
+        scores, indices = self._index.search(query_emb, n_candidates)
+
+        # Filter and build results
+        results = []
+        for score, idx in zip(scores[0], indices[0]):
+            if idx == -1 or float(score) < min_score:
+                continue
+
+            report = self.reports[idx]
+
+            # Apply metadata filters
+            if severity and report.severity != severity:
+                continue
+            if category and report.category != category:
+                continue
+
+            # Create snippet (first 100 chars of summary)
+            snippet = report.summary[:100] + ("..." if len(report.summary) > 100 else "")
+
+            results.append(SearchResult(
+                rank=len(results) + 1,
+                score=float(score),
+                report=report,
+                snippet=snippet,
+            ))
+
+            if len(results) >= top_k:
+                break
+
+        return results
+
+    def save(self, directory: str) -> None:
+        """Save index, reports, and config to directory."""
+        p = Path(directory)
+        p.mkdir(parents=True, exist_ok=True)
+        faiss.write_index(self._index, str(p / "index.faiss"))
+        reports_data = [r.__dict__ for r in self.reports]
+        (p / "reports.json").write_text(json.dumps(reports_data, indent=""))
+        config = {"model_name": self._model_name, "version": self.INDEX_VERSION, "dim": self.dim}
+        (p / "config.json").write_text(json.dumps(config))
+        log.info(f"Saved to {directory}")
+
+    def load(self, directory: str) -> None:
+        """Load index from directory. No re-embedding needed."""
+        p = Path(directory)
+        config = json.loads((p / "config.json").read_text())
+        assert config["version"] == self.INDEX_VERSION
+        self._model_name = config["model_name"]
+        self.dim = config["dim"]
+        self._index = faiss.read_index(str(p / "index.faiss"))
+        self.reports = [TestReport(**r) for r in json.loads((p / "reports.json").read_text())]
+        log.info(f"Loaded index: {self._index.ntotal} vectors, {len(self.reports)} reports")
+
+
+# --- Synthetic dataset generator ---
+def generate_synthetic_reports(n: int = 50) -> list[dict]:
+    """Generate synthetic test reports for the lab."""
+    templates = [
+        ("BT Connection Dropout #{i}", "Bluetooth connection dropped after {t}s during {activity}",
+         "high", "bluetooth", "BT-stack"),
+        ("Audio Codec Failure #{i}", "SBC codec negotiation failed with error {err} during streaming",
+         "medium", "bluetooth", "audio-codec"),
+        ("Battery Degradation #{i}", "Capacity reduced to {pct}% after {cycles} charge cycles",
+         "medium", "battery", "power-mgmt"),
+        ("Charging Error #{i}", "Charging current dropped to {amps}A below minimum threshold",
+         "high", "battery", "charger"),
+        ("FW Update Failure #{i}", "Firmware flash aborted at sector {sector} with CRC error",
+         "critical", "firmware", "updater"),
+        ("WiFi Interference #{i}", "Throughput reduced to {mbps}Mbps under 2.4GHz congestion",
+         "medium", "wifi", "WiFi-stack"),
+        ("Memory Leak #{i}", "Heap usage growing at {rate}MB/hour in audio processing thread",
+         "high", "memory", "audio-stack"),
+        ("Thermal Throttle #{i}", "CPU throttled at {temp}°C ambient temperature during stress",
+         "medium", "thermal", "thermal-mgmt"),
+    ]
+    import random
+    random.seed(42)
+    reports = []
+    for i in range(n):
+        t = templates[i % len(templates)]
+        title = t[0].replace("{i}", str(i+1))
+        summary = t[1].format(
+            i=i+1, t=random.randint(3,30), activity=random.choice(["music","call","idle"]),
+            err=hex(random.randint(0x1000, 0xFFFF)), pct=random.randint(60,85),
+            cycles=random.randint(100,500), amps=round(random.uniform(0.3,1.5),1),
+            sector=random.randint(1,100), mbps=random.randint(1,10),
+            rate=round(random.uniform(0.5,5.0),1), temp=random.randint(65,90),
+        )
+        reports.append({
+            "id": f"RPT-{i+1:04d}",
+            "title": title,
+            "summary": summary,
+            "severity": t[""],
+            "category": t[3],
+            "component": t[4],
+            "build_id": f"build-{random.randint(100,999)}",
+        })
+    return reports
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    import tempfile, os
+
+    # Generate synthetic dataset
+    reports_data = generate_synthetic_reports(50)
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+        json.dump(reports_data, f)
+        tmp_path = f.name
+
+    # Build engine
+    engine = TestReportSearchEngine()
+    engine.load_reports(tmp_path)
+    engine.build_index()
+
+    # Test searches
+    test_cases = [
+        ("bluetooth audio disconnection", None, None),
+        ("battery charging problem", None, "battery"),
+        ("critical firmware failure", "critical", "firmware"),
+    ]
+
+    print("\n" + "="*65)
+    print("TEST REPORT SEARCH ENGINE DEMO")
+    print("="*65)
+
+    for query, severity, category in test_cases:
+        results = engine.search(query, top_k=3, min_score=0.55,
+                                severity=severity, category=category)
+        label = f" [sev={severity}, cat={category}]" if severity or category else ""
+        print(f"\n🔍 '{query}'{label}")
+        for r in results:
+            print(f"  {r.rank}. [{r.score:.3f}] {r.report.title}")
+            print(f"     {r.snippet[:70]}")
+
+    # Save and reload
+    engine.save("./test_engine_index")
+    engine"" = TestReportSearchEngine()
+    t0 = time.perf_counter()
+    engine2.load("./test_engine_index")
+    print(f"\n✅ Reloaded in {(time.perf_counter()-t0)*1000:.1f}ms (no re-embedding)")
+
+    os.unlink(tmp_path)
+</code></pre>
+
+<!-- SECTION 7: TESTS -->
+<div class="section-header"><span class="section-num">7</span><h2>Automated Tests — Chapter 8</h2></div>
+
+<pre><code class="language-python">"""
+Tests for Chapter 8 — Semantic Search.
+File: test_semantic_search.py
+Run: uv run pytest test_semantic_search.py -v
+"""
+import numpy as np
+import pytest
+from brute_force_search import BruteForceSemanticSearch, Document
+
+
+@pytest.fixture
+def bt_corpus():
+    return [
+        Document("r001", "Bluetooth connection dropped during audio streaming",
+                 {"severity": "high", "category": "bluetooth"}),
+        Document("r002", "BT audio link disconnected unexpectedly",
+                 {"severity": "high", "category": "bluetooth"}),
+        Document("r003", "Battery capacity degraded after 300 cycles",
+                 {"severity": "medium", "category": "battery"}),
+        Document("r004", "Firmware flash error at sector 47",
+                 {"severity": "critical", "category": "firmware"}),
+        Document("r005", "WiFi throughput reduced under interference",
+                 {"severity": "medium", "category": "wifi"}),
+    ]
+
+
+@pytest.fixture
+def searcher(bt_corpus):
+    s = BruteForceSemanticSearch()
+    s.add_documents(bt_corpus)
+    s.build_index()
+    return s
+
+
+class TestBruteForceSearch:
+    def test_bt_query_returns_bt_docs(self, searcher):
+        results = searcher.search("bluetooth disconnection", top_k=3)
+        assert len(results) > 0
+        # Top result should be a bluetooth document
+        assert results[0].document.metadata["category"] == "bluetooth"
+
+    def test_top_result_has_highest_score(self, searcher):
+        results = searcher.search("bluetooth audio problem", top_k=3)
+        scores = [r.score for r in results]
+        assert scores == sorted(scores, reverse=True)
+
+    def test_metadata_filter_limits_results(self, searcher):
+        results = searcher.search("connection issue", top_k=5,
+                                  filter_metadata={"category": "firmware"})
+        for r in results:
+            assert r.document.metadata["category"] == "firmware"
+
+    def test_min_score_excludes_irrelevant(self, searcher):
+        results = searcher.search("bluetooth", top_k=5, min_score=0.80)
+        for r in results:
+            assert r.score >= 0.80
+
+    def test_empty_result_when_threshold_too_high(self, searcher):
+        results = searcher.search("bluetooth", top_k=5, min_score=0.999)
+        assert results == []
+
+    def test_similar_texts_rank_higher_than_dissimilar(self, searcher):
+        results = searcher.search("bluetooth audio drop", top_k=5)
+        # Find the firmware doc (should rank lower)
+        scores_by_category = {}
+        for r in results:
+            cat = r.document.metadata["category"]
+            scores_by_category[cat] = max(scores_by_category.get(cat, 0), r.score)
+        if "bluetooth" in scores_by_category and "firmware" in scores_by_category:
+            assert scores_by_category["bluetooth"] > scores_by_category["firmware"]
+
+    def test_index_save_and_load(self, searcher, tmp_path):
+        searcher.save_index(str(tmp_path))
+        new_searcher = BruteForceSemanticSearch()
+        new_searcher.load_index(str(tmp_path))
+        assert len(new_searcher.documents) == len(searcher.documents)
+        results = new_searcher.search("bluetooth disconnection", top_k="")
+        assert len(results) > 0
+
+    def test_all_docs_indexed(self, searcher, bt_corpus):
+        assert searcher.embeddings is not None
+        assert searcher.embeddings.shape[0] == len(bt_corpus)
+
+
+class TestHybridSearch:
+    def test_exact_code_found_by_bm25(self):
+        try:
+            from hybrid_search import HybridSearch
+        except ImportError:
+            pytest.skip("rank-bm25 not installed")
+        corpus = [
+            "Bluetooth connection failure",
+            "Error code 0x8004 during initialization",
+            "Battery level low warning",
+        ]
+        searcher = HybridSearch()
+        searcher.add_documents(corpus)
+        bm25_results = searcher.search("0x8004", top_k=3, mode="bm25")
+        # BM25 should rank the exact-match document first
+        assert "0x8004" in bm25_results[0]["text"]
+
+    def test_paraphrase_found_by_semantic(self):
+        try:
+            from hybrid_search import HybridSearch
+        except ImportError:
+            pytest.skip("rank-bm25 not installed")
+        corpus = [
+            "BT audio link terminated during music",
+            "Battery voltage below threshold",
+        ]
+        searcher = HybridSearch()
+        searcher.add_documents(corpus)
+        results = searcher.search("wireless audio disconnection", top_k="", mode="semantic")
+        assert "BT" in results[0]["text"] or "audio" in results[0]["text"]
+</code></pre>
+
+<!-- SECTION 8: COMMON ERRORS -->
+<div class="section-header"><span class="section-num">8</span><h2>Common Errors &amp; Debugging</h2></div>
+
+<div class="card-grid">
+  <div class="card card-error">
+    <h4>❌ FAISS returns all -1 indices</h4>
+    <p><strong>Cause:</strong> Index is empty — you created it but never called <code>index.add(embeddings)</code>.</p>
+    <p><strong>Fix:</strong> Always check <code>index.ntotal &gt; 0</code> before searching.</p>
+  </div>
+  <div class="card card-error">
+    <h4>❌ All FAISS scores are 0.0</h4>
+    <p><strong>Cause:</strong> Using <code>IndexFlatL2</code> (Euclidean) but expecting cosine scores, or not normalizing.</p>
+    <p><strong>Fix:</strong> Use <code>IndexFlatIP</code> with L2-normalized vectors. Or use <code>IndexHNSWFlat</code>.</p>
+  </div>
+  <div class="card card-error">
+    <h4>❌ Hybrid search returns wrong results for error codes</h4>
+    <p><strong>Cause:</strong> BM25 weight too low. Error codes like "0x8004" are rare tokens — BM25 handles them perfectly but semantic search may ignore them.</p>
+    <p><strong>Fix:</strong> Increase <code>bm25_weight</code> (0.5) for domains with many exact codes/identifiers.</p>
+  </div>
+  <div class="card card-error">
+    <h4>❌ Search quality degrades after index rebuild</h4>
+    <p><strong>Cause:</strong> You changed embedding model but forgot to re-embed stored documents.</p>
+    <p><strong>Fix:</strong> Always store model name with the index. Assert <code>config["model_name"] == current_model</code> on load.</p>
+  </div>
+</div>
+
+<!-- SECTION 9: FLASHCARDS & INTERVIEW -->
+<div class="section-header"><span class="section-num">9</span><h2>Flashcards, Interview Prep &amp; Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 Key Definitions — Chapter 8</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>Semantic search:</strong> Retrieve documents by meaning, not keywords. Query and corpus embedded as vectors, ranked by cosine similarity.</div>
+    <div class="revision-item"><strong>ANN (Approximate Nearest Neighbor):</strong> Find the k most similar vectors approximately but much faster than brute-force. Used by all production vector DBs.</div>
+    <div class="revision-item"><strong>HNSW:</strong> Hierarchical Navigable Small Worlds. Multi-layer graph ANN algorithm. O(log n) search. The standard in FAISS, Qdrant, ChromaDB, Weaviate.</div>
+    <div class="revision-item"><strong>ef_search:</strong> HNSW parameter controlling recall vs speed at search time. Higher = better recall, slower. Can be tuned per-query.</div>
+    <div class="revision-item"><strong>Hybrid search:</strong> Combining BM25 (keyword) + dense (semantic) retrieval. Merged with Reciprocal Rank Fusion. Best of both worlds.</div>
+    <div class="revision-item"><strong>RRF (Reciprocal Rank Fusion):</strong> score = Σ 1/(k+rank). Mathematically principled way to merge multiple ranked lists. k=60 is standard.</div>
+    <div class="revision-item"><strong>Similarity threshold:</strong> Minimum score to include a result. Prevents returning irrelevant documents when no good match exists.</div>
+    <div class="revision-item"><strong>IndexFlatIP vs IndexHNSWFlat:</strong> Flat = exact (100% recall), HNSW = approximate (~97% recall but 100× faster at scale).</div>
+  </div>
+</div>
+
+<div class="flashcard-deck" id="ch08-flashcards">
+  <h3>🃏 Flashcards — Chapter 8</h3>
+  <div class="flashcard" data-id="fc8-1">
+    <div class="flashcard-front">When should you use brute-force search vs HNSW?</div>
+    <div class="flashcard-back">Brute-force (IndexFlatIP): Use for N &lt; 50K. 100% recall, simpler, no memory overhead. HNSW: Use for N &gt; 50K. ~97% recall, O(log n) search, requires memory for graph structure (~2× embedding storage).</div>
+  </div>
+  <div class="flashcard" data-id="fc8-2">
+    <div class="flashcard-front">What is the HNSW ef_search parameter?</div>
+    <div class="flashcard-back">ef_search controls the search beam width at Layer 0 — how many candidates to explore before returning results. Higher ef_search = better recall, slower search. Can be changed at runtime: index.hnsw.efSearch = 100. Default: 50.</div>
+  </div>
+  <div class="flashcard" data-id="fc8-3">
+    <div class="flashcard-front">What is Reciprocal Rank Fusion (RRF)?</div>
+    <div class="flashcard-back">RRF merges multiple ranked lists: score = Σ 1/(k + rank_i). k=60 by default. A document ranked #1 by both methods gets ~2× score of a document ranked #1 by only one. Prevents any single system from dominating.</div>
+  </div>
+  <div class="flashcard" data-id="fc8-4">
+    <div class="flashcard-front">What similarity threshold should you use for engineering log search?</div>
+    <div class="flashcard-back">0.65–0.75 for broad search, 0.75–0.85 for precise search. Never use 0.0 (returns everything). Rule of thumb: start at 0.70, evaluate precision/recall on 20–50 test queries, adjust accordingly.</div>
+  </div>
+  <div class="flashcard" data-id="fc8-5">
+    <div class="flashcard-front">Why does hybrid search outperform pure semantic search?</div>
+    <div class="flashcard-back">Semantic search misses exact matches for rare terms (error codes, model numbers, function names). BM25 catches these. Semantic search handles paraphrases and concepts. Hybrid combines both — rarely worse than either alone.</div>
+  </div>
+</div>
+
+<div class="interview-box">
+  <h3>🎤 Interview Questions — Chapter 8</h3>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "Explain how HNSW achieves sub-millisecond search over millions of vectors."</div>
+    <div class="interview-a"><strong>Model Answer:</strong> HNSW builds a multi-layer graph where each layer is a "small world network." Layer 0 contains all vectors with M connections each (~16–32). Higher layers contain fewer vectors with longer-range connections, like a highway network. During search, we enter at the top layer (coarsest) and greedily navigate toward our query using the graph connections — O(log n) steps to reach the right region. At Layer 0, we do a local beam search with ef_search candidates. This avoids scanning all n vectors, giving O(log n) complexity with ~97%+ recall. The tradeoff: index memory is ~2–4× the raw embedding storage due to the graph structure.</div>
+  </div>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "Your RAG system retrieves irrelevant documents for error code queries like '0x8004'. How do you fix it?"</div>
+    <div class="interview-a"><strong>Model Answer:</strong> This is a classic hybrid search problem. Embedding models struggle with rare, opaque tokens like hex error codes because they appear infrequently in training data — the model has weak semantic signal for them. BM25/TF-IDF handles exact token matches perfectly. The fix: implement hybrid search using BM25 (or Elasticsearch) for keyword matching and your semantic model for dense retrieval, fused with RRF. For the error code case, I'd increase the BM25 weight (e.g., 0.5) relative to semantic (0.5) since the domain has many exact codes. Additionally, consider indexing structured metadata separately — error code as a filter rather than text to embed.</div>
+  </div>
+</div>
+
+<!-- SPACED REPETITION -->
+<div class="spaced-repetition-box">
+  <h3>🔁 Spaced Repetition Schedule — Chapter 8</h3>
+  <div class="sr-schedule">
+    <div class="sr-day"><span class="sr-day-label">Day 1</span><span class="sr-tasks">Build BruteForceSemanticSearch with metadata filters. Test on 20 engineering logs.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 3</span><span class="sr-tasks">Replace brute-force with FAISS HNSW. Benchmark: compare QPS and latency.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 7</span><span class="sr-tasks">Implement HybridSearch with RRF. Test: does it find "0x8004" better than pure semantic?</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 14</span><span class="sr-tasks">Build TestReportSearchEngine with persistence. Time the index reload vs rebuild.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 30</span><span class="sr-tasks">Tune similarity thresholds on your own test data. Find optimal threshold for your use case.</span></div>
+  </div>
+</div>
+
+<!-- GITHUB CHECKPOINT -->
+<div class="github-checkpoint">
+  <h3>🐙 GitHub Checkpoint — Chapter 8</h3>
+  <pre><code class="language-bash">cd ~/projects/ai-engineering-masterclass
+mkdir -p ch08_semantic_search/src ch08_semantic_search/tests
+
+# Copy chapter 8 files
+cp brute_force_search.py ch08_semantic_search/src/
+cp faiss_search.py ch08_semantic_search/src/
+cp similarity_thresholds.py ch08_semantic_search/src/
+cp hybrid_search.py ch08_semantic_search/src/
+cp engine.py ch08_semantic_search/src/
+cp test_semantic_search.py ch08_semantic_search/tests/
+
+cat > ch08_semantic_search/pyproject.toml &lt;&lt; 'EOF'
+[project]
+name = "ch08-semantic-search"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "sentence-transformers>=2.6.0",
+    "faiss-cpu>=1.7.4",
+    "rank-bm25>=0.2.2",
+    "numpy>=1.26.0",
+    "pytest>=8.0.0",
+]
+EOF
+
+cd ch08_semantic_search
+uv sync
+uv run pytest tests/ -v
+git add . && git commit -m "ch08: semantic search — brute force, FAISS HNSW, hybrid search with RRF"
+git push origin main</code></pre>
+</div>
+
+<!-- ASSESSMENT -->
+<div class="assessment-box">
+  <h3>📝 Chapter 8 Assessment</h3>
+  <div class="quiz-container" id="ch08-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> You have 500K engineering documents and need sub-10ms search latency. Which FAISS index should you use?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">IndexFlatIP (brute force)<div class="incorrect-fb">❌ IndexFlatIP scans all 500K vectors. At 384 dims (float32), that's ~192M multiplications per query — well above 10ms.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">IndexHNSWFlat with M=16, ef_search=50<div class="correct-fb">✅ Correct! HNSW provides O(log n) search — roughly 3–5ms for 500K vectors at ef_search=50, with ~97% recall. IndexFlatIP would take ~50–100ms at this scale.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">numpy brute force with vectorized operations<div class="incorrect-fb">❌ NumPy brute force is still O(n) — identical to IndexFlatIP performance-wise, without FAISS's optimizations.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Build a custom tree index from scratch<div class="incorrect-fb">❌ Tree-based indexes (like KD-trees) work in low dimensions (&lt;20) but suffer from the "curse of dimensionality" at 384 dims — they degrade to brute-force.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="2">
+      <p><strong>Q2.</strong> A user queries "0x8004 initialization error" but semantic-only search returns BT disconnection docs. What's the most likely fix?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use a larger embedding model (3072 dims)<div class="incorrect-fb">❌ Larger embeddings improve semantic quality but won't help with rare opaque tokens like hex codes. The model has weak training signal for "0x8004" regardless of dimension.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Lower the similarity threshold to 0.3<div class="incorrect-fb">❌ Lowering the threshold would return more noise, not fix the fundamental issue of the model not recognizing the hex code's significance.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Add BM25 keyword search and use hybrid search with RRF<div class="correct-fb">✅ Correct! BM25 handles exact token matching perfectly — "0x8004" becomes a high-IDF token that BM25 weights heavily. Hybrid search with RRF combines BM25's exact-match strength with semantic search's paraphrase handling.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Fine-tune the embedding model on error codes<div class="incorrect-fb">❌ Fine-tuning could help eventually but requires significant data collection and training infrastructure. Hybrid search is the standard, immediate fix for this exact problem.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="3">
+      <p><strong>Q3.</strong> What does ef_search control in HNSW, and what's the tradeoff?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The number of layers in the hierarchical graph — more layers = better recall<div class="incorrect-fb">❌ The number of layers is determined automatically during index build based on corpus size. ef_search controls search-time beam width, not layers.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">The search beam width at the finest layer — higher = better recall but slower search<div class="correct-fb">✅ Correct! ef_search controls how many candidates the beam search explores at Layer 0 (the dense layer). ef_search=10: fast, ~90% recall. ef_search=200: slower, ~99% recall. Can be changed at runtime — set higher for precision-critical queries, lower for latency-critical ones.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The number of vectors per cluster — higher = more memory efficient<div class="incorrect-fb">❌ That describes IVF (Inverted File Index), not HNSW. HNSW uses M (connections per node) for memory/quality tradeoff.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The similarity threshold below which results are discarded<div class="incorrect-fb">❌ Similarity thresholds are applied in application code, not inside FAISS. ef_search is a graph traversal parameter.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="4">
+      <p><strong>Q4.</strong> What is the formula for Reciprocal Rank Fusion and why is k=60 used?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">score = Σ rank_i / k — k=60 normalizes scores to [0,1]<div class="incorrect-fb">❌ That would give higher scores to higher-ranked items (larger rank number), which is wrong. We want lower rank numbers to give higher scores.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">score = Σ 1/(k + rank_i) — k=60 reduces sensitivity to differences in top ranks<div class="correct-fb">✅ Correct! 1/(60+1)=0.0164, 1/(60+2)=0.0161 — the difference between rank 1 and rank 2 is small. This prevents over-weighting small rank differences. k=60 is empirically found to be robust across many retrieval systems.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">score = Σ (1 - rank_i/N) — k=60 is the typical corpus size<div class="incorrect-fb">❌ That's a linear rank normalization, not RRF. RRF uses the reciprocal (1/x) function which has better mathematical properties for rank fusion.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">score = max(score_bm25, score_semantic) — k=60 is the top-k cutoff<div class="incorrect-fb">❌ Taking the max ignores information from both systems. RRF properly combines rank positions from multiple systems, not raw scores.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="5">
+      <p><strong>Q5.</strong> Your semantic search returns top-k results even when the query is completely unrelated to any document. How do you fix this?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Set a minimum similarity threshold (e.g., min_score=0.65) and return empty when nothing 1es<div class="correct-fb">✅ Correct! Without a threshold, search always returns top-k even when the best match has cosine similarity of only 0.15 (barely related). Setting min_score=0.65–0.75 ensures you only return genuinely relevant results. This is essential for production — always use a threshold!</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use a larger embedding model<div class="incorrect-fb">❌ A larger model will produce better embeddings but won't prevent returning irrelevant results without a threshold. All models will find some "nearest neighbor" even for unrelated queries.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Increase the HNSW ef_search parameter<div class="incorrect-fb">❌ Higher ef_search improves recall (finding the true nearest neighbors) but doesn't prevent returning irrelevant results. The fundamental issue is missing a relevance threshold.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use metadata filtering to restrict results<div class="incorrect-fb">❌ Metadata filtering limits which documents can be returned but doesn't address the missing threshold issue. An unrelated document within the allowed metadata subset would still be returned.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTER NAV -->
+<div class="chapter-nav">
+  <a href="ch07_embeddings.html" class="nav-prev">← Ch 7: Embeddings Deep Dive</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="ch09_vector_databases.html" class="nav-next">Ch 9: Vector Databases →</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

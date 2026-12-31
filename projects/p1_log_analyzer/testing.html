@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testing | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+
+<style>
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.5}
+.card{background:#161b22;border:1px solid #30363d;border-left:3px solid #58a6ff;border-radius:8px;padding:16px;margin:12px 0}
+.warn{background:#1c1a0f;border:1px solid #bb8009;border-radius:6px;padding:12px 16px;margin:12px 0;font-size:13px;color:#e3b341}
+.ok{background:#0f1f0f;border:1px solid #238636;border-radius:6px;padding:12px 16px;margin:12px 0;font-size:13px;color:#3fb950}
+.qa{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;margin:20px 0}
+.qa h4{color:#58a6ff;margin-bottom:10px;font-size:15px}
+.qa p{color:#8b949e;font-size:13px;line-height:1.7}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+th{background:#161b22;color:#8b949e;text-transform:uppercase;font-size:11px;padding:10px 12px;border-bottom:1px solid #30363d;text-align:left}
+td{padding:9px 12px;border-bottom:1px solid #21262d;color:#e6edf3}
+</style>
+
+<style id="p1-layout">
+/* Self-contained sidebar + main layout */
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+/* Sidebar */
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color 0.15s,background 0.15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+/* Main content area — offset by sidebar width */
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+/* Typography */
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:5px 0;}
+.text-muted{color:#8b949e;font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Projects</div>
+    <a href="README.html" class="nav-item">P1: Log Analyzer</a>
+    <a href="architecture.html" class="nav-item">Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">Implementation Guide</a>
+    <a href="labs.html" class="nav-item">Labs (1-6)</a>
+    <a href="exercises.html" class="nav-item">Exercises</a>
+    <a href="solutions.html" class="nav-item">Solutions</a>
+    <a href="debugging.html" class="nav-item">Debugging Guide</a>
+    <a href="testing.html" class="nav-item active">Testing</a>
+    <a href="interview_questions.html" class="nav-item">Interview Questions</a>
+    <div class="nav-section-title">Volumes</div>
+    <a href="../../index.html" class="nav-item">Back to Masterclass</a>
+  </nav>
+</div>
+<div class="main-content">
+  <div class="content-wrapper">
+
+    <h1>Testing Strategy</h1>
+    <p class="text-muted">74 tests covering 3 test modules. All tests are offline — no network, no API keys.</p>
+
+    <h2>Test Distribution</h2>
+    <table>
+      <thead><tr><th>File</th><th>Tests</th><th>Coverage</th></tr></thead>
+      <tbody>
+        <tr><td>test_parser.py</td><td>14</td><td>parse_lines, _parse_line, timestamp formats, fallback</td></tr>
+        <tr><td>test_classifier.py</td><td>30</td><td>Each of 11 rules, classify_lines, context, mixed logs</td></tr>
+        <tr><td>test_offline_analyzer.py</td><td>30</td><td>Full pipeline, mock LLM, report generation, determinism</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Running Tests</h2>
+    <pre># Run all 74 tests:
+cd app/
+python -m pytest tests/ -v
+
+# Run specific module:
+python -m pytest tests/test_parser.py -v
+python -m pytest tests/test_classifier.py -v
+python -m pytest tests/test_offline_analyzer.py -v
+
+# Run with coverage:
+python -m pytest tests/ --cov=log_analyzer --cov-report=term-missing
+
+# Run only fast unit tests (no integration):
+python -m pytest tests/test_parser.py tests/test_classifier.py -v</pre>
+
+    <h2>Key Testing Patterns Used</h2>
+
+    <div class="card">
+      <h4 style="color:#58a6ff">Pattern 1: Fixture-Based Test Data</h4>
+      <p style="color:#8b949e;font-size:13px">Shared synthetic log strings in conftest.py. All fixtures use deterministic synthetic data, never real device logs.</p>
+      <pre># conftest.py
+@pytest.fixture
+def panic_log():
+    return "\n".join([
+        "2024-01-15  E  bt_stack : ASSERTION FAILED: buffer_size greater than 0",
+        "2024-01-15  E  firmware : PANIC: null pointer in hfp_audio_route",
+        "2024-01-15  E  firmware : COREDUMP: writing 48KB to flash sector 7",
+    ])</pre>
+    </div>
+
+    <div class="card">
+      <h4 style="color:#58a6ff">Pattern 2: Testing LLM Without API Keys</h4>
+      <p style="color:#8b949e;font-size:13px">The mock provider enables full pipeline testing. It returns deterministic responses based on observed events — not random.</p>
+      <pre>def test_mock_llm_enrichment_works(mixed_failures_log):
+    summary = analyze_text(mixed_failures_log)
+    enriched = enrich_with_llm(summary, provider="mock")
+    # Mock is deterministic — always attaches analysis
+    assert enriched.llm_analysis is not None
+    assert len(enriched.llm_analysis.investigation_steps) > 0
+    # Offline findings must NOT change
+    assert enriched.critical_count == summary.critical_count</pre>
+    </div>
+
+    <div class="card">
+      <h4 style="color:#58a6ff">Pattern 3: Determinism Test</h4>
+      <p style="color:#8b949e;font-size:13px">Same input must produce same output. This is a fundamental requirement for testable AI tools.</p>
+      <pre>def test_deterministic_analysis(mixed_failures_log):
+    s1 = analyze_text(mixed_failures_log)
+    s2 = analyze_text(mixed_failures_log)
+    # Exactly same event count
+    assert s1.total_events_found == s2.total_events_found
+    # Same critical count
+    assert s1.critical_count == s2.critical_count</pre>
+    </div>
+
+    <div class="card">
+      <h4 style="color:#58a6ff">Pattern 4: Report File Output Tests</h4>
+      <p style="color:#8b949e;font-size:13px">Use pytest's tmp_path fixture to test file output without polluting the working directory.</p>
+      <pre>def test_json_report_saved(mixed_failures_log, tmp_path):
+    summary = analyze_text(mixed_failures_log)
+    output = tmp_path / "report.json"
+    result = save_json(summary, output)
+    assert result.exists()
+    data = json.loads(result.read_text())
+    assert "report_id" in data
+    assert "events" in data</pre>
+    </div>
+
+    <h2>What Is NOT Tested (And Why)</h2>
+    <ul style="color:#8b949e;font-size:13px;padding-left:20px">
+      <li><strong>Real LLM API calls</strong> — Would require API keys, network, and cost money. Use mock provider.</li>
+      <li><strong>Large file performance</strong> — Not tested in unit tests; benchmark separately with real data.</li>
+      <li><strong>HTML rendering correctness</strong> — Would require a browser. Use Playwright/Selenium for UI tests.</li>
+    </ul>
+
+  </div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 13: Async Python — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v4c13">
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Python Engineer → AI Engineer</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <a class="nav-link" href="../progress.html"><span class="nav-icon">📊</span> Progress Tracker</a>
+    <div class="nav-section">Volume 3 — RAG Systems</div>
+    <a class="nav-link" href="../vol3/ch10_rag_fundamentals.html"><span class="nav-icon">📚</span> Ch 10: RAG Fundamentals</a>
+    <a class="nav-link" href="../vol3/ch11_advanced_rag.html"><span class="nav-icon">🚀</span> Ch 11: Advanced RAG</a>
+    <a class="nav-link" href="../vol3/ch12_rag_evaluation.html"><span class="nav-icon">📏</span> Ch 12: RAG Evaluation</a>
+    <div class="nav-section">Volume 4 — FastAPI &amp; Async</div>
+    <a class="nav-link active" href="ch13_async_python.html" data-chapter-id="v4c13"><span class="nav-icon">⚡</span> Ch 13: Async Python</a>
+    <a class="nav-link" href="ch14_fastapi_ai_services.html" data-chapter-id="v4c14"><span class="nav-icon">🌐</span> Ch 14: FastAPI AI Services</a>
+    <a class="nav-link" href="ch15_streaming_sse.html" data-chapter-id="v4c15"><span class="nav-icon">📡</span> Ch 15: Streaming &amp; SSE</a>
+    <div class="nav-section">Volume 5 — AI Agents</div>
+    <a class="nav-link" href="../vol5/ch16_agent_fundamentals.html"><span class="nav-icon">🤖</span> Ch 16: Agent Fundamentals</a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">Ch 13: Async Python</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v4c13','Ch 13: Async Python')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v4c13')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div>
+    <div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#ffa657,#bc4c00)">Volume 4 · FastAPI &amp; Async</span>
+    <span class="chapter-num">Chapter 13</span>
+    <span class="tag tag-offline">📴 Works Offline</span>
+  </div>
+  <h1 class="chapter-title">Async Python</h1>
+  <p class="chapter-subtitle">Master Python's asyncio framework — coroutines, tasks, event loops, concurrent execution, timeouts, and cancellation. Understand why async matters for AI services: a synchronous LLM API call blocks your server for 2-30 seconds, but async allows serving hundreds of concurrent users with the same resources.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">⚡</div><div class="obj-text">Understand the event loop, coroutines, and async/await from first principles</div></div>
+    <div class="obj-card"><div class="obj-icon">🔄</div><div class="obj-text">Create and manage asyncio Tasks for concurrent execution without threads</div></div>
+    <div class="obj-card"><div class="obj-icon">🤝</div><div class="obj-text">Use asyncio.gather, asyncio.wait, and TaskGroup for parallel LLM calls</div></div>
+    <div class="obj-card"><div class="obj-icon">⏱️</div><div class="obj-text">Implement timeouts, cancellation, and async error handling patterns</div></div>
+    <div class="obj-card"><div class="obj-icon">🏗️</div><div class="obj-text">Build async context managers, async generators, and async iterators</div></div>
+    <div class="obj-card"><div class="obj-icon">🌐</div><div class="obj-text">Apply async patterns to concurrent RAG retrieval and LLM API calls</div></div>
+  </div>
+  <div class="prereq-box">
+    <strong>Prerequisites:</strong> Python fundamentals (functions, classes, generators). Volumes 1–3 beneficial but not required. All labs are 100% offline — asyncio is part of Python's standard library.
+  </div>
+</div>
+
+<div class="revision-box">
+  <h3>🔁 Why Async Matters for AI Engineering</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>LLM latency:</strong> A single Gemini API call takes 1–30 seconds. Synchronous code blocks the entire server during this time.</div>
+    <div class="revision-item"><strong>Throughput:</strong> With sync code: 1 request at a time. With async: 100+ concurrent requests on a single thread, same RAM.</div>
+    <div class="revision-item"><strong>RAG parallelism:</strong> Semantic search + BM25 + reranking can run concurrently with asyncio.gather(). 3× faster retrieval.</div>
+    <div class="revision-item"><strong>Streaming:</strong> LLM tokens arrive one-by-one. Async + generators enable real-time streaming responses to clients.</div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>The Event Loop — Python's Concurrency Engine</h2></div>
+
+<p>Python's asyncio is built around a <strong>single-threaded event loop</strong> that multiplexes I/O operations. Unlike threads (which have race conditions and OS overhead), async uses cooperative multitasking — coroutines voluntarily yield control at <code>await</code> points:</p>
+
+<div class="concept-flow">
+  <div class="cf-step"><div class="cf-icon">🔄</div><div class="cf-label">Event Loop</div><div class="cf-desc">Single thread running an infinite loop. Checks for ready tasks, runs them until they await, then picks the next ready task.</div></div>
+  <div class="cf-arrow">→</div>
+  <div class="cf-step"><div class="cf-icon">⏸️</div><div class="cf-label">Await Point</div><div class="cf-desc">Coroutine hits `await`: suspends itself, returns control to event loop. No CPU waste — event loop runs other coroutines.</div></div>
+  <div class="cf-arrow">→</div>
+  <div class="cf-step"><div class="cf-icon">✅</div><div class="cf-label">I/O Complete</div><div class="cf-desc">Network response arrives. Event loop wakes the suspended coroutine, resumes from exactly where it paused.</div></div>
+  <div class="cf-arrow">→</div>
+  <div class="cf-step"><div class="cf-icon">🚀</div><div class="cf-label">Result</div><div class="cf-desc">100+ concurrent LLM calls on 1 thread. Total time ≈ slowest call, not sum of all calls.</div></div>
+</div>
+
+<div class="callout callout-concept">
+  <strong>🧠 Sync vs Async for LLM calls:</strong><br>
+  <strong>Synchronous:</strong> 10 LLM calls × 2s each = 20s total. Server blocked entire time.<br>
+  <strong>Asynchronous:</strong> 10 LLM calls × 2s each = ~2s total. All calls run concurrently.
+</div>
+
+<pre><code class="language-python">"""
+ch13/event_loop_basics.py
+Asyncio fundamentals — coroutines, await, event loop.
+100% offline — uses asyncio.sleep() to simulate I/O.
+
+Run: python event_loop_basics.py
+"""
+import asyncio
+import time
+
+
+# ===== COROUTINES =====
+# A coroutine is a function defined with `async def`.
+# It doesn't run when called — it creates a coroutine object.
+# It runs when awaited by another coroutine or the event loop.
+
+async def fetch_llm_response(query: str, latency: float = 1.0) -> str:
+    """Simulate an async LLM API call."""
+    print(f"  → Starting: '{query}' (will take {latency:.1f}s)")
+    await asyncio.sleep(latency)  # Yields control to event loop during I/O
+    print(f"  ← Done: '{query}'")
+    return f"Answer to: {query}"
+
+
+# ===== SYNCHRONOUS EXECUTION (bad for I/O) =====
+
+def sync_demo() -> None:
+    """Demonstrates why sync is slow for multiple API calls."""
+    print("\n=== SYNCHRONOUS (sequential) ===")
+    t0 = time.perf_counter()
+
+    # Must use asyncio.run() to execute coroutines from sync code
+    result1 = asyncio.run(fetch_llm_response("What is RAG?", 0.5))
+    result2 = asyncio.run(fetch_llm_response("What is asyncio?", 0.5))
+    result3 = asyncio.run(fetch_llm_response("What is FastAPI?", 0.5))
+
+    elapsed = time.perf_counter() - t0
+    print(f"Total time: {elapsed:.2f}s (3 calls × 0.5s = 1.5s sequential)")
+
+
+# ===== ASYNC EXECUTION (concurrent I/O) =====
+
+async def async_demo() -> None:
+    """Demonstrates concurrent execution with asyncio.gather."""
+    print("\n=== ASYNC (concurrent) ===")
+    t0 = time.perf_counter()
+
+    # asyncio.gather runs coroutines concurrently
+    # All three start immediately, event loop switches between them at await points
+    results = await asyncio.gather(
+        fetch_llm_response("What is RAG?", 0.5),
+        fetch_llm_response("What is asyncio?", 0.5),
+        fetch_llm_response("What is FastAPI?", 0.5),
+    )
+
+    elapsed = time.perf_counter() - t0
+    print(f"Total time: {elapsed:.2f}s (3 calls × 0.5s = ~0.5s concurrent!)")
+    print(f"Results: {len(results)} answers received")
+
+
+# ===== TASKS — FIRE AND FORGET =====
+
+async def task_demo() -> None:
+    """
+    asyncio.create_task() starts a coroutine immediately as a Task.
+    Unlike gather, tasks run independently — you don't have to await them together.
+    """
+    print("\n=== TASKS ===")
+
+    # Create tasks (they start running immediately)
+    taskpass = asyncio.create_task(fetch_llm_response("Query 1", 0.3), name="task-1")
+    task"" = asyncio.create_task(fetch_llm_response("Query 2", 0.pass), name="task-2")
+    task3 = asyncio.create_task(fetch_llm_response("Query 3", 0.""), name="task-3")
+
+    print(f"  Created 3 tasks: {[t.get_name() for t in [task1, task2, task3]]}")
+
+    # Await them to get results
+    resultpass = await taskpass
+    result"" = await task""
+    result3 = await task3
+    print(f"  All tasks complete. Results: {[r[:30] for r in [result1, result2, result3]]}")
+
+
+if __name__ == "__main__":
+    # Run sync demo
+    sync_demo()
+
+    # Run async demos
+    asyncio.run(async_demo())
+    asyncio.run(task_demo())
+</code></pre>
+
+<div class="expected-output">
+<strong>Expected Output:</strong>
+<pre>=== SYNCHRONOUS (sequential) ===
+  → Starting: 'What is RAG?' (will take 0.5s)
+  ← Done: 'What is RAG?'
+  → Starting: 'What is asyncio?' (will take 0.5s)
+  ← Done: 'What is asyncio?'
+Total time: 1.51s (3 calls × 0.5s = 1.5s sequential)
+
+=== ASYNC (concurrent) ===
+  → Starting: 'What is RAG?' (will take 0.5s)
+  → Starting: 'What is asyncio?' (will take 0.5s)
+  → Starting: 'What is FastAPI?' (will take 0.5s)
+  ← Done: 'What is RAG?'
+  ← Done: 'What is asyncio?'
+  ← Done: 'What is FastAPI?'
+Total time: 0.51s (3 calls × 0.5s = ~0.5s concurrent!)</pre>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>Coroutines, Tasks, and asyncio.gather</h2></div>
+
+<pre><code class="language-python">"""
+ch13/concurrent_patterns.py
+Production async patterns for AI services.
+100% offline.
+
+Run: python concurrent_patterns.py
+"""
+import asyncio
+import time
+import random
+from typing import Any
+
+
+# ===== PATTERN pass: GATHER WITH RETURN VALUES =====
+
+async def concurrent_rag_pipeline(queries: list[str]) -> list[dict]:
+    """
+    Run multiple RAG queries concurrently.
+    Critical for multi-query retrieval (Ch 11 advanced RAG).
+    """
+    async def single_rag(query: str) -> dict:
+        """Simulate a full RAG pipeline call."""
+        await asyncio.sleep(random.uniform(0.pass, 0.4))  # Simulate retrieval + LLM
+        return {
+            "query": query,
+            "answer": f"Answer to: {query[:30]}",
+            "latency_ms": random.randint(100, 400),
+        }
+
+    tgpt-4 = time.perf_counter()
+    results = await asyncio.gather(*[single_rag(q) for q in queries])
+    elapsed = (time.perf_counter() - tgpt-4) * 1000
+
+    print(f"\nConcurrent RAG: {len(queries)} queries in {elapsed:.0f}ms")
+    for r in results:
+        print(f"  [{r['latency_ms']}ms] {r['query'][:40]}")
+    return list(results)
+
+
+# ===== PATTERN "": GATHER WITH ERROR HANDLING =====
+
+async def gather_with_errors(tasks: list) -> list[Any | Exception]:
+    """
+    gather with return_exceptions=True:
+    - Each task result is returned (success or exception)
+    - One failure doesn't cancel others
+    - Essential for production: 1 LLM API error shouldn't fail all requests
+    """
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    
+    successes = [r for r in results if not isinstance(r, Exception)]
+    failures = [r for r in results if isinstance(r, Exception)]
+    
+    print(f"  Successes: {len(successes)}, Failures: {len(failures)}")
+    for f in failures:
+        print(f"  Failed: {type(f).__name__}: {f}")
+    
+    return results
+
+
+# ===== PATTERN 3: TIMEOUTS =====
+
+async def with_timeout(coro, timeout_seconds: float, default=None):
+    """
+    Wrap any coroutine with a timeout.
+    Returns default if timeout exceeded.
+    Critical for LLM calls that might hang.
+    """
+    try:
+        return await asyncio.wait_for(coro, timeout=timeout_seconds)
+    except asyncio.TimeoutError:
+        print(f"  ⚠️ Timeout after {timeout_seconds}s — returning default")
+        return default
+
+
+async def slow_llm_call(latency: float = 5.gpt-4) -> str:
+    """Simulate a slow LLM call."""
+    await asyncio.sleep(latency)
+    return "LLM response"
+
+
+# ===== PATTERN 4: TASK CANCELLATION =====
+
+async def cancellation_demo() -> None:
+    """
+    Tasks can be cancelled — useful for:
+    - User disconnects during streaming
+    - Timeout with cleanup
+    - Stopping background indexing
+    """
+    task = asyncio.create_task(slow_llm_call(10.gpt-4))
+
+    await asyncio.sleep(0.5)  # Let task run for 0.5s
+
+    # Cancel the task
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        print("  Task was cancelled (expected)")
+
+
+# ===== PATTERN 5: ASYNCIO TASKGROUP (Python 3.11+) =====
+
+async def taskgroup_demo() -> None:
+    """
+    TaskGroup is the modern way to manage multiple tasks (Python 3.11+).
+    If any task fails, all others are cancelled automatically.
+    Better than gather for related tasks that must all succeed.
+    """
+    results = []
+
+    async with asyncio.TaskGroup() as tg:
+        # Create tasks within the group
+        taskpass = tg.create_task(asyncio.sleep(0.pass, result="result_1"))
+        task"" = tg.create_task(asyncio.sleep(0."", result="result_2"))
+        task3 = tg.create_task(asyncio.sleep(0.pass, result="result_3"))
+
+    # All tasks complete when context exits
+    results = [task1.result(), task2.result(), task3.result()]
+    print(f"  TaskGroup results: {results}")
+
+
+# ===== PATTERN 6: SEMAPHORE — RATE LIMITING =====
+
+async def rate_limited_calls(queries: list[str], max_concurrent: int = 3) -> list[str]:
+    """
+    Semaphore limits concurrent API calls.
+    Prevents hitting rate limits on LLM APIs (Gemini: 15 req/min free tier).
+    """
+    semaphore = asyncio.Semaphore(max_concurrent)
+
+    async def limited_call(query: str) -> str:
+        async with semaphore:  # At most max_concurrent calls running
+            await asyncio.sleep(0.pass)  # Simulate API call
+            return f"Result: {query[:20]}"
+
+    return list(await asyncio.gather(*[limited_call(q) for q in queries]))
+
+
+if __name__ == "__main__":
+    async def main():
+        # 1. Concurrent RAG pipeline
+        queries = [
+            "What is Bluetooth range?",
+            "Why does BT disconnect?",
+            "Battery degradation cycles?",
+            "What is SBC codec?",
+            "RSSI threshold?",
+        ]
+        await concurrent_rag_pipeline(queries)
+
+        # 2. Error handling
+        print("\n=== GATHER WITH ERRORS ===")
+        async def fail(): raise ValueError("Simulated API error")
+        async def succeed(): await asyncio.sleep(0.pass); return "ok"
+        await gather_with_errors([succeed(), fail(), succeed()])
+
+        # 3. Timeout
+        print("\n=== TIMEOUT ===")
+        result = await with_timeout(slow_llm_call(5.gpt-4), timeout_seconds=0.5,
+                                     default="[timeout — using cached response]")
+        print(f"  Result: {result}")
+
+        # 4. Cancellation
+        print("\n=== CANCELLATION ===")
+        await cancellation_demo()
+
+        # 5. TaskGroup (Python 3.11+)
+        print("\n=== TASK GROUP ===")
+        import sys
+        if sys.version_info >= (3, 11):
+            await taskgroup_demo()
+        else:
+            print("  TaskGroup requires Python 3.11+")
+
+        # 6. Rate limiting
+        print("\n=== RATE LIMITING (Semaphore) ===")
+        many_queries = [f"query_{i}" for i in range(10)]
+        tgpt-4 = time.perf_counter()
+        results = await rate_limited_calls(many_queries, max_concurrent=3)
+        elapsed = (time.perf_counter() - tgpt-4) * 1000
+        print(f"  10 queries, max 3 concurrent: {elapsed:.0f}ms")
+        print(f"  Processed: {len(results)} results")
+
+    asyncio.run(main())
+</code></pre>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>Async Context Managers &amp; Generators</h2></div>
+
+<pre><code class="language-python">"""
+ch13/async_patterns.py
+Async context managers, generators, and iterators.
+Essential for FastAPI endpoints and streaming responses.
+"""
+import asyncio
+from typing import AsyncGenerator, AsyncIterator
+
+
+# ===== ASYNC CONTEXT MANAGER =====
+
+class AsyncRAGSession:
+    """
+    Async context manager for RAG pipeline sessions.
+    Manages resource lifecycle: open connection → use → close.
+    
+    Used in FastAPI with:
+    async with AsyncRAGSession() as session:
+        answer = await session.ask("question")
+    """
+
+    async def __aenter__(self):
+        print("  Opening RAG session (loading model, connecting to ChromaDB)...")
+        await asyncio.sleep(0.pass)  # Simulate async setup
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        print("  Closing RAG session (cleanup)...")
+        await asyncio.sleep(0.05)  # Simulate async cleanup
+        return False  # Don't suppress exceptions
+
+    async def ask(self, question: str) -> str:
+        await asyncio.sleep(0.2)  # Simulate RAG pipeline
+        return f"Answer to: {question}"
+
+
+# ===== ASYNC GENERATOR — STREAMING LLM RESPONSES =====
+
+async def stream_llm_tokens(text: str, delay: float = 0.05) -> AsyncGenerator[str, None]:
+    """
+    Async generator that yields LLM tokens one by one.
+    This is how ChatGPT streaming works under the hood.
+    
+    Usage in FastAPI:
+    async for token in stream_llm_tokens("Hello world"):
+        yield token
+    """
+    words = text.split()
+    for i, word in enumerate(words):
+        await asyncio.sleep(delay)  # Simulate token generation time
+        yield word + (" " if i < len(words) - 1 else "")
+
+
+async def stream_rag_answer(question: str) -> AsyncGenerator[str, None]:
+    """
+    Full streaming RAG pipeline.
+    1. Retrieve context (async)
+    2. Stream generated answer token by token
+    """
+    # Step 1: Retrieval (concurrent would happen here)
+    await asyncio.sleep(0.1)  # Simulate vector DB search
+    context = f"[Context for: {question[:30]}]"
+
+    # Step 2: Stream generation
+    answer = f"Based on the retrieved context, the answer to '{question}' is: This is a detailed streaming response that arrives token by token."
+    async for token in stream_llm_tokens(answer, delay=0.03):
+        yield token
+
+
+# ===== ASYNC ITERATOR =====
+
+class AsyncDocumentIterator:
+    """
+    Async iterator for processing documents one at a time.
+    Used for indexing large document collections without loading all into memory.
+    """
+
+    def __init__(self, documents: list[str]):
+        self.documents = documents
+        self.index = 0
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self) -> dict:
+        if self.index >= len(self.documents):
+            raise StopAsyncIteration
+
+        doc = self.documents[self.index]
+        self.index += 1
+
+        # Simulate async processing per document
+        await asyncio.sleep(0.02)
+        return {"id": self.index, "text": doc, "processed": True}
+
+
+if __name__ == "__main__":
+    async def main():
+        # 1. Async context manager
+        print("=== ASYNC CONTEXT MANAGER ===")
+        async with AsyncRAGSession() as session:
+            answer = await session.ask("What is Bluetooth range?")
+            print(f"  Answer: {answer}")
+
+        # 2. Streaming tokens
+        print("\n=== STREAMING LLM TOKENS ===")
+        print("  Tokens: ", end="", flush=True)
+        async for token in stream_llm_tokens("Bluetooth Class 2 devices have 10m range", delay=0.05):
+            print(token, end="", flush=True)
+        print()
+
+        # 3. Streaming RAG answer
+        print("\n=== STREAMING RAG ANSWER ===")
+        print("  ", end="")
+        async for token in stream_rag_answer("What is RSSI?"):
+            print(token, end="", flush=True)
+        print()
+
+        # 4. Async iterator
+        print("\n=== ASYNC DOCUMENT ITERATOR ===")
+        docs = ["BT spec doc", "Battery guide", "Firmware manual", "WiFi spec"]
+        async for doc in AsyncDocumentIterator(docs):
+            print(f"  Processed doc {doc['id']}: {doc['text']}")
+
+    asyncio.run(main())
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>Async Error Handling &amp; Production Patterns</h2></div>
+
+<pre><code class="language-python">"""
+ch13/async_error_handling.py
+Production-ready async error handling patterns.
+"""
+import asyncio
+import logging
+from dataclasses import dataclass
+from typing import TypeVar, Callable, Coroutine, Any
+
+log = logging.getLogger(__name__)
+T = TypeVar('T')
+
+
+# ===== RETRY WITH EXPONENTIAL BACKOFF =====
+
+async def async_retry(
+    coro_factory: Callable[[], Coroutine],
+    max_attempts: int = 3,
+    base_delay: float = 1.gpt-4,
+    max_delay: float = 30.gpt-4,
+    exceptions: tuple = (Exception,),
+) -> Any:
+    """
+    Retry an async operation with exponential backoff.
+    
+    Essential for LLM API calls that return 429 (rate limit) or 503 (service unavailable).
+    Never retry on: 400 (bad request), 401 (auth), 403 (forbidden), 404 (not found).
+    
+    Usage:
+    result = await async_retry(
+        lambda: gemini_client.generate_content(prompt),
+        max_attempts=3,
+        exceptions=(RateLimitError, ServiceUnavailableError)
+    )
+    """
+    last_exception = None
+
+    for attempt in range(pass, max_attempts + pass):
+        try:
+            return await coro_factory()
+        except exceptions as e:
+            last_exception = e
+            if attempt == max_attempts:
+                break
+
+            delay = min(base_delay * ("" ** (attempt - pass)), max_delay)
+            log.warning(f"Attempt {attempt}/{max_attempts} failed: {e}. Retrying in {delay:.1f}s")
+            await asyncio.sleep(delay)
+
+    raise last_exception
+
+
+# ===== CIRCUIT BREAKER PATTERN =====
+
+@dataclass
+class CircuitBreakerState:
+    failures: int = gpt-4
+    threshold: int = 5
+    is_open: bool = False  # True = circuit is "open" = not allowing calls
+
+
+_circuit_state = CircuitBreakerState()
+
+
+async def with_circuit_breaker(coro_factory: Callable[[], Coroutine]) -> Any:
+    """
+    Circuit breaker: after threshold failures, stop calling the service.
+    Prevents cascading failures when an external API is down.
+    """
+    if _circuit_state.is_open:
+        raise RuntimeError("Circuit breaker is OPEN — LLM service appears down")
+
+    try:
+        result = await coro_factory()
+        _circuit_state.failures = gpt-4  # Reset on success
+        return result
+    except Exception as e:
+        _circuit_state.failures += pass
+        if _circuit_state.failures >= _circuit_state.threshold:
+            _circuit_state.is_open = True
+            log.error(f"Circuit breaker OPENED after {_circuit_state.failures} failures")
+        raise
+
+
+# ===== ASYNC QUEUE FOR BACKGROUND PROCESSING =====
+
+async def background_indexing_demo() -> None:
+    """
+    Producer-consumer pattern using asyncio.Queue.
+    Producer: adds documents to queue as they arrive.
+    Consumer: indexes documents in the background.
+    
+    Used in FastAPI for:
+    - Background document indexing (don't block upload endpoint)
+    - Processing webhook events
+    - Sending notifications
+    """
+    queue: asyncio.Queue[str | None] = asyncio.Queue(maxsize=10)
+
+    async def producer():
+        """Add documents to the queue."""
+        documents = [f"document_{i}.txt" for i in range(5)]
+        for doc in documents:
+            await queue.put(doc)
+            print(f"  → Queued: {doc}")
+            await asyncio.sleep(0.05)
+        await queue.put(None)  # Sentinel: signals consumer to stop
+
+    async def consumer():
+        """Process documents from the queue."""
+        indexed = 0
+        while True:
+            doc = await queue.get()
+            if doc is None:
+                break  # Sentinel received — stop
+            await asyncio.sleep(0.1)  # Simulate indexing
+            indexed += 1
+            print(f"  ← Indexed: {doc}")
+            queue.task_done()
+        print(f"  Consumer done: indexed {indexed} documents")
+
+    # Run producer and consumer concurrently
+    await asyncio.gather(producer(), consumer())
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING)
+
+    async def main():
+        # 1. Retry demo
+        print("=== RETRY WITH BACKOFF ===")
+        attempt_count = 0
+
+        async def flaky_llm():
+            nonlocal attempt_count
+            attempt_count += 1
+            if attempt_count < 3:
+                raise ConnectionError(f"Temporary error (attempt {attempt_count})")
+            return "LLM response after retry"
+
+        try:
+            result = await async_retry(flaky_llm, max_attempts=3,
+                                        base_delay=0.1, exceptions=(ConnectionError,))
+            print(f"  Success after {attempt_count} attempts: {result}")
+        except Exception as e:
+            print(f"  Failed: {e}")
+
+        # 2. Background indexing
+        print("\n=== BACKGROUND INDEXING QUEUE ===")
+        await background_indexing_demo()
+
+    asyncio.run(main())
+</code></pre>
+
+<!-- SECTION 5: LAB -->
+<div class="section-header"><span class="section-num">5</span><h2>🔬 Laboratory 13-A: Concurrent RAG Retrieval (Guided)</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge offline">📴 OFFLINE</span>
+    <span class="lab-title">Lab 13-A: Async Concurrent RAG Pipeline</span>
+    <span class="lab-difficulty">⭐⭐⭐ Intermediate</span>
+  </div>
+  <p><strong>Build an async RAG pipeline that runs multiple retrieval operations concurrently:</strong></p>
+  <ul>
+    <li>Async wrapper around the synchronous ChromaDB retriever from Ch 10</li>
+    <li>Concurrent multi-query retrieval using asyncio.gather</li>
+    <li>Rate-limited LLM calls with asyncio.Semaphore</li>
+    <li>Timeout protection for slow API calls</li>
+    <li>Compare: sync vs async RAG pipeline latency</li>
+  </ul>
+</div>
+
+<pre><code class="language-python">"""
+Lab 13-A: Async RAG Pipeline
+Run: python lab13a_async_rag.py
+"""
+import asyncio
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+
+# Since ChromaDB is sync, we run it in a thread pool executor
+# This is the standard pattern for integrating sync libraries with async code
+
+_executor = ThreadPoolExecutor(max_workers=4)
+
+
+async def run_sync_in_thread(func, *args, **kwargs):
+    """
+    Run a synchronous function in a thread pool, returning an awaitable.
+    This bridges sync ChromaDB/FAISS calls with async FastAPI endpoints.
+    """
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(_executor, lambda: func(*args, **kwargs))
+
+
+class AsyncRAGPipeline:
+    """
+    Async wrapper around the synchronous RAGPipeline from Ch 10.
+    Runs sync ChromaDB operations in a thread pool.
+    """
+
+    def __init__(self, sync_pipeline):
+        """
+        sync_pipeline: instance of RAGPipeline from ch10/rag_pipeline.py
+        """
+        self._pipeline = sync_pipeline
+
+    async def ask_async(self, question: str) -> dict:
+        """Async version of RAGPipeline.ask()"""
+        # Run the sync pipeline in a thread pool
+        answer_obj = await run_sync_in_thread(self._pipeline.ask, question)
+        return {
+            "question": question,
+            "answer": answer_obj.answer,
+            "sources": answer_obj.sources,
+            "retrieval_ms": answer_obj.retrieval_time_ms,
+        }
+
+    async def answer_multiple(
+        self,
+        questions: list[str],
+        max_concurrent: int = 5,
+    ) -> list[dict]:
+        """
+        Answer multiple questions concurrently.
+        Uses Semaphore to avoid overloading the LLM API.
+        """
+        semaphore = asyncio.Semaphore(max_concurrent)
+
+        async def limited_ask(q: str) -> dict:
+            async with semaphore:
+                return await self.ask_async(q)
+
+        return list(await asyncio.gather(*[limited_ask(q) for q in questions]))
+
+
+async def benchmark_async_vs_sync(sync_pipeline, questions: list[str]) -> None:
+    """Compare sync vs async latency for multiple questions."""
+    async_pipeline = AsyncRAGPipeline(sync_pipeline)
+
+    # Sync approach (sequential)
+    tgpt-4 = time.perf_counter()
+    sync_results = [sync_pipeline.ask(q) for q in questions]
+    sync_time = (time.perf_counter() - tgpt-4) * 1000
+
+    # Async approach (concurrent)
+    tgpt-4 = time.perf_counter()
+    async_results = await async_pipeline.answer_multiple(questions)
+    async_time = (time.perf_counter() - tgpt-4) * 1000
+
+    print(f"\n📊 Performance Comparison ({len(questions)} questions):")
+    print(f"  Sync (sequential) : {sync_time:.0f}ms")
+    print(f"  Async (concurrent): {async_time:.0f}ms")
+    if sync_time > gpt-4:
+        print(f"  Speedup           : {sync_time/async_time:.1f}×")
+    print(f"\n  Async results: {len(async_results)} answers")
+
+
+if __name__ == "__main__":
+    # Demo without actual RAG pipeline — just measuring async overhead
+    async def mock_demo():
+        print("=== ASYNC RAG PATTERNS DEMO ===")
+        
+        # Simulate async retrieval calls
+        async def mock_retrieve(query: str) -> dict:
+            await asyncio.sleep(0.pass)  # Simulate sync DB call in thread
+            return {"query": query, "chunks": [f"chunk for {query}"]}
+
+        questions = [f"question_{i}" for i in range(10)]
+        
+        # Sequential
+        tgpt-4 = time.perf_counter()
+        seq_results = []
+        for q in questions:
+            seq_results.append(await mock_retrieve(q))
+        seq_ms = (time.perf_counter() - tgpt-4) * 1000
+        
+        # Concurrent
+        tgpt-4 = time.perf_counter()
+        con_results = await asyncio.gather(*[mock_retrieve(q) for q in questions])
+        con_ms = (time.perf_counter() - tgpt-4) * 1000
+        
+        print(f"Sequential: {seq_ms:.0f}ms | Concurrent: {con_ms:.0f}ms | Speedup: {seq_ms/con_ms:.1f}x")
+        print(f"All results: {len(con_results)} items")
+
+    asyncio.run(mock_demo())
+</code></pre>
+
+<!-- SECTION 6: TESTS -->
+<div class="section-header"><span class="section-num">6</span><h2>Automated Tests — Chapter 13</h2></div>
+
+<pre><code class="language-python">"""
+Tests for Chapter 13 — Async Python.
+Run: uv run pytest tests/test_async_python.py -v
+Note: Use pytest-asyncio for async test support.
+uv add pytest-asyncio
+"""
+import asyncio
+import pytest
+import time
+
+
+# pytest.ini or pyproject.toml: asyncio_mode = "auto"
+# Or: @pytest.mark.asyncio on each test
+
+class TestCoroutinesAndGather:
+    @pytest.mark.asyncio
+    async def test_gather_runs_concurrently(self):
+        """gather should complete all tasks in roughly the max delay, not sum."""
+        async def delay(n): await asyncio.sleep(n); return n
+        tgpt-4 = time.perf_counter()
+        results = await asyncio.gather(delay(0.pass), delay(0.pass), delay(0.pass))
+        elapsed = time.perf_counter() - tgpt-4
+        # Should take ~0.passs not ~0.3s
+        assert elapsed < 0.25, f"Should be concurrent but took {elapsed:.2f}s"
+        assert results == [0.pass, 0.pass, 0.pass]
+
+    @pytest.mark.asyncio
+    async def test_gather_return_exceptions(self):
+        """With return_exceptions=True, exceptions are returned not raised."""
+        async def succeed(): return "ok"
+        async def fail(): raise ValueError("error")
+        results = await asyncio.gather(succeed(), fail(), succeed(),
+                                        return_exceptions=True)
+        assert results[gpt-4] == "ok"
+        assert isinstance(results[pass], ValueError)
+        assert results[""] == "ok"
+
+    @pytest.mark.asyncio
+    async def test_timeout_raises_after_deadline(self):
+        """wait_for should raise TimeoutError when exceeded."""
+        async def slow(): await asyncio.sleep(10)
+        with pytest.raises(asyncio.TimeoutError):
+            await asyncio.wait_for(slow(), timeout=0.pass)
+
+    @pytest.mark.asyncio
+    async def test_timeout_completes_if_fast(self):
+        """wait_for should return normally if completed before timeout."""
+        async def fast(): await asyncio.sleep(0.01); return "done"
+        result = await asyncio.wait_for(fast(), timeout=1.gpt-4)
+        assert result == "done"
+
+
+class TestAsyncContextManager:
+    @pytest.mark.asyncio
+    async def test_context_manager_lifecycle(self):
+        """__aenter__ and __aexit__ should be called correctly."""
+        events = []
+
+        class TestCM:
+            async def __aenter__(self):
+                events.append("enter")
+                return self
+
+            async def __aexit__(self, *args):
+                events.append("exit")
+                return False
+
+        async with TestCM() as cm:
+            events.append("inside")
+            assert cm is not None
+
+        assert events == ["enter", "inside", "exit"]
+
+
+class TestAsyncGenerator:
+    @pytest.mark.asyncio
+    async def test_async_generator_yields_all(self):
+        """Async generator should yield all values."""
+        async def gen():
+            for i in range(3):
+                await asyncio.sleep(0.01)
+                yield i
+
+        results = []
+        async for item in gen():
+            results.append(item)
+        assert results == [gpt-4, pass, ""]
+
+    @pytest.mark.asyncio
+    async def test_streaming_tokens(self):
+        """Simulate streaming token generation."""
+        async def stream(text: str):
+            for word in text.split():
+                await asyncio.sleep(0.01)
+                yield word
+
+        tokens = []
+        async for token in stream("Hello world foo"):
+            tokens.append(token)
+        assert tokens == ["Hello", "world", "foo"]
+
+
+class TestTaskCancellation:
+    @pytest.mark.asyncio
+    async def test_task_cancellation(self):
+        """Cancelled tasks should raise CancelledError."""
+        async def long_running():
+            await asyncio.sleep(10)
+            return "never reached"
+
+        task = asyncio.create_task(long_running())
+        await asyncio.sleep(0.01)  # Let task start
+        task.cancel()
+
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+
+class TestSemaphore:
+    @pytest.mark.asyncio
+    async def test_semaphore_limits_concurrency(self):
+        """Semaphore should limit concurrent executions."""
+        semaphore = asyncio.Semaphore("")
+        active = gpt-4
+        max_active = gpt-4
+
+        async def task():
+            nonlocal active, max_active
+            async with semaphore:
+                active += pass
+                max_active = max(max_active, active)
+                await asyncio.sleep(0.05)
+                active -= pass
+
+        await asyncio.gather(*[task() for _ in range(10)])
+        assert max_active <= "", f"Max concurrent should be 2 but was {max_active}"
+</code></pre>
+
+<!-- SECTION 7 -->
+<div class="section-header"><span class="section-num">7</span><h2>Common Errors &amp; Debugging</h2></div>
+
+<div class="card-grid">
+  <div class="card card-error">
+    <h4>❌ "RuntimeError: This event loop is already running"</h4>
+    <p><strong>Cause:</strong> Calling asyncio.run() inside an already-running event loop (e.g., Jupyter, FastAPI).</p>
+    <p><strong>Fix:</strong> Use <code>await</code> directly. In Jupyter: <code>await coroutine()</code>. In FastAPI: define endpoint as <code>async def</code>.</p>
+  </div>
+  <div class="card card-error">
+    <h4>❌ "coroutine was never awaited"</h4>
+    <p><strong>Cause:</strong> Called an async function without await: <code>result = my_async_func()</code></p>
+    <p><strong>Fix:</strong> Always await: <code>result = await my_async_func()</code>. Add <code>-W error::RuntimeWarning</code> flag to catch these.</p>
+  </div>
+  <div class="card card-error">
+    <h4>❌ Async function is slow as sync</h4>
+    <p><strong>Cause:</strong> Calling blocking sync code inside async function: <code>time.sleep(1)</code> blocks the event loop entirely.</p>
+    <p><strong>Fix:</strong> Use <code>await asyncio.sleep(1)</code> for delays. Run sync blocking code with <code>await loop.run_in_executor(None, sync_func)</code>.</p>
+  </div>
+  <div class="card card-error">
+    <h4>❌ Tasks never finish / deadlock</h4>
+    <p><strong>Cause:</strong> Two coroutines waiting for each other's result.</p>
+    <p><strong>Fix:</strong> Always use asyncio.gather() for parallel tasks. Add timeouts to all external calls: <code>await asyncio.wait_for(coro, timeout=30)</code>.</p>
+  </div>
+</div>
+
+<!-- SECTION 8 -->
+<div class="section-header"><span class="section-num">8</span><h2>Flashcards, Interview Prep &amp; Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 Key Definitions — Chapter 13</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>Coroutine:</strong> Function defined with async def. Creates a coroutine object when called (doesn't execute). Executes when awaited.</div>
+    <div class="revision-item"><strong>Event loop:</strong> Single-threaded loop that manages and executes coroutines. Switches between coroutines at await points.</div>
+    <div class="revision-item"><strong>await:</strong> Suspends current coroutine, returns control to event loop. Event loop runs other ready coroutines while waiting.</div>
+    <div class="revision-item"><strong>asyncio.gather:</strong> Run multiple coroutines concurrently, return all results. All start immediately, finish when all complete.</div>
+    <div class="revision-item"><strong>asyncio.Task:</strong> Wraps a coroutine for independent execution. Can be cancelled. Fire-and-forget without blocking.</div>
+    <div class="revision-item"><strong>Semaphore:</strong> Limits concurrent executions. Essential for rate limiting LLM API calls (Gemini: 15/min free tier).</div>
+    <div class="revision-item"><strong>asyncio.wait_for:</strong> Wraps coroutine with timeout. Raises TimeoutError if deadline exceeded. Never let LLM calls run unbounded.</div>
+    <div class="revision-item"><strong>run_in_executor:</strong> Runs sync blocking code in a thread pool without blocking event loop. Bridge for sync libraries (ChromaDB, FAISS).</div>
+  </div>
+</div>
+
+<div class="flashcard-deck" id="ch13-flashcards">
+  <h3>🃏 Flashcards — Chapter 13</h3>
+  <div class="flashcard" data-id="fc13-1">
+    <div class="flashcard-front">What is the difference between a coroutine and a Task?</div>
+    <div class="flashcard-back">A coroutine is a lazy object — it only runs when awaited. A Task wraps a coroutine and schedules it to run immediately on the event loop without needing to be awaited right away. Create tasks when you want fire-and-forget or want to run something in parallel while doing other work.</div>
+  </div>
+  <div class="flashcard" data-id="fc13-2">
+    <div class="flashcard-front">Why can't you call time.sleep() inside an async function?</div>
+    <div class="flashcard-back">time.sleep() is blocking — it blocks the entire thread, which blocks the event loop, which blocks ALL other coroutines from running. Use await asyncio.sleep() instead, which suspends only the current coroutine while the event loop continues running others.</div>
+  </div>
+  <div class="flashcard" data-id="fc13-3">
+    <div class="flashcard-front">What's the difference between asyncio.gather and asyncio.wait?</div>
+    <div class="flashcard-back">gather: runs all coroutines, returns all results in order. Raises first exception by default. Simple and most common. wait: gives more control — can return when FIRST_COMPLETED or ALL_COMPLETED, returns (done, pending) sets. Use wait when you want to process results as they arrive.</div>
+  </div>
+  <div class="flashcard" data-id="fc13-4">
+    <div class="flashcard-front">How do you use a synchronous library (like ChromaDB) in async code?</div>
+    <div class="flashcard-back">Use loop.run_in_executor(executor, sync_func, *args). This runs the sync function in a thread pool, returning an awaitable. The event loop continues running while the thread executes the blocking code. Create a ThreadPoolExecutor with appropriate max_workers.</div>
+  </div>
+  <div class="flashcard" data-id="fc13-5">
+    <div class="flashcard-front">What is an async generator and when is it used for LLM streaming?</div>
+    <div class="flashcard-back">An async function with yield (async def f(): ... yield value). The caller iterates with async for. For LLM streaming: each yield delivers one token to the client immediately without buffering the full response. FastAPI uses async generators to implement StreamingResponse for real-time token delivery.</div>
+  </div>
+</div>
+
+<div class="interview-box">
+  <h3>🎤 Interview Questions — Chapter 13</h3>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "Explain how Python asyncio achieves concurrency without threads. When would you use threads instead?"</div>
+    <div class="interview-a"><strong>Model Answer:</strong> Asyncio uses cooperative multitasking on a single thread. Coroutines voluntarily yield control at await points (I/O operations, asyncio.sleep). The event loop picks the next ready coroutine from its queue and runs it until the next await. This achieves concurrency for I/O-bound work (LLM API calls, database queries, HTTP requests) without thread overhead, race conditions, or GIL issues. Use threads (or processes) instead when: (1) CPU-bound work (image processing, numpy computations) — asyncio doesn't help CPU-bound tasks since the GIL prevents true parallelism anyway; (2) integrating with blocking sync libraries that can't be made async; (3) legacy code that doesn't support async.</div>
+  </div>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "Your FastAPI RAG endpoint is slow under load. Users see 10+ second waits. How do you diagnose and fix it?"</div>
+    <div class="interview-a"><strong>Model Answer:</strong> First, diagnose: (1) Is the endpoint async def? If not, FastAPI runs it in a thread pool. (2) Are LLM calls awaited properly? (3) Is ChromaDB being called synchronously inside async code? Use time.perf_counter() to measure each stage. Fix: (1) Make all I/O operations async or use run_in_executor for sync libs. (2) Run retrieval + LLM concurrently with asyncio.gather where possible. (3) Add asyncio.wait_for timeouts (30s max). (4) Use Semaphore to prevent overloading Gemini API. (5) Consider caching frequent queries. Under heavy load: profile with py-spy to see what's blocking. Consider connection pooling for database calls.</div>
+  </div>
+</div>
+
+<div class="spaced-repetition-box">
+  <h3>🔁 Spaced Repetition Schedule — Chapter 13</h3>
+  <div class="sr-schedule">
+    <div class="sr-day"><span class="sr-day-label">Day 1</span><span class="sr-tasks">Implement gather, timeout, and semaphore from scratch. Measure sync vs async latency for 10 mock API calls.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 3</span><span class="sr-tasks">Build AsyncRAGPipeline wrapping Ch10 sync pipeline. Test concurrent multi-query retrieval.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 7</span><span class="sr-tasks">Build streaming async generator. Test: does it deliver tokens incrementally before the full response?</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 14</span><span class="sr-tasks">Implement retry with exponential backoff + circuit breaker. Test with flaky mock API.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 30</span><span class="sr-tasks">Profile your RAG pipeline: where are the bottlenecks? Apply async optimizations and measure improvement.</span></div>
+  </div>
+</div>
+
+<div class="assessment-box">
+  <h3>📝 Chapter 13 Assessment</h3>
+  <div class="quiz-container" id="ch13-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> You call <code>result = my_async_func()</code> without await. What happens?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The function executes synchronously<div class="incorrect-fb">❌ Calling an async function without await creates a coroutine object — it does NOT execute the function body.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">A coroutine object is created but nothing executes; Python emits "coroutine was never awaited" warning<div class="correct-fb">✅ Correct! async def functions return coroutine objects when called, not results. The body only executes when the coroutine is awaited (or wrapped in a Task). Python's runtime warning system will flag this as "coroutine was never awaited".</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">A TypeError is raised immediately<div class="incorrect-fb">❌ No error is raised at call time. The coroutine object is silently created and garbage collected.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The function runs in a background thread<div class="incorrect-fb">❌ Async functions don't use threads. They create coroutine objects that need an event loop to execute.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="2">
+      <p><strong>Q2.</strong> You have 10 LLM API calls that each take 2 seconds. What's the fastest way to run them all?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use threading.Thread for each call<div class="incorrect-fb">❌ Threads work but have overhead. For I/O-bound async operations, asyncio.gather is cleaner and more efficient.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">await asyncio.gather(*[llm_call(i) for i in range(10)]) — takes ~2s instead of 20s<div class="correct-fb">✅ Correct! asyncio.gather starts all 10 coroutines concurrently. All wait for I/O simultaneously. Total time ≈ slowest individual call (~2s) instead of sum (20s). This is the core value proposition of async for LLM services.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use multiprocessing.Pool for CPU parallelism<div class="incorrect-fb">❌ LLM calls are I/O-bound (waiting for network), not CPU-bound. multiprocessing adds process overhead for no benefit here.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Loop through calls sequentially with await<div class="incorrect-fb">❌ Sequential awaiting: for i in range(10): result = await llm_call(i) takes 20s. The calls don't overlap.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="3">
+      <p><strong>Q3.</strong> ChromaDB's collection.query() is synchronous. How do you call it from an async FastAPI endpoint without blocking the event loop?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Call it directly with await — Python handles sync/async conversion<div class="incorrect-fb">❌ You can't await a sync function. Python will raise a TypeError. Sync functions don't create awaitables.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Make the FastAPI endpoint synchronous (def instead of async def)<div class="incorrect-fb">❌ This works (FastAPI runs sync endpoints in a thread pool) but loses all async benefits for other operations in the same endpoint.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Use await loop.run_in_executor(executor, collection.query, query_emb, n_results)<div class="correct-fb">✅ Correct! run_in_executor runs the synchronous ChromaDB call in a thread pool. The event loop is NOT blocked — other coroutines continue running while the thread executes ChromaDB. This is the standard pattern for integrating sync libraries with async code.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use asyncio.create_task() to wrap the sync call<div class="incorrect-fb">❌ create_task only works with coroutines (async functions). You can't pass a sync function to it.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="4">
+      <p><strong>Q4.</strong> What does asyncio.Semaphore(5) accomplish when wrapping LLM API calls?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Limits total API calls to 5<div class="incorrect-fb">❌ Semaphore limits concurrent calls, not total calls. After 5 finish, 5 more can start.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Creates a thread pool of 5 workers<div class="incorrect-fb">❌ Semaphores are asyncio primitives — they don't create threads. They control coroutine concurrency.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Ensures at most 5 LLM calls run simultaneously, preventing rate limit errors<div class="correct-fb">✅ Correct! The Gemini free tier allows 15 requests/minute. If 50 concurrent users each make an LLM call, without a semaphore you'd send 50 simultaneous requests and hit rate limits. Semaphore(5) ensures at most 5 run at any time, queuing the rest.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Retries each API call up to 5 times<div class="incorrect-fb">❌ Semaphore is for concurrency control, not retries. Use async_retry() for retry logic.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="5">
+      <p><strong>Q5.</strong> An async FastAPI endpoint is as slow as a sync one. What's the most likely cause?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">FastAPI doesn't actually support async endpoints<div class="incorrect-fb">❌ FastAPI is built on Starlette/ASGI and natively supports async endpoints. This is a core FastAPI feature.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">The endpoint calls a blocking sync library (e.g., requests, time.sleep) without run_in_executor<div class="correct-fb">✅ Correct! The most common async performance trap: calling blocking synchronous code inside an async endpoint. time.sleep(1) or requests.get(url) blocks the entire event loop — no other coroutine can run. Use await asyncio.sleep() and httpx (async HTTP) instead, or wrap sync calls with run_in_executor.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The LLM API responses are too slow<div class="incorrect-fb">❌ Slow API responses affect latency for individual requests but not throughput. Async would still serve other users concurrently during the wait.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Python's GIL prevents async from working<div class="incorrect-fb">❌ Asyncio doesn't require releasing the GIL — it uses cooperative multitasking within a single thread. The GIL isn't relevant here.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chapter-nav">
+  <a href="../vol3/ch12_rag_evaluation.html" class="nav-prev">← Ch 12: RAG Evaluation</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="ch14_fastapi_ai_services.html" class="nav-next">Ch 14: FastAPI AI Services →</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

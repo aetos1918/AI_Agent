@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Solutions | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.solution-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #3fb950;border-radius:10px;padding:20px;margin-bottom:24px;}
+.solution-card h3{color:#3fb950;margin:0 0 10px;}
+.note-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:6px;padding:10px 14px;margin:12px 0;font-size:12px;color:#79c0ff;}
+.warning-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:8px;padding:12px 16px;margin:12px 0;color:#e3b341;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item active">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>✅ Exercise Solutions</h1>
+<p>Complete solutions for all exercises. Read the problem in <a href="exercises.html">exercises.html</a> and attempt it yourself before reading these solutions.</p>
+
+<div class="warning-box">
+  <strong>Spoiler Warning:</strong> These are complete solutions. For maximum learning, attempt each exercise first. The struggle is where the learning happens.
+</div>
+
+<h2>Level 1 Solutions</h2>
+
+<div class="solution-card">
+  <h3>Solution 1.1 — Heading-Based Chunking Strategy</h3>
+
+  <h3>Step 1 — Add to ChunkStrategy enum (models.py)</h3>
+  <pre>class ChunkStrategy(str, Enum):
+    FIXED = "fixed"
+    SENTENCE = "sentence"
+    PARAGRAPH = "paragraph"
+    RECURSIVE = "recursive"
+    HEADING = "heading"   # ← Add this</pre>
+
+  <h3>Step 2 — Implement _split_heading (chunker.py)</h3>
+  <pre>def _split_heading(text: str, chunk_size: int, overlap: int) -> list[str]:
+    """Split on Markdown headings (# ## ###) or ALL-CAPS section titles."""
+    import re
+
+    # Split at heading boundaries
+    # Keeps the heading with the section that follows it
+    heading_pattern = re.compile(r'(?=\n#{1,3}\s|\n[A-Z][A-Z ]{2,}\n)')
+    sections = heading_pattern.split(text)
+    sections = [s.strip() for s in sections if s.strip()]
+
+    if not sections:
+        return [text]
+
+    chunks: list[str] = []
+    for section in sections:
+        if len(section) <= chunk_size:
+            chunks.append(section)
+        else:
+            # Section too large — fall back to fixed splitter
+            chunks.extend(_split_fixed(section, chunk_size, overlap))
+
+    return chunks if chunks else [text]</pre>
+
+  <h3>Step 3 — Register in chunk_document() dispatch</h3>
+  <pre>    if strategy == ChunkStrategy.FIXED:
+        raw_chunks = _split_fixed(text, chunk_size, overlap)
+    elif strategy == ChunkStrategy.SENTENCE:
+        raw_chunks = _split_sentence(text, chunk_size, overlap)
+    elif strategy == ChunkStrategy.PARAGRAPH:
+        raw_chunks = _split_paragraph(text, chunk_size, overlap)
+    elif strategy == ChunkStrategy.HEADING:          # ← Add this
+        raw_chunks = _split_heading(text, chunk_size, overlap)
+    else:  # RECURSIVE (default)
+        raw_chunks = _split_recursive(text, chunk_size, overlap)</pre>
+
+  <h3>Step 4 — Tests</h3>
+  <pre>class TestHeadingSplitter:
+    def test_splits_on_heading_boundaries(self, sample_document):
+        config = ChunkingConfig(
+            strategy=ChunkStrategy.HEADING,
+            chunk_size=1000, chunk_overlap=50
+        )
+        chunks = chunk_document(sample_document, config)
+        assert len(chunks) >= 1
+
+    def test_oversized_section_falls_back_to_fixed(self):
+        text = "# Section One\n" + "word " * 300  # Very long section
+        config = ChunkingConfig(
+            strategy=ChunkStrategy.HEADING,
+            chunk_size=100, chunk_overlap=10
+        )
+        from doc_qa.models import Document, DocumentMetadata, DocumentType
+        doc = Document(
+            doc_id="test001",
+            content=text,
+            metadata=DocumentMetadata(
+                source_path="/test.txt",
+                document_type=DocumentType.TXT,
+                word_count=305, page_count=1, file_size_bytes=100
+            )
+        )
+        chunks = chunk_document(doc, config)
+        assert len(chunks) > 1  # Was split into multiple chunks</pre>
+
+  <div class="note-box">
+    <strong>Key insight:</strong> The lookahead <code>(?=\n#{pass,3}\s)</code> matches the position before a heading without consuming it, so the heading is included at the start of the next section. This keeps context together.
+  </div>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 1.2 — Source Path Filter for Search</h3>
+  <pre>def search_in_document(
+    self,
+    query_vector: list[float],
+    doc_path: str,
+    top_k: int = 5,
+) -> tuple[list[SearchResult], RetrievalDiagnostics]:
+    """Search within a specific document only."""
+    return self.search(
+        query_vector=query_vector,
+        top_k=top_k,
+        where_filter={"source_path": doc_path},
+    )</pre>
+
+  <h3>Test</h3>
+  <pre>def test_search_in_document_filters_correctly(tmp_path, sample_text):
+    import sys; sys.path.insert(0, 'src')
+    from doc_qa.vectorstore import VectorStore
+    from doc_qa.embedder import Embedder
+    from doc_qa.models import EmbeddingProvider, Document, DocumentMetadata, DocumentType
+    from doc_qa.chunker import chunk_document
+    from doc_qa.models import ChunkingConfig
+
+    store = VectorStore(persist_dir=str(tmp_path / "chroma"), collection_name="test")
+    embedder = Embedder(EmbeddingProvider.MOCK)
+
+    # Create two documents
+    doc1 = Document(doc_id="doc001", content=sample_text,
+        metadata=DocumentMetadata(source_path="/doc1.txt",
+            document_type=DocumentType.TXT, word_count=50, page_count=1,
+            file_size_bytes=100))
+    doc2 = Document(doc_id="doc002", content="Completely different content about cooking.",
+        metadata=DocumentMetadata(source_path="/doc2.txt",
+            document_type=DocumentType.TXT, word_count=5, page_count=1,
+            file_size_bytes=50))
+
+    config = ChunkingConfig(chunk_size=200, chunk_overlap=20)
+    chunks1 = chunk_document(doc1, config)
+    chunks2 = chunk_document(doc2, config)
+    all_chunks = chunks1 + chunks2
+    vectors = embedder.embed_chunks(all_chunks)
+    store.add_chunks(all_chunks, vectors)
+
+    q_vec = embedder.embed_query("RAG embeddings")
+    results, _ = store.search_in_document(q_vec, "/doc1.txt", top_k=5)
+
+    # All results should be from doc1 only
+    for r in results:
+        assert r.chunk.metadata.source_path == "/doc1.txt"</pre>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 1.3 — Confidence Threshold for ask()</h3>
+  <pre>def ask(
+    self,
+    question: str,
+    top_k: int | None = None,
+    return_diagnostics: bool = False,
+    min_confidence: float = 0.0,  # ← New parameter
+) -> QAResult:
+    pipeline_start = time.monotonic()
+    k = top_k or self.top_k
+
+    query_vector = self._embedder.embed_query(question)
+    results, diag = self._store.search(query_vector, top_k=k)
+    diag = diag.model_copy(update={
+        "query": question,
+        "embedding_provider": self._embedder.provider.value,
+    })
+
+    qa_result = self._generator.generate(
+        question=question,
+        results=results,
+        diagnostics=diag if return_diagnostics else None,
+        pipeline_start_time=pipeline_start,
+    )
+
+    # Apply confidence threshold
+    if min_confidence > 0.0 and qa_result.confidence < min_confidence:
+        qa_result = qa_result.model_copy(update={
+            "answer_found": False,
+            "answer": (
+                f"I cannot provide a confident answer to this question. "
+                f"Confidence ({qa_result.confidence:.1%}) is below the "
+                f"required threshold ({min_confidence:.1%})."
+            ),
+        })
+
+    return qa_result</pre>
+
+  <h3>Test</h3>
+  <pre>def test_min_confidence_threshold(indexed_pipeline):
+    # Ask a question that is likely to be answered
+    result_low = indexed_pipeline.ask("What is RAG?", min_confidence=0.0)
+    result_high = indexed_pipeline.ask("What is RAG?", min_confidence=0.99)
+
+    # With min_confidence=0, should answer normally
+    # (answer_found may be True or False depending on scores)
+    assert result_low.answer
+
+    # With min_confidence=0.99, almost always fails threshold
+    assert result_high.answer_found == False
+    assert "threshold" in result_high.answer.lower()</pre>
+</div>
+
+<h2>Level 2 Solutions</h2>
+
+<div class="solution-card">
+  <h3>Solution 2.1 — Document Deduplication</h3>
+  <pre>def index_many(
+    self,
+    paths: list[str | Path],
+    reindex: bool = False,
+) -> IndexingStats:
+    t0 = time.monotonic()
+    combined = IndexingStats(chunking_config=self.chunking_config)
+    combined.collection_name = self._store.collection_name
+
+    # Deduplicate while preserving order using dict (Python 3.7+ preserves insertion order)
+    seen: set[str] = set()
+    unique_paths: list[str | Path] = []
+    for path in paths:
+        path_str = str(path)
+        if path_str not in seen:
+            seen.add(path_str)
+            unique_paths.append(path)
+
+    for path in unique_paths:
+        stats = self.index(path, reindex=reindex)
+        combined.documents_indexed += stats.documents_indexed
+        combined.chunks_created += stats.chunks_created
+        combined.chunks_stored += stats.chunks_stored
+        combined.embeddings_generated += stats.embeddings_generated
+        combined.errors.extend(stats.errors)
+
+    combined.indexing_time_ms = (time.monotonic() - t0) * 1000
+    return combined</pre>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 2.2 — Score-Based Filtering</h3>
+  <pre>def ask(
+    self,
+    question: str,
+    top_k: int | None = None,
+    return_diagnostics: bool = False,
+    min_score: float = 0.0,  # ← New parameter
+) -> QAResult:
+    pipeline_start = time.monotonic()
+    k = top_k or self.top_k
+
+    query_vector = self._embedder.embed_query(question)
+    results, diag = self._store.search(query_vector, top_k=k)
+    diag = diag.model_copy(update={
+        "query": question,
+        "embedding_provider": self._embedder.provider.value,
+    })
+
+    # Filter by minimum score
+    if min_score > 0.0:
+        filtered_results = [r for r in results if r.score >= min_score]
+        logger.debug(
+            "Score filter (%.2f): %d → %d results",
+            min_score, len(results), len(filtered_results)
+        )
+    else:
+        filtered_results = results
+
+    qa_result = self._generator.generate(
+        question=question,
+        results=filtered_results,  # Use filtered results
+        diagnostics=diag if return_diagnostics else None,
+        pipeline_start_time=pipeline_start,
+    )
+    return qa_result</pre>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 2.3 — Progress Callback</h3>
+  <pre>from typing import Callable
+
+def index_many(
+    self,
+    paths: list[str | Path],
+    reindex: bool = False,
+    progress_callback: Callable[[int, int, str], None] | None = None,
+) -> IndexingStats:
+    t0 = time.monotonic()
+    combined = IndexingStats(chunking_config=self.chunking_config)
+    combined.collection_name = self._store.collection_name
+    total = len(paths)
+
+    for i, path in enumerate(paths):
+        stats = self.index(path, reindex=reindex)
+        combined.documents_indexed += stats.documents_indexed
+        combined.chunks_created += stats.chunks_created
+        combined.chunks_stored += stats.chunks_stored
+        combined.embeddings_generated += stats.embeddings_generated
+        combined.errors.extend(stats.errors)
+
+        if progress_callback is not None:
+            try:
+                progress_callback(i + 1, total, str(path))
+            except Exception as exc:
+                logger.warning("Progress callback raised: %s", exc)
+
+    combined.indexing_time_ms = (time.monotonic() - t0) * 1000
+    return combined</pre>
+
+  <h3>Usage example:</h3>
+  <pre>calls = []
+def track_progress(current, total, path):
+    calls.append((current, total, path))
+    print(f"  [{current}/{total}] {path}")
+
+stats = pipeline.index_many([p1, p2, p3], progress_callback=track_progress)
+# Output:
+#   [1/3] /path/to/doc1.txt
+#   [2/3] /path/to/doc2.txt
+#   [3/3] /path/to/doc3.txt
+assert len(calls) == 3
+assert calls[0] == (1, 3, str(p1))</pre>
+</div>
+
+<h2>Level 3 — Key Concepts for Independent Challenge</h2>
+
+<p>The Level 3 Chunk Size Evaluator is intentionally not provided as a full solution. Here are the key design concepts to guide your implementation:</p>
+
+<div class="solution-card">
+  <h3>Core Pydantic Models</h3>
+  <pre>from pydantic import BaseModel
+from doc_qa.models import ChunkStrategy
+
+class ConfigResult(BaseModel):
+    chunk_size: int
+    strategy: ChunkStrategy
+    num_chunks: int
+    hit_rate_at_1: float
+    hit_rate_at_3: float
+    mrr: float  # Mean Reciprocal Rank
+
+class EvaluationReport(BaseModel):
+    document_path: str
+    total_configs: int
+    results: list[ConfigResult]
+    best_config: ConfigResult
+
+    def print_summary(self) -> None:
+        print(f"\nEvaluation Report: {self.document_path}")
+        print(f"{'Strategy':12} {'Size':6} {'Chunks':7} {'HR@1':6} {'HR@3':6} {'MRR':6}")
+        print("-" * 55)
+        for r in sorted(self.results, key=lambda x: x.mrr, reverse=True):
+            print(f"{r.strategy.value:12} {r.chunk_size:6} {r.num_chunks:7} "
+                  f"{r.hit_rate_at_1:.3f}  {r.hit_rate_at_3:.3f}  {r.mrr:.3f}")
+        print(f"\nBest: {self.best_config.strategy.value} "
+              f"size={self.best_config.chunk_size} MRR={self.best_config.mrr:.3f}")</pre>
+</div>
+
+<div class="solution-card">
+  <h3>Hit Detection Pattern</h3>
+  <pre>def _check_hit(retrieved_chunks, expected_keyword: str) -> int | None:
+    """Return 1-based rank of the first chunk containing expected_keyword.
+    Returns None if not found in any chunk."""
+    for i, result in enumerate(retrieved_chunks, start=1):
+        if expected_keyword.lower() in result.chunk.text.lower():
+            return i
+    return None
+
+# In the evaluator loop:
+for question, expected_keyword in self.questions:
+    retrieval_results, _ = pipeline.retrieve(question, top_k=5)
+    rank = _check_hit(retrieval_results, expected_keyword)
+
+    if rank == 1:
+        hits_at_1 += 1
+    if rank is not None and rank <= 3:
+        hits_at_3 += 1
+    if rank is not None:
+        mrr_sum += 1.0 / rank</pre>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

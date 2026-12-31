@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Interview Questions | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.qa-card{background:#161b22;border:1px solid #30363d;border-radius:10px;margin-bottom:16px;overflow:hidden;}
+.qa-question{padding:14px 18px;background:#1a2030;display:flex;align-items:flex-start;gap:12px;}
+.qa-q-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:12px;flex-shrink:0;}
+.qa-q-text{color:#e6edf3;font-size:14px;font-weight:600;flex:1;}
+.qa-difficulty{font-size:10px;padding:2px 8px;border-radius:10px;flex-shrink:0;}
+.diff-core{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.diff-mid{background:rgba(255,166,87,.15);color:#ffa657;border:1px solid rgba(255,166,87,.3);}
+.diff-hard{background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);}
+.qa-answer{padding:14px 18px;border-top:1px solid #30363d;}
+.qa-answer p{margin:0 0 8px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item active">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🎯 Interview Questions — AI Engineering Agent</h1>
+<p>25 senior AI engineering interview questions covering agents, LangGraph, tool calling, MCP, and state machines.</p>
+
+<h2>Section 1 — Agent Fundamentals</h2>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q1</span><span class="qa-q-text">What is the difference between a chain and an agent in LLM applications?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>A <strong>chain</strong> executes a fixed sequence of steps — the same tools are always called in the same order. A <strong>chain</strong> is predictable but inflexible.</p><p>An <strong>agent</strong> uses an LLM to decide dynamically which tools to call, in what order, and when to stop. The agent reasons about the task at each step. This makes agents flexible but requires guardrails (max iterations, tool failure recovery) to prevent infinite loops.</p><p>In this project, the MOCK LLM uses a fixed sequence (like a chain) for offline testing. The Gemini provider uses dynamic selection (true agent behavior). The workflow architecture supports both — you switch by changing the LLM provider.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q2</span><span class="qa-q-text">What is the ReAct (Reasoning + Acting) pattern and how is it used here?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>ReAct interleaves reasoning (thinking about what to do next) with acting (calling a tool). The pattern: <strong>Thought</strong> → <strong>Action</strong> → <strong>Observation</strong> → repeat.</p><p>In this project, the PLAN node generates the reasoning ("I will read the report, then analyze failures, then search docs..."). Each EXECUTE_TOOL iteration is an action+observation cycle. The LLM's <code>select_tools()</code> implements the "what to do next" reasoning by looking at what has already been observed (tool_results in state).</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q3</span><span class="qa-q-text">Why is immutable state important in a LangGraph workflow?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>Each node receives <code>AgentState</code> and returns <code>state.model_copy(update={...})</code> — never mutating the original. Benefits:</p><ul><li><strong>Checkpoint recovery</strong>: Save any state snapshot. If the workflow crashes, resume from the last checkpoint without corruption.</li><li><strong>Debugging</strong>: Compare state before and after each node. Bugs are localised to specific nodes.</li><li><strong>Concurrency safety</strong>: Multiple threads can read the same state without locks.</li><li><strong>Test isolation</strong>: Each test creates fresh state. No shared mutable state between tests.</li></ul></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q4</span><span class="qa-q-text">What is the max_iterations safety limit and why is it critical?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>The <code>max_iterations</code> limit (default 10) prevents infinite loops when an agent gets stuck in a cycle (e.g., always selecting the same tool, never converging). Without it, an agent with a flawed LLM or broken tool could run forever.</p><p>In <code>should_continue()</code>: if <code>state.iteration >= state.max_iterations</code>, route to SYNTHESIZE regardless of remaining tools. The agent produces a partial answer from whatever it has collected.</p><p>Production systems set this to 20-50 depending on task complexity and API budget. Each iteration may cost money (LLM calls).</p></div>
+</div>
+
+<h2>Section 2 — LangGraph and State Machines</h2>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q5</span><span class="qa-q-text">Explain the conditional edge (router) pattern in LangGraph.</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>In LangGraph, a <strong>conditional edge</strong> is a function that takes the current state and returns the name of the next node. It replaces fixed edges with dynamic routing.</p><pre>def should_continue(state) -> str:
+    if state.iteration >= state.max_iterations: return "SYNTHESIZE"
+    if state.status == AgentStatus.AWAITING_APPROVAL: return "CHECK_APPROVAL"
+    if state.status == AgentStatus.PLANNING: return "EXECUTE_TOOL"
+    all_called = {r.tool_name for r in state.tool_results}
+    if pending_tools: return "EXECUTE_TOOL"
+    return "SYNTHESIZE"</pre><p>This is cleaner than nested if-else in every node because: routing logic is centralised, nodes don't need to know about each other, and you can test routing in isolation.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q6</span><span class="qa-q-text">How would you implement state persistence for checkpoint recovery?</span><span class="qa-difficulty diff-hard">Hard</span></div>
+  <div class="qa-answer"><p>Pydantic models support <code>model_dump()</code> and <code>model_validate()</code> for JSON serialisation. Add a checkpoint after each node:</p><pre>import json
+
+def save_checkpoint(state: AgentState, path: str) -> None:
+    with open(path, "w") as f:
+        json.dump(state.model_dump(), f, default=str)
+
+def load_checkpoint(path: str) -> AgentState:
+    with open(path) as f:
+        data = json.load(f)
+    return AgentState.model_validate(data)
+
+# In the workflow loop:
+state = node_execute_tool(state, llm)
+save_checkpoint(state, f"checkpoint_{state.iteration}.json")</pre><p>LangGraph natively supports SQLite and Redis checkpointers for production use. The concept is identical — the library just handles the serialisation automatically.</p></div>
+</div>
+
+<h2>Section 3 — Tool Calling and MCP</h2>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q7</span><span class="qa-q-text">What is the MCP (Model Context Protocol) and why was it created?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>MCP is an open protocol (Anthropic, 2024) that standardises how LLM applications connect to tools and data sources. Before MCP, every AI app implemented its own tool integration format — incompatible with other apps.</p><p>MCP defines: (1) <strong>Tools</strong> — functions the LLM can call, described with JSON Schema. (2) <strong>Resources</strong> — data the LLM can read. (3) <strong>Prompts</strong> — reusable prompt templates.</p><p>With MCP, a single tool server (like this project's mcp_server.py) can be used by Claude Desktop, VS Code Copilot, or any other MCP client — without modification.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q8</span><span class="qa-q-text">How does tool failure recovery work in this agent?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>The <code>execute_tool()</code> dispatcher wraps every tool call in try/except:</p><pre>try:
+    output = tool_fn(parameters)
+    return ToolResult(success=True, output=output, ...)
+except Exception as exc:
+    return ToolResult(success=False, error=str(exc), ...)</pre><p>The workflow stores <code>ToolResult(success=False)</code> in <code>state.tool_results</code> and continues to the next tool. The LLM synthesizer checks <code>result.success</code> and skips failed tools when building the answer. The agent never crashes from a tool failure — it produces a partial answer from successful results.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q9</span><span class="qa-q-text">What is human-in-the-loop (HITL) and when should you use it?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>HITL pauses agent execution to request human approval before taking a sensitive action. Use it when: (1) Actions have irreversible effects (deleting data, sending emails, deploying code). (2) High-stakes decisions require human judgment. (3) Cost-sensitive operations (expensive API calls).</p><p>In this project, any ToolCall with <code>requires_approval=True</code> transitions state to AWAITING_APPROVAL. The <code>node_check_approval()</code> auto-approves in offline mode. In production, this would: pause the workflow, send a notification, wait for a webhook/API call with the decision, then resume.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q10</span><span class="qa-q-text">How would you add a new engineering tool without changing the workflow?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>The tool registration pattern makes this a 3-step addition:</p><pre># 1. Add to ToolName enum (models.py)
+class ToolName(str, Enum):
+    CHECK_FIRMWARE_VERSION = "check_firmware_version"  # new
+
+# 2. Implement the tool function (tools.py)
+def check_firmware_version(parameters):
+    return {"version": "2.3.1", "latest": "2.4.1", "update_available": True}
+
+# 3. Register in TOOL_REGISTRY (tools.py)
+TOOL_REGISTRY[ToolName.CHECK_FIRMWARE_VERSION] = check_firmware_version
+
+# 4. Add MCP schema (mcp_server.py)
+MCP_TOOLS.append({"name": "check_firmware_version", "description": "...", "inputSchema": {}})</pre><p>Zero changes to workflow.py. The MOCK LLM automatically includes it in the investigation sequence (or add it explicitly to _INVESTIGATION_SEQUENCE).</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q11</span><span class="qa-q-text">How do you present this project in a portfolio interview?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>Structure around design decisions: "I built a tool-using AI agent that investigates automation test failures using a LangGraph-style stateful workflow."</p><ol><li><strong>State machine</strong>: "Immutable state between nodes enables checkpoint recovery and test isolation"</li><li><strong>Offline first</strong>: "Deterministic MOCK LLM — same task always produces same trace — enables reproducible testing"</li><li><strong>Tool failure recovery</strong>: "execute_tool() catches all exceptions — the agent never crashes from a broken tool"</li><li><strong>MCP server</strong>: "5 tools exposed as JSON-RPC — Claude Desktop can connect and use them"</li><li><strong>50+ tests</strong>: "All offline via pytest — zero API calls"</li></ol><p>Demo: <code>python -m agent.cli --demo --trace</code> shows the full investigation workflow with execution trace in 5 seconds.</p></div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

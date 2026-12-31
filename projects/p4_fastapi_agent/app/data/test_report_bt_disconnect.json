@@ -1,0 +1,42 @@
+{
+  "report_id": "RPT-2026-1206-001",
+  "test_name": "BT Disconnect Storm Test",
+  "timestamp": "2026-12-06T01:00:00Z",
+  "firmware_version": "2.3.1",
+  "device_model": "Libretto_L4",
+  "total_tests": 100,
+  "passed": 72,
+  "failed": 28,
+  "skipped": 0,
+  "pass_rate": 72.0,
+  "duration_minutes": 45,
+  "top_failures": [
+    {
+      "name": "test_reconnect_after_disconnect",
+      "count": 12,
+      "severity": "HIGH",
+      "error_message": "BT reconnection timeout after 2000ms (expected < 5000ms)",
+      "first_seen": "2026-12-06T01:05:33Z"
+    },
+    {
+      "name": "test_stable_connection_30min",
+      "count": 9,
+      "severity": "MEDIUM",
+      "error_message": "Connection dropped after 1847s (expected stable for 1800s)",
+      "first_seen": "2026-12-06T01:30:12Z"
+    },
+    {
+      "name": "test_audio_during_reconnect",
+      "count": 7,
+      "severity": "HIGH",
+      "error_message": "Audio routing failed during BT reconnect sequence",
+      "first_seen": "2026-12-06T01:08:45Z"
+    }
+  ],
+  "environment": {
+    "rf_interference": "medium",
+    "temperature_c": 25,
+    "battery_level_pct": 85
+  },
+  "summary": "28 failures detected in BT disconnect storm test. Primary failure mode is reconnection timeout, suggesting BT stack timing issue."
+}

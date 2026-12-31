@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Debugging Guide | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#f85149;margin:0 0 8px;}
+p{color:#8b949e;margin:0 0 10px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.bug-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #f85149;border-radius:8px;padding:18px;margin-bottom:18px;}
+.fix-box{background:#0a1a0a;border:1px solid #238636;border-left:3px solid #3fb950;border-radius:0 6px 6px 0;padding:12px 16px;margin-top:10px;}
+.fix-label{font-size:10px;color:#3fb950;font-weight:700;text-transform:uppercase;margin-bottom:6px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item active">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🐛 Debugging Guide</h1>
+<p>Common failures, root causes, and fixes for the AI Engineering Agent. Organised by component.</p>
+
+<div class="info-box">
+  <strong>First step:</strong> Enable verbose logging:
+  <pre style="margin:4px 0 0;background:transparent;border:none;padding:0">python -m agent.cli --task "test" --verbose</pre>
+</div>
+
+<h2>Installation & Import</h2>
+
+<div class="bug-card">
+  <h3>ImportError: No module named 'agent'</h3>
+  <p>Python cannot find the agent package. The src/ directory is not on the Python path.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Run from app/ directory</div>
+    <pre>cd projects/p4_fastapi_agent/app
+python -m agent.cli --demo</pre>
+    <div class="fix-label" style="margin-top:8px">Fix — Add src to PYTHONPATH</div>
+    <pre>export PYTHONPATH=src:$PYTHONPATH
+python -m agent.cli --demo</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>ImportError: No module named 'pydantic'</h3>
+  <p>pydantic is not installed in the active virtual environment.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix</div>
+    <pre>uv pip install pydantic python-dotenv pytest</pre>
+  </div>
+</div>
+
+<h2>Agent Workflow Issues</h2>
+
+<div class="bug-card">
+  <h3>Agent runs indefinitely (infinite loop)</h3>
+  <p>The <code>should_continue()</code> router keeps returning "EXECUTE_TOOL" because <code>_INVESTIGATION_SEQUENCE</code> in llm.py still has uncalled tools.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>agent = EngineeringAgent(llm_provider="mock", max_iterations=5)  # low limit
+response = agent.run("test task")
+print(f"Iterations: {response.iterations_used}")
+print(f"Tools called: {response.tools_called}")</pre>
+    <div class="fix-label" style="margin-top:8px">Fix</div>
+    <p>max_iterations (default 10) is the safety limit. If you've added tools to _INVESTIGATION_SEQUENCE, increase max_iterations to cover them. The router checks all tools in the sequence — missing tools keep the loop running.</p>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Agent always returns "No answer generated"</h3>
+  <p>node_synthesize() ran but _mock_synthesize() found no successful tool_results.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>from agent.workflow import EngineeringAgent
+from agent.models import AgentState, ExecutionTrace
+from agent.workflow import node_plan, node_synthesize
+from agent.llm import LLMProvider
+
+llm = LLMProvider("mock")
+state = AgentState(task="test", trace=ExecutionTrace(task="test"))
+state = node_plan(state, llm)
+print(f"Tool results: {state.tool_results}")  # empty?
+print(f"Status: {state.status}")</pre>
+    <div class="fix-label" style="margin-top:8px">Common causes</div>
+    <ul>
+      <li>Tool results empty → llm.select_tools() returned [] immediately</li>
+      <li>All tools failed → check tool function for exceptions</li>
+      <li>max_iterations=1 → not enough iterations to call any tools</li>
+    </ul>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Tool results have success=False</h3>
+  <p>execute_tool() caught an exception from the tool function.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>from agent.models import ToolCall, ToolName
+from agent.tools import execute_tool
+
+tc = ToolCall(tool_name=ToolName.READ_TEST_REPORT, parameters={"report_type": "bt_disconnect"})
+result = execute_tool(tc)
+print(f"Success: {result.success}")
+print(f"Error: {result.error}")     # read the actual exception
+print(f"Time: {result.execution_time_ms:.0f}ms")</pre>
+  </div>
+</div>
+
+<h2>MCP Server Issues</h2>
+
+<div class="bug-card">
+  <h3>MCP server: Address already in use (port 8001)</h3>
+  <p>Another process is using port 8001.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Use a different port</div>
+    <pre>python -m agent.mcp_server 8002</pre>
+    <div class="fix-label" style="margin-top:8px">Fix — Kill the existing process</div>
+    <pre>lsof -ti:8001 | xargs kill -9   # Linux/WSL2</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>MCPToolClient connection refused</h3>
+  <p>The MCP server is not running when the client tries to connect.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Start server first (Terminal 1)</div>
+    <pre>python -m agent.mcp_server 8001</pre>
+    <div class="fix-label" style="margin-top:8px">Then connect (Terminal 2)</div>
+    <pre>from agent.mcp_server import MCPToolClient
+client = MCPToolClient("http://localhost:8001")
+print(client.list_tools())</pre>
+  </div>
+</div>
+
+<h2>Test Failures</h2>
+
+<div class="bug-card">
+  <h3>Test: test_tool_failure_captured_gracefully fails with AttributeError</h3>
+  <p>The generator expression <code>(_ for _ in ()).throw(RuntimeError(...))</code> doesn't work as expected in all Python versions.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Use a simple function instead</div>
+    <pre>original = TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES]
+def always_fail(params):
+    raise RuntimeError("simulated failure")
+TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES] = always_fail
+# ... run test ...
+TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES] = original</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Tests pass in isolation but fail together (state pollution)</h3>
+  <p>TOOL_REGISTRY is a global dict. If a test replaces a function and doesn't restore it, subsequent tests use the broken function.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Always restore in a try/finally</div>
+    <pre>original = TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES]
+try:
+    TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES] = broken_fn
+    result = execute_tool(tool_call)
+    assert result.success is False
+finally:
+    TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES] = original  # always restore</pre>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

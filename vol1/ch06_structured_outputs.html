@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 6: Structured Outputs — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v1c6">
+
+<div id="sidebar">
+  <div class="sidebar-logo"><h1>🤖 AI Engineering Masterclass</h1><p>Volume 1 — LLM Foundations</p></div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Dashboard</a>
+    <div class="nav-section">Volume 1 — LLM Foundations</div>
+    <a class="nav-link" href="ch01_llm_fundamentals.html" data-chapter-id="v1c1"><span class="nav-icon">📖</span> Ch 1: LLM Fundamentals</a>
+    <a class="nav-link" href="ch02_transformer_architecture.html" data-chapter-id="v1c2"><span class="nav-icon">🏗️</span> Ch 2: Transformer Architecture</a>
+    <a class="nav-link" href="ch03_tokenization_attention.html" data-chapter-id="v1c3"><span class="nav-icon">🔤</span> Ch 3: Tokenization & Attention</a>
+    <a class="nav-link" href="ch04_llm_apis.html" data-chapter-id="v1c4"><span class="nav-icon">🔌</span> Ch 4: LLM APIs in Python</a>
+    <a class="nav-link" href="ch05_prompt_engineering.html" data-chapter-id="v1c5"><span class="nav-icon">✏️</span> Ch 5: Prompt Engineering</a>
+    <a class="nav-link active" href="ch06_structured_outputs.html" data-chapter-id="v1c6"><span class="nav-icon">📋</span> Ch 6: Structured Outputs</a>
+    <div class="nav-section">Volume 2 — Embeddings</div>
+    <a class="nav-link" href="../vol2/ch07_embeddings.html" data-chapter-id="v2c7"><span class="nav-icon">🧮</span> Ch 7: Embeddings Deep Dive</a>
+    <div class="nav-section">On This Page</div>
+    <a class="nav-link" href="#why"><span class="nav-icon">🎯</span> Why Structured Output?</a>
+    <a class="nav-link" href="#pydantic"><span class="nav-icon">🏗️</span> Pydantic v2</a>
+    <a class="nav-link" href="#with-structured"><span class="nav-icon">⚙️</span> with_structured_output()</a>
+    <a class="nav-link" href="#json-mode"><span class="nav-icon">📄</span> JSON Mode</a>
+    <a class="nav-link" href="#retry"><span class="nav-icon">🔄</span> Retry Strategies</a>
+    <a class="nav-link" href="#examples"><span class="nav-icon">💻</span> Python Examples</a>
+    <a class="nav-link" href="#lab"><span class="nav-icon">🔬</span> Lab</a>
+    <a class="nav-link" href="#exercises"><span class="nav-icon">🏋️</span> Exercises</a>
+    <a class="nav-link" href="#quiz"><span class="nav-icon">📝</span> Quiz</a>
+    <a class="nav-link" href="#flashcards"><span class="nav-icon">🗂️</span> Flashcards</a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">Chapter 6: Structured Outputs</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="bookmark-btn" data-page-id="v1c6" data-page-title="Ch 6: Structured Outputs">🔖 Bookmark</button>
+  <button class="tb-btn primary" id="mark-complete-btn" data-chapter-id="v1c6" data-action="mark-complete">✓ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div><div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div></div>
+  <div class="settings-row"><button class="tb-btn" onclick="AIEM.printChapter()" style="width:100%">🖨️ Print Chapter</button></div>
+</div>
+
+<div id="search-modal">
+  <div class="search-panel">
+    <div class="search-panel-header"><span>🔍</span><input class="search-panel-input" placeholder="Search..."><button id="close-search" class="tb-btn">✕</button></div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <h1>Chapter 6: Structured Outputs</h1>
+  <div class="chapter-meta">
+    <span class="badge badge-blue">📚 Volume 1</span>
+    <span class="badge badge-green">⏱️ ~1 week</span>
+    <span class="badge badge-orange">🎯 Practical</span>
+    <span class="tag tag-online">🌐 Online (API Keys)</span>
+  </div>
+  <p class="chapter-desc">
+    Freeform text from LLMs is useless in production systems — you cannot reliably parse it,
+    validate it, or use it programmatically. Structured outputs transform LLM responses 
+    into type-safe Python objects validated by Pydantic. This is the bridge between LLM 
+    natural language generation and software engineering data structures. Every serious 
+    AI application uses structured outputs extensively.
+  </p>
+  <div class="objectives">
+    <h4>🎯 Learning Objectives — By the end of this chapter you will:</h4>
+    <ul>
+      <li>Define Pydantic v2 models for LLM output schemas</li>
+      <li>Use LangChain's with_structured_output() for automatic schema enforcement</li>
+      <li>Implement JSON mode for providers that support it</li>
+      <li>Build retry logic for handling malformed LLM JSON responses</li>
+      <li>Validate, transform, and use structured LLM outputs in downstream code</li>
+      <li>Apply structured outputs to real engineering tasks: classification, extraction, analysis</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div id="why">
+<div class="section-header"><div class="section-num">1</div><h2>Why Structured Outputs?</h2></div>
+
+<p>The fundamental problem: LLMs produce natural language text. Your application needs typed data. The gap between these two is the structured output problem.</p>
+
+<div class="card-grid-2">
+  <div class="card" style="border-left:3px solid var(--red)">
+    <div class="card-title">❌ The Unstructured Problem</div>
+    <pre style="background:var(--bg3);padding:10px;border-radius:6px;font-size:11px;margin-top:8px">prompt = "Classify this bug report: severity?"
+response = "This appears to be a HIGH severity issue 
+            that requires immediate attention because..."
+
+# How do you extract "HIGH" reliably?
+# What if it says "high", "High", "critical high", "very high"?
+# What if it doesn't mention severity at all?
+severity = ???  # Impossible to reliably parse</pre>
+  </div>
+  <div class="card" style="border-left:3px solid var(--accent2)">
+    <div class="card-title">✅ The Structured Solution</div>
+    <pre style="background:var(--bg3);padding:10px;border-radius:6px;font-size:11px;margin-top:8px">class BugReport(BaseModel):
+    severity: Literal["CRITICAL","HIGH","MEDIUM","LOW"]
+    summary: str = Field(max_length=100)
+    root_cause: str
+
+result = llm.with_structured_output(BugReport).invoke(...)
+print(result.severity)  # Always "HIGH" or "MEDIUM" etc.
+print(result.summary)   # Always a string ≤100 chars</pre>
+  </div>
+</div>
+
+<h3>When to Use Structured Outputs</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Use Case</th><th>Why Structured</th><th>Schema Example</th></tr></thead>
+  <tbody>
+    <tr><td>Log analysis</td><td>Machine-parseable error reports</td><td>FailureReport with errors[], severity, root_cause</td></tr>
+    <tr><td>Ticket classification</td><td>Must route to correct team</td><td>Ticket with category: Literal[...], priority: int</td></tr>
+    <tr><td>Entity extraction</td><td>Need structured data for database</td><td>PersonInfo with name, email, phone as typed fields</td></tr>
+    <tr><td>Sentiment analysis</td><td>Score must be numeric for dashboards</td><td>SentimentResult with label, score: float, reason</td></tr>
+    <tr><td>Code review</td><td>Issues must be filterable/sortable</td><td>CodeReview with issues: list[Issue(severity, line)]</td></tr>
+    <tr><td>RAG evaluation</td><td>RAGAS metrics need float scores</td><td>EvalResult with faithfulness: float, relevancy: float</td></tr>
+  </tbody>
+</table>
+</div>
+</div>
+
+<!-- SECTION 2 -->
+<div id="pydantic">
+<div class="section-header"><div class="section-num">2</div><h2>Pydantic v2 for LLM Output Schemas</h2></div>
+
+<p>Pydantic v2 is the standard schema definition library for Python AI applications. It provides runtime validation, type coercion, and schema generation used by LangChain's structured output system.</p>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — pydantic_schemas.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+Pydantic v2 schema patterns for LLM structured outputs.
+"""
+from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Literal, Optional, List
+from datetime import datetime
+
+
+# ── Basic Schema ──────────────────────────────────────────────────
+
+class BugSeverity(BaseModel):
+    """Simple classification output."""
+    severity: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+    confidence: float = Field(ge=0.0, le=1.0, description="Confidence 0-1")
+    reasoning: str = Field(max_length=200)
+
+
+# ── Nested Schema ─────────────────────────────────────────────────
+
+class ErrorEntry(BaseModel):
+    """Individual error extracted from a log."""
+    error_type: str
+    component: str
+    message: str = Field(max_length=500)
+    line_number: Optional[str] = None
+
+
+class LogAnalysis(BaseModel):
+    """Complete log analysis result — nested structure."""
+    summary: str = Field(max_length=300, description="Executive summary")
+    total_errors: int = Field(ge=0)
+    critical_count: int = Field(ge=0)
+    errors: List[ErrorEntry] = Field(default_factory=list)
+    root_cause: str
+    suggested_fixes: List[str] = Field(min_length=1, max_length=5)
+    
+    # Pydantic v2 validator: ensure critical_count <= total_errors
+    @model_validator(mode="after")
+    def validate_counts(self) -> "LogAnalysis":
+        if self.critical_count > self.total_errors:
+            raise ValueError(
+                f"critical_count ({self.critical_count}) cannot exceed "
+                f"total_errors ({self.total_errors})"
+            )
+        return self
+
+
+# ── Schema with Defaults and Optional Fields ─────────────────────
+
+class DocumentSummary(BaseModel):
+    """Document summarization output."""
+    title: str
+    summary: str = Field(min_length=50, max_length=1000)
+    key_points: List[str] = Field(min_length=1, max_length=10)
+    sentiment: Literal["positive", "neutral", "negative"] = "neutral"
+    technical_level: int = Field(ge=1, le=5, description="1=beginner, 5=expert")
+    tags: List[str] = Field(default_factory=list)
+    
+    @field_validator("key_points")
+    @classmethod
+    def key_points_not_empty(cls, v: list) -> list:
+        """Each key point must be a non-empty string."""
+        for point in v:
+            if not point.strip():
+                raise ValueError("Key points cannot be empty strings")
+        return v
+
+
+# ── Schema for Agents (with actions) ──────────────────────────────
+
+class AgentAction(BaseModel):
+    """An action the agent wants to take."""
+    action: Literal["search", "read_file", "write_file", "answer", "ask_user"]
+    input: str = Field(description="Input for the action")
+    reasoning: str = Field(max_length=200)
+
+
+class AgentResponse(BaseModel):
+    """Structured agent response."""
+    thought: str = Field(description="Agent's reasoning about what to do")
+    action: AgentAction
+    confidence: float = Field(ge=0.0, le=1.0)
+
+
+# ── Demonstrate Validation ────────────────────────────────────────
+
+# Valid usage
+valid_analysis = LogAnalysis(
+    summary="Two critical errors found in the payment service.",
+    total_errors=2,
+    critical_count=1,
+    errors=[
+        ErrorEntry(error_type="NullPointerException", component="PaymentService", message="Null reference at line 42")
+    ],
+    root_cause="Missing null check before accessing payment gateway response",
+    suggested_fixes=["Add null check", "Add integration test for null gateway response"]
+)
+print("Valid LogAnalysis:", valid_analysis.summary)
+print("JSON:", valid_analysis.model_dump_json(indent=2)[:200], "...")
+
+# Invalid usage — Pydantic catches this
+try:
+    invalid = LogAnalysis(
+        summary="Test",
+        total_errors=1,
+        critical_count=5,  # ERROR: 5 > 1
+        errors=[],
+        root_cause="Unknown",
+        suggested_fixes=["fix it"]
+    )
+except Exception as e:
+    print(f"\nValidation error caught: {e}")
+</code></pre>
+</div>
+
+<!-- SECTION 3 -->
+<div id="with-structured">
+<div class="section-header"><div class="section-num">3</div><h2>with_structured_output() — LangChain's Native API</h2></div>
+
+<p>LangChain's <code>with_structured_output()</code> is the cleanest way to get Pydantic-validated outputs from LLMs. It automatically handles prompt engineering, JSON parsing, and validation.</p>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — structured_output_patterns.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+LangChain with_structured_output() patterns.
+"""
+import os
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+from typing import Literal, List
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.prompts import ChatPromptTemplate
+
+load_dotenv()
+
+# ── Pattern pass: Direct schema binding ──────────────────────────────
+
+class TicketClassification(BaseModel):
+    """Classify a support ticket."""
+    category: Literal["BILLING", "TECHNICAL", "ACCOUNT", "GENERAL"]
+    priority: Literal["P1", "P2", "P3", "P4"]
+    summary: str = Field(max_length=100, description="One-sentence summary")
+    requires_human: bool = Field(description="True if human review needed")
+
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-1.5-flash",
+    google_api_key=os.getenv("GOOGLE_API_KEY"),
+    temperature=0,  # ALWAYS temperature=0 for structured outputs
+)
+
+# Bind the schema to the LLM
+structured_llm = llm.with_structured_output(TicketClassification)
+
+# Use it like a normal LLM
+ticket = "I cannot access my account. I've been a customer for 5 years and this is urgent."
+result = structured_llm.invoke(ticket)
+
+print("Ticket Classification Result:")
+print(f"  Type:     {type(result).__name__}")
+print(f"  Category: {result.category}")
+print(f"  Priority: {result.priority}")
+print(f"  Summary:  {result.summary}")
+print(f"  Needs Human: {result.requires_human}")
+# result is a TicketClassification instance — fully typed!
+
+
+# ── Pattern 2: With system prompt ─────────────────────────────────
+
+class CodeAnalysis(BaseModel):
+    """Code quality analysis result."""
+    has_bugs: bool
+    complexity: Literal["LOW", "MEDIUM", "HIGH"]
+    issues: List[str] = Field(default_factory=list, max_length=5)
+    overall_quality: int = Field(ge=1, le=10)
+
+
+REVIEW_SYSTEM = "You are a Python expert. Analyze code for bugs, complexity, and quality."
+
+structured_reviewer = llm.with_structured_output(CodeAnalysis)
+
+sample_code = """
+def process_data(items):
+    results = []
+    for i in range(len(items)):
+        if items[i] != None:
+            results.append(items[i] * 2)
+    return results
+"""
+
+analysis = structured_reviewer.invoke([
+    SystemMessage(content=REVIEW_SYSTEM),
+    HumanMessage(content=f"Analyze this Python code:\n```python\n{sample_code}\n```")
+])
+
+print("\nCode Analysis Result:")
+print(f"  Has Bugs:   {analysis.has_bugs}")
+print(f"  Complexity: {analysis.complexity}")
+print(f"  Quality:    {analysis.overall_quality}/10")
+print(f"  Issues:     {analysis.issues}")
+
+
+# ── Pattern 3: Chained with templates ─────────────────────────────
+
+EXTRACT_TEMPLATE = ChatPromptTemplate.from_messages([
+    ("system", "Extract all person names and their roles from the text. Use empty lists if none found."),
+    ("user", "{text}")
+])
+
+class Person(BaseModel):
+    name: str
+    role: str = Field(description="Job title or relationship")
+
+class PeopleExtraction(BaseModel):
+    people: List[Person] = Field(default_factory=list)
+    total_count: int
+
+# Full chain: template → structured LLM
+extract_chain = EXTRACT_TEMPLATE | llm.with_structured_output(PeopleExtraction)
+
+text = "Dr. Sarah Chen (CTO) presented alongside Marcus Williams (Lead Engineer) and product manager Jake Torres."
+people_data = extract_chain.invoke({"text": text})
+
+print("\nPeople Extraction Result:")
+for person in people_data.people:
+    print(f"  {person.name} — {person.role}")
+print(f"  Total: {people_data.total_count}")
+</code></pre>
+</div>
+
+<!-- SECTION 4 -->
+<div id="json-mode">
+<div class="section-header"><div class="section-num">4</div><h2>JSON Mode and Manual Parsing</h2></div>
+
+<p>Some providers support "JSON mode" — a parameter that forces the model to output valid JSON. This is a lower-level alternative to <code>with_structured_output()</code> that gives you more control.</p>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — json_mode_parsing.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+Manual JSON parsing with validation — when with_structured_output() isn't available
+or when you need more control over the parsing process.
+"""
+import json
+import re
+from pydantic import BaseModel, ValidationError
+from langchain_core.messages import HumanMessage, SystemMessage
+
+
+class ErrorReport(BaseModel):
+    total_errors: int
+    errors: list
+    root_cause: str
+    suggested_fixes: list
+
+
+def parse_llm_json(response: str, model: type[BaseModel]) -> BaseModel:
+    """
+    Parse LLM response as JSON and validate with Pydantic.
+    Handles common LLM JSON formatting issues.
+    """
+    # Step 1: Strip markdown code fences
+    text = response.strip()
+    text = re.sub(r'^```(?:json)?\n?', '', text)
+    text = re.sub(r'\n?```$', '', text)
+    text = text.strip()
+    
+    # Step 2: Extract JSON object if surrounded by text
+    json_match = re.search(r'\{.*\}', text, re.DOTALL)
+    if json_match:
+        text = json_match.group()
+    
+    # Step 3: Parse JSON
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Could not parse JSON from LLM response: {e}\nRaw: {text[:200]}")
+    
+    # Step 4: Validate with Pydantic
+    try:
+        return model(**data)
+    except ValidationError as e:
+        raise ValueError(f"JSON does not match schema: {e}\nData: {data}")
+
+
+# Demonstrate with a real example
+JSON_SYSTEM = """Analyze the error log and return ONLY valid JSON:
+{
+  "total_errors": <integer>,
+  "errors": [{"type": "...", "component": "...", "message": "..."}],
+  "root_cause": "...",
+  "suggested_fixes": ["fix1", "fix2"]
+}
+No other text. JSON only."""
+
+sample_log = "ERROR PaymentService: NullPointerException at line 42. Caused by: null gateway response."
+
+response = llm.invoke([
+    SystemMessage(content=JSON_SYSTEM),
+    HumanMessage(content=f"Log: {sample_log}")
+])
+
+try:
+    result = parse_llm_json(response.content, ErrorReport)
+    print(f"Parsed successfully: {result.total_errors} errors")
+    print(f"Root cause: {result.root_cause}")
+except ValueError as e:
+    print(f"Parse error: {e}")
+</code></pre>
+</div>
+
+<!-- SECTION 5 -->
+<div id="retry">
+<div class="section-header"><div class="section-num">5</div><h2>Retry Strategies for Structured Outputs</h2></div>
+
+<p>Even with temperature=0, LLMs occasionally produce malformed JSON or violate schema constraints. Production systems need retry logic.</p>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — structured_output_retry.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+Robust structured output extraction with retry and repair.
+"""
+from pydantic import BaseModel, ValidationError
+from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
+from langchain_core.output_parsers import PydanticOutputParser
+import json
+
+
+class RobustStructuredOutput:
+    """
+    Wrapper for structured output extraction with automatic retry.
+    
+    Strategy:
+    1. Try with_structured_output() first (cleanest)
+    2. On failure, retry with explicit JSON schema in prompt
+    3. On second failure, retry with repair prompt showing the error
+    4. On third failure, return a fallback/default
+    """
+    
+    def __init__(self, llm, schema: type[BaseModel], max_retries: int = 3):
+        self.llm = llm
+        self.schema = schema
+        self.max_retries = max_retries
+        self.structured_llm = llm.with_structured_output(schema)
+        self.parser = PydanticOutputParser(pydantic_object=schema)
+    
+    def extract(self, messages: list, context: str = "") -> BaseModel:
+        """Extract structured output with retry."""
+        
+        # Attempt 1: Native structured output
+        try:
+            return self.structured_llm.invoke(messages)
+        except Exception as e1:
+            print(f"[Attempt 1 failed] {type(e1).__name__}: {str(e1)[:100]}")
+        
+        # Attempt 2: Explicit JSON format instructions
+        format_instructions = self.parser.get_format_instructions()
+        
+        retry_messages = messages.copy()
+        retry_messages.insert(0, SystemMessage(content=(
+            f"You MUST respond with valid JSON only. No other text.\n"
+            f"{format_instructions}"
+        )))
+        
+        try:
+            response = self.llm.invoke(retry_messages)
+            return self._parse_manual(response.content)
+        except Exception as e2:
+            print(f"[Attempt 2 failed] {type(e2).__name__}: {str(e2)[:100]}")
+        
+        # Attempt 3: Repair prompt
+        try:
+            prev_response = self.llm.invoke(retry_messages)
+            repair_messages = [
+                SystemMessage(content=f"Fix this JSON to match the schema:\n{format_instructions}"),
+                HumanMessage(content=f"Broken JSON:\n{prev_response.content}\n\nReturn ONLY the fixed JSON."),
+            ]
+            repair_response = self.llm.invoke(repair_messages)
+            return self._parse_manual(repair_response.content)
+        except Exception as e3:
+            print(f"[Attempt 3 failed] {type(e3).__name__}: {str(e3)[:100]}")
+        
+        # Final fallback: return default instance if possible
+        try:
+            return self.schema()  # Uses Pydantic defaults
+        except Exception:
+            raise RuntimeError(
+                f"Failed to get valid {self.schema.__name__} after {self.max_retries} attempts"
+            )
+    
+    def _parse_manual(self, text: str) -> BaseModel:
+        """Parse JSON text into Pydantic model."""
+        text = text.strip()
+        # Remove code fences
+        import re
+        text = re.sub(r'^```(?:json)?\n?', '', text)
+        text = re.sub(r'\n?```$', '', text)
+        # Find JSON
+        match = re.search(r'\{.*\}', text, re.DOTALL)
+        if match:
+            text = match.group()
+        return self.schema.model_validate(json.loads(text))
+
+
+# Example usage
+class SentimentResult(BaseModel):
+    sentiment: str  # "positive", "neutral", "negative"
+    score: float    # 0.0 to 1.0
+    reason: str
+
+extractor = RobustStructuredOutput(llm, SentimentResult)
+
+result = extractor.extract([
+    HumanMessage(content="Analyze sentiment: 'The new RAG system is amazing! It reduced our query time by 60%.'")
+])
+
+print(f"Sentiment: {result.sentiment}")
+print(f"Score: {result.score:.2f}")
+print(f"Reason: {result.reason}")
+</code></pre>
+</div>
+
+<!-- SECTION 6 -->
+<div id="examples">
+<div class="section-header"><div class="section-num">6</div><h2>Complete Example — Log Analyzer with Structured Output</h2></div>
+
+<p>This extends Portfolio Project 1 (from Chapter 5) with fully validated structured output using Pydantic v2 and <code>with_structured_output()</code>:</p>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — structured_log_analyzer.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+Portfolio Project 1 Enhancement: Structured output log analyzer.
+Replaces JSON prompt engineering with native with_structured_output().
+"""
+import os
+from pydantic import BaseModel, Field
+from typing import Literal, List, Optional
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.prompts import ChatPromptTemplate
+
+# ── Schemas ───────────────────────────────────────────────────────
+
+class ErrorEntry(BaseModel):
+    error_type: str = Field(description="Exception class or error type")
+    severity: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+    component: str = Field(description="Module or service where error occurred")
+    message: str = Field(max_length=300)
+    line_number: Optional[str] = None
+
+
+class FailureReport(BaseModel):
+    summary: str = Field(max_length=250, description="Executive summary")
+    total_errors: int = Field(ge=0)
+    critical_errors: int = Field(ge=0)
+    errors: List[ErrorEntry]
+    root_cause: str = Field(description="Most likely root cause")
+    suggested_fixes: List[str] = Field(min_length=1, max_length=5)
+    affected_components: List[str]
+    next_steps: List[str] = Field(min_length=1, max_length=3)
+
+
+# ── Analyzer using with_structured_output ─────────────────────────
+
+ANALYSIS_SYSTEM = """You are an expert log analyzer. 
+Analyze the provided log and extract structured failure information.
+Be specific about root causes — avoid vague explanations like "unknown error".
+Prioritize CRITICAL errors above others."""
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-1.5-flash",
+    google_api_key=os.getenv("GOOGLE_API_KEY"),
+    temperature=0,
+)
+
+# Create the structured chain
+analysis_chain = (
+    ChatPromptTemplate.from_messages([
+        ("system", ANALYSIS_SYSTEM),
+        ("user", "Log content:\n{log_content}")
+    ])
+    | llm.with_structured_output(FailureReport)
+)
+
+# Analyze a sample log
+sample_log = """
+2026-12-05 14:23:01 ERROR PaymentService - NullPointerException
+    at com.example.payment.PaymentGateway.processRefund(PaymentGateway.java:142)
+    Caused by: gateway returned null response after 30s timeout
+
+2026-12-05 14:23:45 ERROR OrderService - Failed to rollback transaction
+    at com.example.order.OrderManager.rollback(OrderManager.java:89)
+    Caused by: PaymentService.refundAttempt returned null
+
+2026-12-05 14:24:00 WARN NotificationService - Email queue full (capacity: 1000)
+    Dropping 50 notifications
+
+6 passed, 2 failed in 47.3s
+"""
+
+report = analysis_chain.invoke({"log_content": sample_log})
+
+# Use the structured output — fully typed!
+print(f"Summary: {report.summary}")
+print(f"Errors: {report.total_errors} total, {report.critical_errors} critical")
+print(f"\nRoot Cause: {report.root_cause}")
+print("\nErrors found:")
+for error in report.errors:
+    print(f"  [{error.severity}] {error.error_type} in {error.component}")
+    print(f"         {error.message[:80]}")
+print("\nSuggested fixes:")
+for i, fix in enumerate(report.suggested_fixes, pass):
+    print(f"  {i}. {fix}")
+
+# The report is fully typed — you can use it in downstream code
+critical_components = [e.component for e in report.errors if e.severity == "CRITICAL"]
+print(f"\nCritical components: {critical_components}")
+
+# Save to database, send alerts, etc.
+report_dict = report.model_dump()  # Convert to dict for JSON serialization
+</code></pre>
+</div>
+
+<!-- LAB -->
+<div id="lab">
+<div class="section-header"><div class="section-num">7</div><h2>Guided Lab: Structured Output Pipeline</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <div class="lab-title">🔬 Lab 6.1 — Build a Structured Data Extraction Pipeline</div>
+    <div class="lab-meta">
+      <span class="tag tag-online">🌐 Online</span>
+      <span class="badge badge-orange">~45 min</span>
+    </div>
+  </div>
+  <div class="lab-body">
+    <p><strong>Goal:</strong> Build a pipeline that extracts structured meeting notes from raw text, validates all fields, and outputs a typed Python object ready for database insertion.</p>
+
+    <div class="lab-step">
+      <div class="lab-step-num">1</div>
+      <div class="lab-step-content">
+        <h5>Define the schema</h5>
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — lab_structured_pipeline.py</span><button class="copy-btn">Copy</button></div><code class="language-python">from pydantic import BaseModel, Field
+from typing import Literal, List, Optional
+from datetime import date
+
+class ActionItem(BaseModel):
+    description: str = Field(max_length=200)
+    assignee: Optional[str] = None
+    due_date: Optional[str] = None  # "YYYY-MM-DD" or "EOD", "this week", etc.
+    priority: Literal["HIGH", "MEDIUM", "LOW"] = "MEDIUM"
+
+class MeetingNotes(BaseModel):
+    meeting_title: str
+    date: Optional[str] = None
+    attendees: List[str] = Field(default_factory=list)
+    summary: str = Field(max_length=300)
+    decisions: List[str] = Field(default_factory=list)
+    action_items: List[ActionItem] = Field(default_factory=list)
+    next_meeting: Optional[str] = None
+
+# YOUR TASK: Build the extraction chain and test it on these meeting notes:
+SAMPLE_NOTES_1 = """
+Engineering sync - Dec 5. Attendees: Sreekanth, Alice, Mike.
+Decided to use Qdrant for production vector DB (not ChromaDB).
+Sreekanth: finish RAG eval pipeline by Friday (HIGH priority).
+Alice: review FastAPI PR today.
+Mike: investigate CI/CD issue this week.
+Next sync: Monday 10am.
+"""
+
+SAMPLE_NOTES_2 = """
+Quick product review. Sarah and Tom attended.
+We're dropping the voice feature from v2.0.
+Tom will update the roadmap doc ASAP.
+No follow-up meeting scheduled.
+"""
+
+# TODO: Create extraction chain, run on both samples, verify output types
+</code></pre>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="lab-step-num">2</div>
+      <div class="lab-step-content">
+        <h5>Build the chain and validate</h5>
+        <p>Use <code>ChatPromptTemplate | llm.with_structured_output(MeetingNotes)</code>. After extraction, verify: (1) all action items have correct types, (2) dates are present where mentioned, (3) attendees list is populated.</p>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="lab-step-num">3</div>
+      <div class="lab-step-content">
+        <h5>Simulate database insertion</h5>
+        <pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — simulate DB insert</span><button class="copy-btn">Copy</button></div><code class="language-python"># After extraction, use the typed output downstream
+meeting: MeetingNotes = extract_chain.invoke({"notes": SAMPLE_NOTES_1})
+
+# Simulate what you'd do with structured data in production:
+db_record = {
+    "id": "meeting_001",
+    "title": meeting.meeting_title,
+    "attendee_count": len(meeting.attendees),
+    "action_count": len(meeting.action_items),
+    "has_followup": meeting.next_meeting is not None,
+    "data": meeting.model_dump_json()
+}
+print("DB record:", db_record)
+
+# Generate a structured email
+high_priority = [a for a in meeting.action_items if a.priority == "HIGH"]
+print(f"High priority items to email: {len(high_priority)}")
+for item in high_priority:
+    print(f"  {item.assignee}: {item.description} (due: {item.due_date})")</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- EXERCISES -->
+<div id="exercises">
+<div class="section-header"><div class="section-num">8</div><h2>Exercises</h2></div>
+
+<h3>Exercise 1: Guided — Ticket Router</h3>
+<div class="card" style="border-left:3px solid var(--accent)">
+  <div class="card-title">📋 Exercise 6.1</div>
+  <p>Build a support ticket router that classifies tickets and assigns them to teams. The schema must have: category (Literal), priority (1-5 int), assigned_team (Literal["tier1", "tier2", "engineering", "billing"]), estimated_resolution_hours (int), and requires_manager_approval (bool). Test on 10 different ticket descriptions.</p>
+</div>
+
+<h3>Exercise 2: Semi-Guided — Multi-Schema Pipeline</h3>
+<div class="card" style="border-left:3px solid var(--accent4)">
+  <div class="card-title">📋 Exercise 6.2</div>
+  <p>Build a two-step extraction pipeline: (1) Extract all people mentioned from a document as a list of PersonEntity(name, role). (2) For each person, make a separate API call to classify their sentiment as RelationshipScore(person, sentiment, trust_level). Measure total API calls and tokens.</p>
+</div>
+
+<h3>Exercise 3: Independent Challenge</h3>
+<div class="card" style="border-left:3px solid var(--accent5)">
+  <div class="card-title">🏋️ Exercise 6.3: GitHub Issue Extractor</div>
+  <p>Build a tool that takes a raw GitHub issue description (title + body + comments) and extracts:</p>
+  <ul>
+    <li>IssueAnalysis with: bug_type, affected_versions: list, reproduction_steps: list, error_messages: list, suggested_labels: list[Literal[...]], priority, estimated_complexity</li>
+    <li>Write 5 pytest tests for the schema validation</li>
+    <li>Test with 3 real GitHub issue descriptions you find or create</li>
+  </ul>
+</div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+<div class="section-header"><div class="section-num">9</div><h2>Chapter 6 Quiz</h2></div>
+
+<div class="quiz-container" id="ch6-quiz">
+  <div class="quiz-title">📝 Chapter 6 — Structured Outputs Quiz</div>
+
+  <div class="quiz-question">
+    <p>1. Why should you always set temperature=0 when using with_structured_output()?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q1"> Lower temperature means the model uses fewer tokens</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q1"> Structured extraction requires consistent, deterministic output — randomness from temperature>0 can cause schema violations or malformed JSON</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q1"> Pydantic v2 requires temperature=0 for schema validation to work</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q1"> Temperature=0 enables JSON mode in the API</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Schema compliance requires the model to follow a strict format consistently. Higher temperatures introduce randomness that may cause the model to deviate from the schema format, produce incorrect field types, or generate invalid JSON.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. The reason is determinism: structured extraction requires the model to reliably follow the schema format. Temperature>0 introduces sampling randomness that may cause schema violations or malformed JSON.</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>2. What is the advantage of using Pydantic's Literal type for fields like severity?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q2"> It makes the field required (non-optional)</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q2"> It restricts the field to a specific set of values and raises ValidationError if the LLM returns an unexpected value like "critical high" or "very high"</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q2"> It allows the field to accept any string without validation</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q2"> It tells the LLM API to use JSON mode</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"] means only those exact values are valid. If the LLM returns "critical high" or "Very High", Pydantic raises ValidationError before you ever use the value.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. Literal restricts to specific allowed values. Without it, your code receives arbitrary strings like "critical high", "pretty bad", "extremely high severity" — all meaning HIGH, but impossible to compare programmatically.</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>3. Your with_structured_output() call fails with a ValidationError. What is your first debugging step?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q3"> Switch to a different LLM provider</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q3"> Log the raw LLM response content to see what JSON it actually returned before Pydantic validation</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q3"> Increase temperature to give the model more flexibility</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q3"> Remove all Field() validators to make the schema more permissive</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! You need to see what the LLM actually returned. Use verbose=True or add a callback to log raw responses. Common issues: model returns a field name slightly differently, produces an enum value not in your Literal list, or generates extra fields.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. First, see what the model actually produced. Add logging of the raw response before Pydantic validation. 90% of the time you'll find the model used "critical" instead of "CRITICAL" or "High" instead of "HIGH".</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>4. What is the difference between with_structured_output() and manually parsing JSON from an LLM response?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q4"> There is no difference — they produce identical results</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q4"> with_structured_output() automatically handles prompt injection for the schema, response parsing, and Pydantic validation; manual parsing requires you to write all of this yourself</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q4"> Manual parsing is more reliable because it doesn't depend on the LLM following a schema</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q4"> with_structured_output() only works with OpenAI, manual parsing works with any provider</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! with_structured_output() abstracts: (1) telling the model what JSON schema to follow, (2) extracting JSON from the response, (3) validating against Pydantic schema. Manual parsing requires implementing all three steps yourself.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. with_structured_output() handles schema communication to the model, response parsing, and Pydantic validation automatically. Manual parsing requires writing all this logic yourself, which is error-prone and verbose.</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>5. When building a retry strategy for structured output extraction, which approach is most effective for the second retry?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q5"> Wait 5 seconds and try the exact same prompt again</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q5"> Show the model its previous malformed response and explicitly ask it to fix the JSON to match the schema</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q5"> Increase temperature to 1.0 to encourage different output</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q5"> Remove all required fields from the schema to accept whatever the model returns</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! The repair prompt strategy: show the model its previous broken output + the schema + "fix this JSON." The model can usually correct its own formatting mistakes when shown the error explicitly.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. Retrying with identical prompt often produces identical result. The effective second-attempt strategy is a repair prompt: show the model its broken response, the schema, and ask it to fix the JSON specifically.</div>
+  </div>
+
+  <button class="quiz-submit" onclick="gradeQuiz(document.getElementById('ch6-quiz'))">Submit Quiz</button>
+  <div class="quiz-score"></div>
+</div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="flashcards">
+<div class="section-header"><div class="section-num">10</div><h2>Flashcards — Chapter 6</h2></div>
+
+<div class="flashcard-deck">
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">Why is structured output essential for production AI applications?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">Freeform text cannot be reliably parsed, validated, or used programmatically. Structured outputs (Pydantic models) guarantee type safety, enable downstream code to use LLM results without fragile string parsing, and catch schema violations before they propagate.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">What does Pydantic's Literal type do and why use it for LLM outputs?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">Literal["CRITICAL","HIGH","MEDIUM","LOW"] restricts the field to exactly those values. Any other string raises ValidationError. This catches LLM hallucinations like "critical high" or "Very High" before they reach downstream code that expects predictable category values.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">How does with_structured_output() differ from manually parsing JSON?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">with_structured_output() automates: (1) injecting schema into prompt, (2) parsing JSON from response, (3) validating with Pydantic. Manual parsing requires implementing all three. Use with_structured_output() as the default; use manual parsing when you need more control.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">What is the repair prompt retry strategy for structured outputs?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">On JSON parsing/validation failure: construct a new message showing the model: (1) its previous broken response, (2) the schema it should follow, (3) instruction to fix the JSON. The model can usually correct its own formatting errors when shown them explicitly.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">What temperature should you use for structured output extraction and why?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">Always temperature=0. Schema compliance requires deterministic, consistent output. Randomness from temperature>0 may cause: enum values not in Literal list, malformed JSON, missing required fields, or type mismatches. Structured extraction is a classification/formatting task, not creative generation.</div></div>
+  </div>
+
+  <div class="fc-nav">
+    <button class="fc-btn" data-fc-prev>← Previous</button>
+    <span class="fc-counter">1 / 5</span>
+    <button class="fc-btn" data-fc-next>Next →</button>
+  </div>
+</div>
+</div>
+
+<!-- VOLUME 1 COMPLETE -->
+<div class="callout callout-success" style="margin:28px 0">
+  <span class="callout-icon">🎉</span>
+  <div class="callout-body">
+    <strong>Volume 1 — LLM Foundations Complete!</strong><br>
+    You have completed all 6 chapters of Volume 1. You can now: call LLMs programmatically, understand transformer architecture, count tokens precisely, build multi-provider systems, engineer prompts systematically, and extract structured typed data from LLM responses. Ready for Volume 2: Embeddings &amp; Vector Databases.
+  </div>
+</div>
+
+<div class="revision-box">
+  <h4>🔁 Spaced Repetition Schedule — Chapter 6</h4>
+  <div class="revision-schedule">
+    <div class="rev-day rev-pending">Day 1 — Initial Study</div>
+    <div class="rev-day rev-future">Day 3 — First Review</div>
+    <div class="rev-day rev-future">Day 7 — Second Review</div>
+    <div class="rev-day rev-future">Day 14 — Third Review</div>
+    <div class="rev-day rev-future">Day 30 — Final Review</div>
+  </div>
+</div>
+
+<div class="notes-panel" data-note-id="ch06-notes">
+  <h4>📝 My Notes — Chapter 6</h4>
+  <textarea class="notes-textarea" placeholder="Your notes on structured outputs..."></textarea>
+  <button class="notes-save">Save Notes</button>
+</div>
+
+<div class="chapter-nav">
+  <a href="ch05_prompt_engineering.html" class="chapter-nav-btn">
+    <span>←</span>
+    <div><span class="nav-dir">Previous Chapter</span><span class="nav-title">Ch 5: Prompt Engineering</span></div>
+  </a>
+  <div>
+    <button class="tb-btn primary" data-chapter-id="v1c6" data-action="mark-complete">✓ Mark Chapter 6 Complete</button>
+  </div>
+  <a href="../vol2/ch07_embeddings.html" class="chapter-nav-btn">
+    <div><span class="nav-dir">Next → Volume 2</span><span class="nav-title">Ch 7: Embeddings Deep Dive</span></div>
+    <span>→</span>
+  </a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

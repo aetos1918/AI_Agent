@@ -1,0 +1,30 @@
+[project]
+name = "p1-log-analyzer"
+version = "1.0.0"
+description = "LLM-Powered Test Log Analyzer — AI Engineering Masterclass Portfolio Project 1"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=0.3.0",
+    "langchain-community>=0.3.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-groq>=0.2.0",
+    "pydantic>=2.8.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "integration: marks tests that require real API calls (deselect with '-m not integration')",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

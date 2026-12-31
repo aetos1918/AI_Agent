@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3: Solutions | Knowledge Base API</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.solution-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #3fb950;border-radius:10px;padding:20px;margin-bottom:22px;}
+.solution-card h3{color:#3fb950;margin:0 0 10px;}
+.note-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:6px;padding:10px 14px;margin:12px 0;font-size:12px;color:#79c0ff;}
+.warning-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:8px;padding:12px 16px;margin:12px 0;color:#e3b341;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P3</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P3: Knowledge Base API</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item active">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>✅ Exercise Solutions</h1>
+<p>Complete solutions. Try each exercise yourself before reading these.</p>
+
+<div class="warning-box">
+  <strong>Spoiler Warning:</strong> Attempt each exercise first. The struggle is where learning happens.
+</div>
+
+<h2>Level 1 Solutions</h2>
+
+<div class="solution-card">
+  <h3>Solution 1.1 — Source Filter Query Parameter</h3>
+  <pre>@app.get("/api/v1/documents", response_model=DocumentListResponse, tags=["Documents"])
+async def list_documents(
+    source_contains: str | None = None,   # ← New query param
+    state: Annotated[AppState, Depends(get_app_state)] = ...,
+) -> DocumentListResponse:
+    docs_raw = state.retrieval_engine.get_registered_documents()
+
+    if source_contains:
+        docs_raw = [d for d in docs_raw if source_contains in d.get("source", "")]
+
+    docs = [
+        DocumentInfo(
+            doc_id=d["doc_id"],
+            title=d.get("title", ""),
+            source=d.get("source", ""),
+            chunk_count=d.get("chunk_count", 0),
+        )
+        for d in docs_raw
+    ]
+    return DocumentListResponse(documents=docs, total=len(docs))</pre>
+  <h3>Test:</h3>
+  <pre>def test_source_filter(self, client):
+    client.post("/api/v1/documents/ingest", json={
+        "content": "FastAPI web framework for building APIs.", "source": "fastapi.txt"
+    })
+    client.post("/api/v1/documents/ingest", json={
+        "content": "Django is a Python web framework.", "source": "django.txt"
+    })
+    # Filter to only FastAPI
+    data = client.get("/api/v1/documents?source_contains=fastapi").json()
+    assert data["total"] == 1
+    assert data["documents"][0]["source"] == "fastapi.txt"</pre>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 1.2 — X-Request-ID Header</h3>
+  <pre>import uuid
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    request_id = str(uuid.uuid4())[:8]
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    return response</pre>
+  <h3>Test:</h3>
+  <pre>def test_request_id_header(self, client):
+    r1 = client.get("/health")
+    r2 = client.get("/health")
+    assert "x-request-id" in r1.headers
+    assert "x-request-id" in r2.headers
+    assert r1.headers["x-request-id"] != r2.headers["x-request-id"]</pre>
+</div>
+
+<h2>Level 2 Solutions</h2>
+
+<div class="solution-card">
+  <h3>Solution 2.1 — Batch Ask Endpoint</h3>
+  <pre>class BatchAskRequest(BaseModel):
+    questions: list[str] = Field(min_length=1, max_length=10)
+    mode: RetrievalMode = RetrievalMode.HYBRID
+    provider: LLMProvider = LLMProvider.MOCK
+    top_k: int = Field(default=3, ge=1, le=10)
+
+class BatchAskResponse(BaseModel):
+    results: list[AskResponse]
+    total_time_ms: float
+
+@app.post("/api/v1/ask/batch", response_model=BatchAskResponse, tags=["RAG"])
+async def ask_batch(
+    request: BatchAskRequest,
+    state: Annotated[AppState, Depends(get_app_state)],
+) -> BatchAskResponse:
+    t0 = time.monotonic()
+    results = []
+    for question in request.questions:
+        # Reuse ask() logic by constructing AskRequest
+        ask_req = AskRequest(
+            question=question,
+            mode=request.mode,
+            provider=request.provider,
+            top_k=request.top_k,
+        )
+        result = await ask(ask_req, state)  # call existing handler
+        results.append(result)
+    return BatchAskResponse(
+        results=results,
+        total_time_ms=(time.monotonic() - t0) * 1000,
+    )</pre>
+  <div class="note-box">
+    <strong>Note:</strong> Calling <code>await ask(ask_req, state)</code> directly reuses the ask handler without code duplication. This is a common FastAPI pattern for batch operations.
+  </div>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 2.2 — BM25 Diagnostics (key concept)</h3>
+  <pre># In models.py:
+class BM25Diagnostics(BaseModel):
+    total_indexed: int
+    avg_score: float
+    max_score: float
+
+class SearchResponse(BaseModel):
+    # ... existing fields ...
+    bm25_diagnostics: BM25Diagnostics | None = None
+
+# In search() handler:
+bm25_diag = None
+if request.mode in (RetrievalMode.BM25, RetrievalMode.HYBRID):
+    bm25_results_for_diag = state.retrieval_engine.search_bm25(request.query, top_k=10)
+    if bm25_results_for_diag:
+        scores = [s for _, s in bm25_results_for_diag]
+        bm25_diag = BM25Diagnostics(
+            total_indexed=state.retrieval_engine.bm25_size,
+            avg_score=sum(scores) / len(scores),
+            max_score=max(scores),
+        )
+
+return SearchResponse(
+    # ... existing fields ...,
+    bm25_diagnostics=bm25_diag,
+)</pre>
+</div>
+
+<h2>Level 3 — Key Design Concepts</h2>
+
+<div class="solution-card">
+  <h3>Strategy Pattern Core (TF-IDF key implementation)</h3>
+  <pre>from abc import ABC, abstractmethod
+
+class RetrievalStrategy(ABC):
+    @abstractmethod
+    def add(self, chunk: InternalChunk) -> None: ...
+    @abstractmethod
+    def search(self, query: str, top_k: int) -> list[tuple[InternalChunk, float]]: ...
+    @abstractmethod
+    def remove(self, chunk_id: str) -> bool: ...
+
+class TFIDFStrategy(RetrievalStrategy):
+    """Simpler than BM25: no length normalisation."""
+    def __init__(self):
+        self._chunks: list[InternalChunk] = []
+        self._df: Counter = Counter()
+        self._n: int = 0
+
+    def add(self, chunk):
+        if not chunk.tokens:
+            chunk.tokens = _tokenise(chunk.text)
+        self._chunks.append(chunk)
+        for term in set(chunk.tokens):
+            self._df[term] += 1
+        self._n += 1
+
+    def search(self, query, top_k=10):
+        query_tokens = _tokenise(query)
+        scores = {}
+        for idx, chunk in enumerate(self._chunks):
+            score = 0.0
+            for term in query_tokens:
+                tf = chunk.tokens.count(term) / max(1, len(chunk.tokens))
+                df = self._df.get(term, 0)
+                if df > 0:
+                    idf = math.log(self._n / df)
+                    score += tf * idf
+            if score > 0:
+                scores[idx] = score
+        max_s = max(scores.values()) if scores else 1.0
+        ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
+        return [(self._chunks[i], s / max_s) for i, s in ranked]
+
+    def remove(self, chunk_id):
+        for i, c in enumerate(self._chunks):
+            if c.chunk_id == chunk_id:
+                for term in set(c.tokens):
+                    self._df[term] = max(0, self._df[term] - 1)
+                self._chunks[i] = InternalChunk(chunk_id=chunk_id, text="", source="", citation="")
+                self._n = max(0, self._n - 1)
+                return True
+        return False
+
+# Registry:
+STRATEGY_REGISTRY = {
+    "bm25": BM25Index,     # existing
+    "tfidf": TFIDFStrategy,
+}</pre>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P1: LLM-Powered Engineering Log Analyzer | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+.project-hero{background:linear-gradient(135deg,#0d1117 0%,#1a1f2e 100%);border:1px solid #30363d;border-radius:12px;padding:40px;margin-bottom:32px}
+.project-hero h1{font-size:32px;background:linear-gradient(90deg,#58a6ff,#d2a8ff,#79c0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.project-meta{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.meta-badge{background:#161b22;border:1px solid #30363d;border-radius:20px;padding:4px 14px;font-size:12px;color:#8b949e}
+.meta-badge span{color:#58a6ff;font-weight:600}
+.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:24px 0}
+.nav-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;text-decoration:none;transition:border-color 0.2s,transform 0.2s}
+.nav-card:hover{border-color:#58a6ff;transform:translateY(-2px)}
+.nav-card-icon{font-size:24px;margin-bottom:10px}
+.nav-card-title{color:#e6edf3;font-weight:600;font-size:14px;margin-bottom:4px}
+.nav-card-desc{color:#8b949e;font-size:12px}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:24px 0}
+.feature-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #58a6ff;border-radius:8px;padding:16px}
+.feature-card h4{color:#58a6ff;font-size:14px;margin-bottom:8px}
+.feature-card p{color:#8b949e;font-size:13px;line-height:1.5}
+.warning-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:8px;padding:16px;margin:20px 0;color:#e3b341;font-size:13px}
+.code-inline{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:2px 8px;font-family:monospace;font-size:12px;color:#a5d6ff}
+.tech-stack{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tech-tag{background:#1f2937;border:1px solid #374151;border-radius:4px;padding:3px 10px;font-size:12px;color:#9ca3af}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px;font-size:12px;overflow-x:auto;color:#a5d6ff}
+.stat-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+.stat-item{text-align:center;min-width:80px}
+.stat-num{font-size:28px;font-weight:900;color:#58a6ff}
+.stat-label{font-size:11px;color:#8b949e;text-transform:uppercase}
+</style>
+
+<style id="p1-layout">
+/* Self-contained sidebar + main layout */
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+/* Sidebar */
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color 0.15s,background 0.15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+/* Main content area — offset by sidebar width */
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+/* Typography */
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:5px 0;}
+.text-muted{color:#8b949e;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Projects</div>
+    <a href="README.html" class="nav-item active">P1: Log Analyzer</a>
+    <a href="architecture.html" class="nav-item">Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">Implementation Guide</a>
+    <a href="labs.html" class="nav-item">Labs (1-6)</a>
+    <a href="exercises.html" class="nav-item">Exercises</a>
+    <a href="solutions.html" class="nav-item">Solutions</a>
+    <a href="debugging.html" class="nav-item">Debugging Guide</a>
+    <a href="testing.html" class="nav-item">Testing</a>
+    <a href="interview_questions.html" class="nav-item">Interview Questions</a>
+    <div class="nav-section-title">Volumes</div>
+    <a href="../../index.html" class="nav-item">Back to Masterclass</a>
+  </nav>
+</div>
+<div class="main-content">
+  <div class="content-wrapper">
+
+    <div class="project-hero">
+      <div style="font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
+        PORTFOLIO PROJECT P1
+      </div>
+      <h1>LLM-Powered Engineering Log Analyzer</h1>
+      <p style="color:#8b949e;font-size:16px;margin-bottom:16px">
+        Build a production-grade AI tool that analyzes Bluetooth and audio automation logs,
+        extracts structured failure events, groups related incidents, and generates actionable
+        engineering reports — with optional LLM hypothesis generation.
+      </p>
+      <div class="project-meta">
+        <div class="meta-badge">Level: <span>Intermediate</span></div>
+        <div class="meta-badge">Duration: <span>8-12 hours</span></div>
+        <div class="meta-badge">Labs: <span>6</span></div>
+        <div class="meta-badge">Tests: <span>74 passing</span></div>
+        <div class="meta-badge">Offline: <span>Yes (fully)</span></div>
+        <div class="meta-badge">LLM: <span>Optional</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Source Files</div></div>
+        <div class="stat-item"><div class="stat-num">74</div><div class="stat-label">Tests</div></div>
+        <div class="stat-item"><div class="stat-num">11</div><div class="stat-label">Classifier Rules</div></div>
+        <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Report Formats</div></div>
+        <div class="stat-item"><div class="stat-num">2</div><div class="stat-label">LLM Providers</div></div>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      <strong>IMPORTANT — Epistemic Honesty:</strong> This application clearly distinguishes between
+      what is directly observed in logs (factual), what is inferred by rules (rule-based), and what
+      is suggested by an LLM (hypothesis). LLM output is never presented as confirmed root cause.
+      This is a core engineering principle throughout the project.
+    </div>
+
+    <h2>What You Will Build</h2>
+    <p style="color:#8b949e;margin-bottom:16px">
+      A complete Python application that takes raw <code class="code-inline">.log</code> files from
+      Bluetooth automation test runs and produces structured incident reports. The application:
+    </p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Log Parser</h4>
+        <p>Handles 6+ timestamp formats: Android logcat, syslog, ISO 8601, Python logging, bare timestamps, and unstructured fallback.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Rule-Based Classifier</h4>
+        <p>11 deterministic rules detect PANIC, COREDUMP, BT_DISCONNECT, SCO_FAIL, BLE_FAIL, AUDIO_ROUTING, and more.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Failure Grouper</h4>
+        <p>Clusters related events by temporal proximity and type. Turns 15 individual disconnects into "Disconnection Storm (15 events)".</p>
+      </div>
+      <div class="feature-card">
+        <h4>Offline Analysis</h4>
+        <p>Deterministic, no-network analysis. Same input always produces same output. Works without any API keys.</p>
+      </div>
+      <div class="feature-card">
+        <h4>LLM Hypothesis Generator</h4>
+        <p>Optional Gemini/Groq integration generates investigation hypotheses. Clearly labelled as AI-generated, not confirmed facts.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Multi-Format Reports</h4>
+        <p>Terminal output, structured JSON (Pydantic), and styled HTML reports with severity color coding.</p>
+      </div>
+    </div>
+
+    <h2>Technology Stack</h2>
+    <div class="tech-stack">
+      <span class="tech-tag">Python 3.11+</span>
+      <span class="tech-tag">Pydantic v2</span>
+      <span class="tech-tag">pytest</span>
+      <span class="tech-tag">uv</span>
+      <span class="tech-tag">LangChain</span>
+      <span class="tech-tag">Google Gemini</span>
+      <span class="tech-tag">Groq (Llama)</span>
+      <span class="tech-tag">Ruff</span>
+      <span class="tech-tag">argparse</span>
+    </div>
+
+    <h2>Quick Start</h2>
+    <pre># Navigate to the app directory
+cd projects/p1_log_analyzer/app
+
+# Create virtual environment with uv
+uv venv && .venv\Scripts\activate   # Windows
+# or: source .venv/bin/activate    # Linux/Mac
+
+# Install dependencies
+uv pip install pydantic python-dotenv pytest
+
+# Run the demo (no API key needed)
+python -m log_analyzer.cli --demo --llm mock
+
+# Run on a real log file
+python -m log_analyzer.cli --file data/panic_coredump.log --llm mock
+
+# Generate HTML + JSON reports
+python -m log_analyzer.cli --file data/panic_coredump.log --llm mock \
+  --html report.html --json report.json
+
+# Run all tests
+python -m pytest tests/ -v</pre>
+
+    <h2>Workbook Navigation</h2>
+    <div class="nav-cards">
+      <a href="architecture.html" class="nav-card">
+        <div class="nav-card-icon">🏛️</div>
+        <div class="nav-card-title">Architecture</div>
+        <div class="nav-card-desc">System design, module structure, design decisions</div>
+      </a>
+      <a href="implementation_guide.html" class="nav-card">
+        <div class="nav-card-icon">📖</div>
+        <div class="nav-card-title">Implementation Guide</div>
+        <div class="nav-card-desc">12-stage walkthrough from problem to production</div>
+      </a>
+      <a href="labs.html" class="nav-card">
+        <div class="nav-card-icon">🧪</div>
+        <div class="nav-card-title">Labs (1–6)</div>
+        <div class="nav-card-desc">Guided hands-on exercises with code</div>
+      </a>
+      <a href="exercises.html" class="nav-card">
+        <div class="nav-card-icon">✏️</div>
+        <div class="nav-card-title">Exercises</div>
+        <div class="nav-card-desc">3 levels: guided, partial, independent challenge</div>
+      </a>
+      <a href="solutions.html" class="nav-card">
+        <div class="nav-card-icon">✅</div>
+        <div class="nav-card-title">Solutions</div>
+        <div class="nav-card-desc">Complete solutions with explanations</div>
+      </a>
+      <a href="debugging.html" class="nav-card">
+        <div class="nav-card-icon">🐛</div>
+        <div class="nav-card-title">Debugging Guide</div>
+        <div class="nav-card-desc">Common failures, root causes, fixes</div>
+      </a>
+      <a href="testing.html" class="nav-card">
+        <div class="nav-card-icon">🧪</div>
+        <div class="nav-card-title">Testing Strategy</div>
+        <div class="nav-card-desc">74 tests explained, test patterns, coverage</div>
+      </a>
+      <a href="interview_questions.html" class="nav-card">
+        <div class="nav-card-icon">🎯</div>
+        <div class="nav-card-title">Interview Questions</div>
+        <div class="nav-card-desc">20 Q&amp;As for senior AI engineering interviews</div>
+      </a>
+    </div>
+
+    <h2>Application Source Structure</h2>
+    <pre>app/
+├── src/log_analyzer/
+│   ├── __init__.py          # Package exports
+│   ├── models.py            # Pydantic data models
+│   ├── parser.py            # Multi-format log parser
+│   ├── classifier.py        # 11 rule-based failure classifiers
+│   ├── grouper.py           # Event clustering algorithm
+│   ├── offline_analyzer.py  # Full offline analysis pipeline
+│   ├── llm_analyzer.py      # Optional LLM enrichment
+│   ├── reporter.py          # JSON / HTML / terminal reports
+│   └── cli.py               # Command-line interface
+├── tests/
+│   ├── conftest.py          # Shared pytest fixtures
+│   ├── test_parser.py       # 14 parser unit tests
+│   ├── test_classifier.py   # 30 classifier unit tests
+│   └── test_offline_analyzer.py  # 30 integration tests
+├── data/
+│   ├── bt_disconnect_storm.log   # Synthetic BT disconnect scenario
+│   └── panic_coredump.log        # Synthetic PANIC/COREDUMP scenario
+└── pyproject.toml</pre>
+
+    <h2>Key Design Principles</h2>
+    <div class="feature-grid">
+      <div class="feature-card" style="border-left-color:#3fb950">
+        <h4>Offline First</h4>
+        <p>The core analysis engine works without any network access, API keys, or external services. LLM is strictly optional.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#ffa657">
+        <h4>Open/Closed for Rules</h4>
+        <p>Add a new classifier rule by writing one function and adding it to CLASSIFIER_RULES. No other files need to change.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#f85149">
+        <h4>Honest About Uncertainty</h4>
+        <p>Three distinct analysis sources: OBSERVED (fact), RULE_BASED (inference), LLM_HYPOTHESIS (speculation). Never conflated.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#d2a8ff">
+        <h4>Deterministic</h4>
+        <p>Same log input always produces the same events and groups. Temperature=0 for LLM. Testable and reproducible.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

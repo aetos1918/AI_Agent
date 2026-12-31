@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 3: Tokenization & Attention — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+<style>
+.token-vis{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;padding:14px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)}
+.token-chip{padding:3px 10px;border-radius:4px;font-family:monospace;font-size:12px;font-weight:700;white-space:nowrap}
+.tc-blue{background:rgba(88,166,255,.2);border:1px solid rgba(88,166,255,.4);color:#58a6ff}
+.tc-green{background:rgba(63,185,80,.2);border:1px solid rgba(63,185,80,.4);color:#3fb950}
+.tc-purple{background:rgba(210,168,255,.2);border:1px solid rgba(210,168,255,.4);color:#d2a8ff}
+.tc-orange{background:rgba(255,166,87,.2);border:1px solid rgba(255,166,87,.4);color:#ffa657}
+.tc-red{background:rgba(248,81,73,.2);border:1px solid rgba(248,81,73,.4);color:#f85149}
+.tc-yellow{background:rgba(227,179,65,.2);border:1px solid rgba(227,179,65,.4);color:#e3b341}
+.math-block{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin:12px 0;font-family:'JetBrains Mono',monospace;font-size:13px;color:#a5d6ff;text-align:center}
+</style>
+</head>
+<body data-chapter-id="v1c3">
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Volume 1 — LLM Foundations</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Dashboard</a>
+    <div class="nav-section">Volume 1 — LLM Foundations</div>
+    <a class="nav-link" href="ch01_llm_fundamentals.html" data-chapter-id="v1c1"><span class="nav-icon">📖</span> Ch 1: LLM Fundamentals</a>
+    <a class="nav-link" href="ch02_transformer_architecture.html" data-chapter-id="v1c2"><span class="nav-icon">🏗️</span> Ch 2: Transformer Architecture</a>
+    <a class="nav-link active" href="ch03_tokenization_attention.html" data-chapter-id="v1c3"><span class="nav-icon">🔤</span> Ch 3: Tokenization & Attention</a>
+    <a class="nav-link" href="ch04_llm_apis.html" data-chapter-id="v1c4"><span class="nav-icon">🔌</span> Ch 4: LLM APIs in Python</a>
+    <a class="nav-link" href="ch05_prompt_engineering.html" data-chapter-id="v1c5"><span class="nav-icon">✏️</span> Ch 5: Prompt Engineering</a>
+    <a class="nav-link" href="ch06_structured_outputs.html" data-chapter-id="v1c6"><span class="nav-icon">📋</span> Ch 6: Structured Outputs</a>
+    <div class="nav-section">On This Page</div>
+    <a class="nav-link" href="#why-tokens"><span class="nav-icon">🔤</span> What Is Tokenization?</a>
+    <a class="nav-link" href="#bpe"><span class="nav-icon">⚙️</span> BPE Algorithm</a>
+    <a class="nav-link" href="#token-effects"><span class="nav-icon">⚠️</span> Engineering Effects</a>
+    <a class="nav-link" href="#tiktoken"><span class="nav-icon">🔢</span> Counting Tokens</a>
+    <a class="nav-link" href="#attention-deep"><span class="nav-icon">🔍</span> Attention Deep Dive</a>
+    <a class="nav-link" href="#examples"><span class="nav-icon">💻</span> Python Examples</a>
+    <a class="nav-link" href="#lab"><span class="nav-icon">🔬</span> Lab</a>
+    <a class="nav-link" href="#exercises"><span class="nav-icon">🏋️</span> Exercises</a>
+    <a class="nav-link" href="#quiz"><span class="nav-icon">📝</span> Quiz</a>
+    <a class="nav-link" href="#flashcards"><span class="nav-icon">🗂️</span> Flashcards</a>
+    <a class="nav-link" href="#interview"><span class="nav-icon">🎤</span> Interview Prep</a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">Chapter 3: Tokenization & Attention</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="bookmark-btn" data-page-id="v1c3" data-page-title="Ch 3: Tokenization & Attention">🔖 Bookmark</button>
+  <button class="tb-btn primary" id="mark-complete-btn" data-chapter-id="v1c3" data-action="mark-complete">✓ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div><div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div></div>
+  <div class="settings-row"><button class="tb-btn" onclick="AIEM.printChapter()" style="width:100%">🖨️ Print Chapter</button></div>
+</div>
+
+<div id="search-modal">
+  <div class="search-panel">
+    <div class="search-panel-header"><span>🔍</span><input class="search-panel-input" placeholder="Search..."><button id="close-search" class="tb-btn">✕</button></div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <h1>Chapter 3: Tokenization &amp; Attention</h1>
+  <div class="chapter-meta">
+    <span class="badge badge-blue">📚 Volume 1</span>
+    <span class="badge badge-green">⏱️ ~4-5 days</span>
+    <span class="badge badge-orange">🎯 Intermediate</span>
+    <span class="tag tag-offline">📴 Offline</span>
+  </div>
+  <p class="chapter-desc">
+    Tokenization is where text meets mathematics. Every AI engineering mistake involving 
+    "wrong token count," "unexpected model behavior," or "cost miscalculation" traces back 
+    to misunderstanding tokenization. This chapter makes tokenization concrete and 
+    actionable, then goes deeper on attention patterns that explain why LLMs behave 
+    the way they do with different types of input.
+  </p>
+  <div class="objectives">
+    <h4>🎯 Learning Objectives — By the end of this chapter you will:</h4>
+    <ul>
+      <li>Explain how Byte Pair Encoding (BPE) builds a vocabulary from raw text</li>
+      <li>Use tiktoken to count tokens accurately before making API calls</li>
+      <li>Predict how different text types (code, JSON, rare words) are tokenized</li>
+      <li>Understand why some prompts are cheaper than others and how to optimize</li>
+      <li>Explain the "lost in the middle" problem and design prompts around it</li>
+      <li>Implement token counting utilities for cost and context window management</li>
+      <li>Understand attention patterns: what different heads typically learn</li>
+      <li>Write a complete token budget manager for production LLM applications</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 1: WHAT IS TOKENIZATION?
+     ═══════════════════════════════════════════════════ -->
+<div id="why-tokens">
+<div class="section-header"><div class="section-num">1</div><h2>What Is Tokenization and Why Does It Matter?</h2></div>
+
+<p>Tokenization is the process of splitting text into discrete units (tokens) that the model can process. LLMs don't see characters or words — they see token IDs (integers). Understanding this bridge is essential for every AI engineering decision.</p>
+
+<h3>Why Not Just Use Words?</h3>
+
+<p>Using individual words as tokens seems intuitive but has three fatal problems:</p>
+
+<div class="card-grid-3">
+  <div class="card" style="border-left:3px solid var(--red)">
+    <div class="card-title">❌ Problem 1: Vocabulary Explosion</div>
+    <p>English alone has ~170,000 words. Add code, multiple languages, scientific terms, URLs, names — a word-based vocabulary would need millions of entries. Embedding tables and LM heads would be enormous.</p>
+  </div>
+  <div class="card" style="border-left:3px solid var(--red)">
+    <div class="card-title">❌ Problem 2: Unknown Words</div>
+    <p>New words, typos, and compound terms appear constantly. A fixed word vocabulary has no way to handle "GPT-4o" or "cryptocurrency" if they weren't in training data. Character-level fallback would be needed.</p>
+  </div>
+  <div class="card" style="border-left:3px solid var(--red)">
+    <div class="card-title">❌ Problem 3: Morphology</div>
+    <p>"run", "runs", "running", "ran" are separate entries in a word vocabulary, even though they share the same root meaning. This prevents the model from generalizing across word forms efficiently.</p>
+  </div>
+</div>
+
+<h3>The Solution: Subword Tokenization (BPE)</h3>
+
+<p>Modern LLMs use <strong>Byte Pair Encoding (BPE)</strong> — a subword tokenization algorithm that finds a middle ground between characters and words. The result: a vocabulary of ~50,000–100,000 tokens that covers all text with reasonable efficiency.</p>
+
+<div class="callout callout-info">
+  <span class="callout-icon">ℹ️</span>
+  <div class="callout-body">
+    <strong>Key Properties of BPE:</strong> (1) Common words become single tokens. (2) Rare words split into subword pieces. (3) Any byte sequence can be represented (never fails on unknown input). (4) Code and mathematical notation often tokenizes efficiently since these patterns are common in training data.
+  </div>
+</div>
+
+<h3>Token Examples — What Does Your Text Actually Look Like?</h3>
+
+<p>These are real tokenizations using the GPT-4o tokenizer (cl100k_base):</p>
+
+<div class="card">
+  <div class="card-title">Common English words → 1 token each</div>
+  <div class="token-vis">
+    <span class="token-chip tc-blue">Hello</span>
+    <span class="token-chip tc-green">world</span>
+    <span class="token-chip tc-purple">Python</span>
+    <span class="token-chip tc-orange">function</span>
+    <span class="token-chip tc-blue">return</span>
+    <span class="token-chip tc-green">import</span>
+    <span class="token-chip tc-purple">class</span>
+  </div>
+  <p style="font-size:12px;color:var(--text2)">7 words = 7 tokens — 1:1 mapping for common vocabulary</p>
+</div>
+
+<div class="card">
+  <div class="card-title">Rare/compound words → multiple tokens</div>
+  <div class="token-vis">
+    <span class="token-chip tc-blue">Blue</span><span class="token-chip tc-green">tooth</span>
+    <span style="color:var(--text3);padding:0 8px">|</span>
+    <span class="token-chip tc-blue">un</span><span class="token-chip tc-green">expect</span><span class="token-chip tc-orange">edly</span>
+    <span style="color:var(--text3);padding:0 8px">|</span>
+    <span class="token-chip tc-blue">GPT</span><span class="token-chip tc-green">-</span><span class="token-chip tc-orange">4</span><span class="token-chip tc-purple">o</span>
+  </div>
+  <p style="font-size:12px;color:var(--text2)">"Bluetooth" = 2 tokens, "unexpectedly" = 3 tokens, "GPT-4o" = 4 tokens</p>
+</div>
+
+<div class="card">
+  <div class="card-title">Code tokenizes compactly (Python keywords are common)</div>
+  <div class="token-vis">
+    <span class="token-chip tc-blue">def</span>
+    <span class="token-chip tc-green"> analyze</span>
+    <span class="token-chip tc-orange">_log</span>
+    <span class="token-chip tc-purple">(</span>
+    <span class="token-chip tc-blue">path</span>
+    <span class="token-chip tc-green">:</span>
+    <span class="token-chip tc-orange"> str</span>
+    <span class="token-chip tc-purple">)</span>
+    <span class="token-chip tc-blue"> -></span>
+    <span class="token-chip tc-green"> dict</span>
+    <span class="token-chip tc-orange">:</span>
+  </div>
+  <p style="font-size:12px;color:var(--text2)">"def analyze_log(path: str) -> dict:" = 11 tokens (compact for code)</p>
+</div>
+
+<div class="card">
+  <div class="card-title">Numbers tokenize character-by-character (expensive!)</div>
+  <div class="token-vis">
+    <span class="token-chip tc-red">1</span><span class="token-chip tc-orange">2</span><span class="token-chip tc-yellow">3</span><span class="token-chip tc-blue">4</span><span class="token-chip tc-green">5</span><span class="token-chip tc-purple">6</span><span class="token-chip tc-red">7</span><span class="token-chip tc-orange">8</span><span class="token-chip tc-yellow">9</span><span class="token-chip tc-blue">0</span>
+  </div>
+  <p style="font-size:12px;color:var(--text2)">"1234567890" = 10 tokens! Each digit is often a separate token. Tables with numbers are extremely token-expensive.</p>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 2: BPE ALGORITHM
+     ═══════════════════════════════════════════════════ -->
+<div id="bpe">
+<div class="section-header"><div class="section-num">2</div><h2>How BPE Works — The Algorithm</h2></div>
+
+<p>Byte Pair Encoding starts with individual characters (or bytes) and iteratively merges the most frequent pairs to build a vocabulary. Here is the algorithm step by step:</p>
+
+<div class="concept-flow">
+  <div class="flow-step"><strong>Start:</strong> Vocabulary = all individual characters/bytes that appear in training corpus<br>e.g., {a, b, c, ..., z, A, B, ..., 0-9, space, \n, ...} ≈ 256 byte values</div>
+  <div class="flow-arrow">↓ Repeat N times (until vocab reaches target size, e.g., 50,257 for GPT-4)</div>
+  <div class="flow-step"><strong>Count:</strong> Find the most frequent adjacent pair of tokens in the entire training corpus<br>e.g., ("t", "h") appears 50 million times</div>
+  <div class="flow-arrow">↓</div>
+  <div class="flow-step"><strong>Merge:</strong> Create a new token "th" and replace all occurrences of ("t","h") with "th"<br>Add "th" to the vocabulary</div>
+  <div class="flow-arrow">↓</div>
+  <div class="flow-step"><strong>Repeat:</strong> Count again, find next most frequent pair ("th","e") → create "the"<br>Then ("in","g") → "ing", ("er", "s") → "ers", etc.</div>
+  <div class="flow-arrow">↓</div>
+  <div class="flow-step"><strong>Result:</strong> Common words = 1 token, rare words = decomposed into recognizable subwords<br>"the" → 1 token, "tokenization" → ["token", "ization"] = 2 tokens</div>
+</div>
+
+<h3>Why This Matters for Engineering</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Text Type</th><th>Tokens per Word</th><th>Reason</th><th>Engineering Impact</th></tr></thead>
+  <tbody>
+    <tr><td>Standard English prose</td><td>~1.3</td><td>Most words are in vocabulary</td><td>Baseline for cost estimation</td></tr>
+    <tr><td>Python code</td><td>~1.0–1.2</td><td>Keywords, common patterns optimized</td><td>Code is relatively cheap to process</td></tr>
+    <tr><td>JSON data</td><td>~1.5–2.0</td><td>Special chars count separately</td><td>JSON responses are more expensive than text</td></tr>
+    <tr><td>Numbers / tables</td><td>3–4+ per number</td><td>Each digit often its own token</td><td>Avoid large numeric tables in context</td></tr>
+    <tr><td>Non-English text</td><td>2–10+</td><td>Vocabulary optimized for English</td><td>Multilingual apps cost significantly more</td></tr>
+    <tr><td>URLs</td><td>1 per character almost</td><td>Unusual character combinations</td><td>Avoid pasting full URLs in prompts; use descriptions</td></tr>
+    <tr><td>Base64 encoded data</td><td>1 per character</td><td>Completely outside training distribution</td><td>Never put base64 in LLM context — decode first</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout callout-warn">
+  <span class="callout-icon">⚠️</span>
+  <div class="callout-body">
+    <strong>Critical Fact:</strong> Different LLMs use different tokenizers. GPT-4 uses <code>cl100k_base</code> (100,000 vocab). Llama 3 uses <code>tiktoken</code> with ~128,000 vocab. Claude uses an internal tokenizer. The same text can produce different token counts in different models. Always use the specific model's tokenizer when counting tokens for cost estimation.
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 3: ENGINEERING EFFECTS OF TOKENIZATION
+     ═══════════════════════════════════════════════════ -->
+<div id="token-effects">
+<div class="section-header"><div class="section-num">3</div><h2>Engineering Effects of Tokenization</h2></div>
+
+<h3>Effect 1: The Token Boundary Problem in Code Generation</h3>
+
+<p>When an LLM generates code, it generates one token at a time. If a variable name spans two tokens, the model may produce inconsistent outputs because each token is generated somewhat independently. This is why:</p>
+
+<ul>
+  <li><code>analyze_log</code> → 2 tokens: <code>analyze</code> + <code>_log</code></li>
+  <li>The model "knows" common patterns like <code>analyze</code> well, but the underscore and "log" suffix require correct continuation</li>
+  <li>Naming conventions (snake_case, camelCase) have different tokenization efficiencies</li>
+  <li>Temperature=0 gives more consistent variable names because it eliminates sampling randomness</li>
+</ul>
+
+<h3>Effect 2: The Lost-in-the-Middle Problem</h3>
+
+<p>Research (Liu et al. 2023) showed that LLMs consistently underperform when relevant information is placed in the <strong>middle</strong> of a long context, compared to placing it at the beginning or end. This is directly related to how attention is distributed over long sequences.</p>
+
+<div class="card-grid-2">
+  <div class="card" style="border-left:3px solid var(--accent2)">
+    <div class="card-title">✅ High Recall Positions</div>
+    <ul>
+      <li><strong>Beginning of context:</strong> Always attended to strongly (primacy effect)</li>
+      <li><strong>End of context:</strong> Attended to strongly (recency effect)</li>
+      <li><strong>System prompt position:</strong> Always recalled accurately</li>
+    </ul>
+  </div>
+  <div class="card" style="border-left:3px solid var(--red)">
+    <div class="card-title">❌ Low Recall Position</div>
+    <ul>
+      <li><strong>Middle of context:</strong> Significantly lower recall</li>
+      <li>At 20K tokens: information at position 10K shows ~25% lower accuracy</li>
+      <li>The longer the context, the more pronounced this effect</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout callout-tip">
+  <span class="callout-icon">💡</span>
+  <div class="callout-body">
+    <strong>Engineering Mitigation:</strong> Place the most critical information at the beginning (system prompt) or end (most recent user message) of your context. For RAG systems: put the most relevant retrieved chunks last (closest to the question). For multi-document summarization: use a hierarchical approach rather than concatenating everything.
+  </div>
+</div>
+
+<h3>Effect 3: Tokenization Affects Arithmetic</h3>
+
+<p>LLMs are notoriously bad at arithmetic, and tokenization is partly responsible. The number "12345" may be tokenized as ["123", "45"] — the model never sees the individual digits as separate atoms, making digit-by-digit arithmetic impossible without explicit chain-of-thought prompting.</p>
+
+<h3>Effect 4: The Whitespace Token Economy</h3>
+
+<p>Spaces and newlines have a surprisingly large effect on token counts. In BPE tokenizers, a space before a word is often merged with that word: <code>" Python"</code> (space+Python) is one token, while <code>"Python"</code> alone may be a different token. This means:</p>
+<ul>
+  <li>Extra blank lines in prompts waste tokens</li>
+  <li>Markdown formatting (headers, bullets) adds tokens</li>
+  <li>JSON vs YAML vs plain text have different token efficiency profiles</li>
+</ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 4: COUNTING TOKENS WITH TIKTOKEN
+     ═══════════════════════════════════════════════════ -->
+<div id="tiktoken">
+<div class="section-header"><div class="section-num">4</div><h2>Counting Tokens — tiktoken and Cost Management</h2></div>
+
+<p>OpenAI's <code>tiktoken</code> library is the standard tool for counting tokens. Even if you use Gemini or Claude, tiktoken approximations are good enough for estimation (actual counts vary by model by ±5-15%).</p>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — token_counting.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+Token counting with tiktoken.
+Essential for: cost estimation, context window management, rate limit awareness.
+Install: uv add tiktoken
+"""
+import tiktoken
+from typing import Union
+
+# Different models use different encodings
+# cl100k_base: GPT-4, GPT-3.5-turbo, text-embedding-3
+# p50k_base: older GPT-3 models
+# r50k_base: older embeddings
+
+def count_tokens(text: str, model: str = "gpt-4o") -> int:
+    """
+    Count tokens for a given text using the model's tokenizer.
+    
+    Uses tiktoken for GPT models. For other models (Gemini, Claude),
+    this gives a reasonable approximation (within 10-15%).
+    """
+    try:
+        enc = tiktoken.encoding_for_model(model)
+    except KeyError:
+        # Fallback to cl100k_base for unknown models
+        enc = tiktoken.get_encoding("cl100k_base")
+    return len(enc.encode(text))
+
+
+def count_message_tokens(messages: list[dict], model: str = "gpt-4o") -> int:
+    """
+    Count tokens for a list of chat messages (system/user/assistant format).
+    
+    OpenAI adds formatting tokens around each message:
+    - 3 tokens per message (for role + separators)  
+    - 1 token for the priming reply
+    
+    This follows OpenAI's official counting methodology.
+    """
+    try:
+        enc = tiktoken.encoding_for_model(model)
+    except KeyError:
+        enc = tiktoken.get_encoding("cl100k_base")
+    
+    num_tokens = 3  # Every reply is primed with 3 tokens
+    
+    for message in messages:
+        num_tokens += 3  # 3 tokens per message (role + separators)
+        for key, value in message.items():
+            num_tokens += len(enc.encode(str(value)))
+            if key == "name":  # If there's a name, role is omitted (saves 1 token)
+                num_tokens -= 1
+    
+    return num_tokens
+
+
+def estimate_cost(
+    input_tokens: int,
+    output_tokens: int = 0,
+    model: str = "gemini-flash"
+) -> dict:
+    """
+    Estimate API cost. VERIFY prices at provider websites — these change.
+    """
+    # Pricing per 1M tokens (input / output) — verify before using in production
+    PRICING = {
+        "gpt-4o": (2.50, 10.00),
+        "gpt-4o-mini": (0.15, 0.60),
+        "gemini-flash": (0.075, 0.30),  # gemini-1.5-flash
+        "gemini-pro": (0.35, 1.05),     # gemini-1.5-pro
+        "claude-haiku": (0.25, 1.25),
+        "claude-sonnet": (3.00, 15.00),
+        "groq-free": (0.0, 0.0),        # Free tier
+        "gemini-free": (0.0, 0.0),      # Free tier
+    }
+    
+    if model not in PRICING:
+        return {"error": f"Unknown model: {model}. Add to PRICING dict."}
+    
+    input_price, output_price = PRICING[model]
+    input_cost = (input_tokens / 1_000_000) * input_price
+    output_cost = (output_tokens / 1_000_000) * output_price
+    
+    return {
+        "model": model,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "input_cost_usd": round(input_cost, 8),
+        "output_cost_usd": round(output_cost, 8),
+        "total_cost_usd": round(input_cost + output_cost, 8),
+        "note": "Prices change frequently — verify at provider website"
+    }
+
+
+# ── DEMONSTRATION ──────────────────────────────────────────────────
+
+# 1. Count tokens in different text types
+texts = {
+    "English prose": "The transformer architecture revolutionized natural language processing by enabling parallel computation and long-range dependencies.",
+    "Python code": "def analyze_log(filepath: str) -> dict:\n    with open(filepath) as f:\n        return {'lines': len(f.readlines())}",
+    "JSON data": '{"name": "Sreekanth", "role": "AI Engineer", "skills": ["Python", "LangChain", "RAG"], "experience": 5}',
+    "Numbers": "1234567890 2048 3.14159 $1,234.56",
+    "URL": "https://docs.langchain.com/docs/integrations/chat/google_generative_ai",
+}
+
+print("Token Count Comparison")
+print("=" * 65)
+print(f"{'Text Type':<20} {'Tokens':>7} {'Chars':>7} {'Chars/Token':>12}")
+print("-" * 65)
+
+for name, text in texts.items():
+    tokens = count_tokens(text)
+    chars = len(text)
+    ratio = chars / tokens
+    print(f"{name:<20} {tokens:>7} {chars:>7} {ratio:>12.1f}")
+
+# 2. Count conversation tokens (more accurate for chat models)
+conversation = [
+    {"role": "system", "content": "You are a helpful AI engineering assistant."},
+    {"role": "user", "content": "What is RAG in AI engineering?"},
+    {"role": "assistant", "content": "RAG stands for Retrieval-Augmented Generation. It retrieves relevant documents and adds them to the LLM context."},
+    {"role": "user", "content": "How do I implement it with LangChain?"},
+]
+
+conv_tokens = count_message_tokens(conversation)
+print(f"\nConversation token count: {conv_tokens}")
+
+# 3. Context window budget analysis
+print("\n" + "=" * 65)
+print("Context Window Budget Analysis")
+print("=" * 65)
+
+system_prompt = "You are an expert AI engineering assistant helping a Python/SDET engineer. Answer concisely with code examples."
+user_question = "How do I implement hybrid search in LangChain?"
+retrieved_context = "BM25 is a keyword-based retrieval algorithm. EnsembleRetriever combines BM25 and semantic retrieval. " * 20
+
+components = {
+    "System prompt": system_prompt,
+    "Retrieved context": retrieved_context,
+    "User question": user_question,
+    "Reserved for response": "X" * 400,  # Reserve tokens for response
+}
+
+total = 0
+for name, text in components.items():
+    t = count_tokens(text)
+    total += t
+    print(f"  {name:<25}: {t:>5} tokens")
+
+print(f"  {'TOTAL':<25}: {total:>5} tokens")
+print(f"\n  Context limits: Gemini Flash 1M | Llama 3 128K | GPT-4o 128K")
+print(f"  Budget used: {total/128000*100:.1f}% of 128K context window")
+
+# 4. Cost estimation
+print("\n" + "=" * 65)
+print("Cost Estimation")
+print("=" * 65)
+
+for model in ["gemini-free", "groq-free", "gemini-flash", "gpt-4o-mini", "claude-haiku"]:
+    cost = estimate_cost(input_tokens=total, output_tokens=500, model=model)
+    total_cost = cost.get("total_cost_usd", 0)
+    print(f"  {model:<20}: ${total_cost:.6f} per request")
+</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 5: ATTENTION DEEP DIVE
+     ═══════════════════════════════════════════════════ -->
+<div id="attention-deep">
+<div class="section-header"><div class="section-num">5</div><h2>Attention Patterns — What Different Heads Learn</h2></div>
+
+<p>Building on Chapter 2's attention math, here we examine the actual patterns that emerge in trained transformers — the patterns that explain observable LLM behaviors.</p>
+
+<h3>Attention Pattern Categories</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Pattern</th><th>What It Looks Like</th><th>Engineering Consequence</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Local/Adjacent</strong></td>
+      <td>High attention to neighboring tokens (diagonal band in attention matrix)</td>
+      <td>Captures local syntax like "the ____ noun" patterns</td>
+    </tr>
+    <tr>
+      <td><strong>Global/Uniform</strong></td>
+      <td>Roughly equal attention across all positions</td>
+      <td>Accumulates overall context without focusing on specifics — "summary" heads</td>
+    </tr>
+    <tr>
+      <td><strong>Positional</strong></td>
+      <td>High attention to token at exactly position k before current</td>
+      <td>Captures n-gram patterns, helps with structured formats like JSON</td>
+    </tr>
+    <tr>
+      <td><strong>Syntactic</strong></td>
+      <td>Subject attends to verb, determiner to noun, etc.</td>
+      <td>Grammar checking, subject-verb agreement, parsing</td>
+    </tr>
+    <tr>
+      <td><strong>Copy/Induction</strong></td>
+      <td>High attention to tokens that previously appeared with same context</td>
+      <td>Enables verbatim copying from earlier in context — crucial for RAG</td>
+    </tr>
+    <tr>
+      <td><strong>Semantic</strong></td>
+      <td>High attention to semantically related tokens across long distances</td>
+      <td>Coreference ("it" → "cat"), semantic similarity, topic tracking</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Induction Heads — Why In-Context Learning Works</h3>
+
+<p>One of the most important discovered attention patterns is the <strong>induction head</strong>. It operates across two layers:</p>
+
+<div class="concept-flow">
+  <div class="flow-step">Layer L: "Previous token head" — Token B attends strongly to Token A (the token before B wherever it appears)</div>
+  <div class="flow-arrow">↓</div>
+  <div class="flow-step">Layer L+1: "Induction head" — When Token B appears again, it attends to whatever followed A in the previous occurrence</div>
+  <div class="flow-arrow">↓</div>
+  <div class="flow-step">Effect: If the prompt contains "X → Y", and then "X" appears again, the model predicts "Y"</div>
+</div>
+
+<div class="callout callout-tip">
+  <span class="callout-icon">💡</span>
+  <div class="callout-body">
+    <strong>This is why few-shot prompting works!</strong> When you provide examples in your prompt like "Input: cat → Output: feline", the induction heads learn the "Input: → Output:" pattern and apply it to new examples. It's not memorization — it's a mechanistic pattern-completion operation running in just a few transformer layers.
+  </div>
+</div>
+
+<h3>Attention Sink Phenomenon</h3>
+
+<p>An important discovered behavior: in many trained LLMs, the first token (often [BOS] or the start of the system prompt) receives disproportionately high attention from almost every other token. This "attention sink" appears even when the first token has no direct semantic relevance.</p>
+
+<p><strong>Engineering Implication:</strong> This is partly why very long contexts sometimes cause issues — the first token "absorbs" attention that would otherwise be distributed across the context. It's also why system prompts placed at position 0 have outsized influence on model behavior compared to system prompts placed later.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 6: PYTHON EXAMPLES
+     ═══════════════════════════════════════════════════ -->
+<div id="examples">
+<div class="section-header"><div class="section-num">6</div><h2>Python Examples</h2></div>
+
+<h3>Example 1: Tokenize and Visualize Text</h3>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — tokenize_visualize.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+Visualize how different texts are tokenized.
+Useful for debugging unexpected token counts and cost surprises.
+Install: uv add tiktoken
+"""
+import tiktoken
+
+def visualize_tokens(text: str, model: str = "gpt-4o") -> None:
+    """
+    Display text with token boundaries clearly marked.
+    Shows the actual tokenization that the LLM sees.
+    """
+    try:
+        enc = tiktoken.encoding_for_model(model)
+    except KeyError:
+        enc = tiktoken.get_encoding("cl100k_base")
+    
+    token_ids = enc.encode(text)
+    tokens = [enc.decode([tid]) for tid in token_ids]
+    
+    # Color-code tokens for visualization (alternating)
+    colors = ["\033[94m", "\033[92m", "\033[93m", "\033[95m", "\033[96m"]
+    reset = "\033[0m"
+    
+    print(f"\nText: {repr(text)}")
+    print(f"Token count: {len(tokens)}")
+    print(f"Tokens:")
+    
+    colored = ""
+    for i, token in enumerate(tokens):
+        color = colors[i % len(colors)]
+        # Show the token with its ID
+        colored += f"{color}[{repr(token)}#{token_ids[i]}]{reset}"
+    
+    print(colored)
+    print()
+
+
+# ── Compare tokenization across different text types ──
+
+texts_to_analyze = [
+    # Standard English
+    "Hello world, how are you today?",
+    
+    # Technical content
+    "The RAG (Retrieval-Augmented Generation) pipeline improves LLM accuracy.",
+    
+    # Python code
+    "def calculate_embeddings(texts: list[str]) -> list[list[float]]:",
+    
+    # Numbers (expensive!)
+    "The measurement was 1234.5678 at timestamp 1703456789",
+    
+    # JSON (moderately expensive)
+    '{"status": "ok", "tokens": 42}',
+    
+    # Non-English (expensive for models trained on English-heavy data)
+    "Привет мир",  # Russian: Hello world
+    
+    # Whitespace effects
+    "word  word   word\n\nword\t\tword",
+]
+
+for text in texts_to_analyze:
+    visualize_tokens(text)
+
+
+# ── Practical: Compare prompt formats for efficiency ──
+
+print("=" * 60)
+print("PROMPT FORMAT EFFICIENCY COMPARISON")
+print("=" * 60)
+
+query = "How do I implement RAG with ChromaDB?"
+context = "ChromaDB is a vector database. Use Chroma.from_documents() to create a collection. Use similarity_search() to retrieve documents."
+
+formats = {
+    "Markdown style": f"## Context\n{context}\n\n## Question\n{query}",
+    "XML tags": f"<context>{context}</context><question>{query}</question>",
+    "Plain text": f"Context: {context}\nQuestion: {query}",
+    "JSON": f'{{"context": "{context}", "question": "{query}"}}',
+}
+
+enc = tiktoken.get_encoding("cl100k_base")
+for name, fmt in formats.items():
+    t = len(enc.encode(fmt))
+    print(f"  {name:<20}: {t:>4} tokens")
+
+print("\nPlain text is most token-efficient.")
+print("XML tags add ~8 tokens. Markdown adds 3-5 tokens for headers.")
+</code></pre>
+
+<h3>Example 2: Token Budget Manager</h3>
+
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — token_budget_manager.py</span><button class="copy-btn">Copy</button></div><code class="language-python">"""
+Production-grade token budget manager.
+Tracks token usage across a conversation and prevents context overflow.
+"""
+import tiktoken
+from dataclasses import dataclass, field
+from typing import Optional
+
+
+# Context window limits by model (verify at provider docs)
+MODEL_CONTEXT_WINDOWS = {
+    "gpt-4o": 128_000,
+    "gpt-4o-mini": 128_000,
+    "gemini-1.5-flash": 1_000_000,
+    "gemini-1.5-pro": 2_000_000,
+    "claude-3-haiku": 200_000,
+    "claude-3-sonnet": 200_000,
+    "llama-3.1-8b-instant": 128_000,
+    "gemma2-9b-it": 8_192,
+    "mixtral-8x7b-32768": 32_768,
+}
+
+
+@dataclass
+class TokenBudget:
+    """
+    Manages token budget for a conversation session.
+    
+    Design principles:
+    - Reserve tokens for the response (don't use the full context window)
+    - Alert before hitting limits (not after)
+    - Track cost incrementally
+    - Support truncation strategy when budget is exceeded
+    """
+    model: str = "gpt-4o"
+    response_reserve: int = 1024  # Tokens reserved for LLM response
+    
+    _messages: list[dict] = field(default_factory=list, init=False)
+    _system_prompt: str = field(default="", init=False)
+    
+    def __post_init__(self):
+        self._enc = tiktoken.get_encoding("cl100k_base")
+        self._context_window = MODEL_CONTEXT_WINDOWS.get(self.model, 128_000)
+    
+    @property
+    def max_input_tokens(self) -> int:
+        """Maximum tokens available for input (context - response reserve)."""
+        return self._context_window - self.response_reserve
+    
+    def set_system_prompt(self, prompt: str) -> None:
+        """Set the system prompt (always preserved during truncation)."""
+        self._system_prompt = prompt
+    
+    def count(self, text: str) -> int:
+        """Count tokens in a text string."""
+        return len(self._enc.encode(text))
+    
+    def used_tokens(self) -> int:
+        """Total tokens currently in use."""
+        total = self.count(self._system_prompt)
+        total += sum(self.count(m.get("content", "")) + 4 for m in self._messages)
+        return total
+    
+    def available_tokens(self) -> int:
+        """Tokens remaining before hitting the response reserve limit."""
+        return self.max_input_tokens - self.used_tokens()
+    
+    def utilization_pct(self) -> float:
+        """Percentage of input budget used (0-100)."""
+        return (self.used_tokens() / self.max_input_tokens) * 100
+    
+    def will_fit(self, text: str) -> bool:
+        """Check if adding this text would fit in the remaining budget."""
+        return self.count(text) <= self.available_tokens()
+    
+    def add_message(self, role: str, content: str, truncate_if_needed: bool = True) -> bool:
+        """
+        Add a message to the conversation.
+        
+        Returns True if added successfully, False if would exceed budget.
+        If truncate_if_needed=True, truncates OLD messages to make room.
+        """
+        new_tokens = self.count(content) + 4  # +4 for message overhead
+        
+        if self.available_tokens() >= new_tokens:
+            self._messages.append({"role": role, "content": content})
+            return True
+        
+        if not truncate_if_needed:
+            return False
+        
+        # Truncation strategy: remove oldest non-system messages
+        while len(self._messages) > 0 and self.available_tokens() < new_tokens:
+            removed = self._messages.pop(0)
+            print(f"[TokenBudget] Truncated oldest message ({self.count(removed['content'])} tokens) to free space")
+        
+        self._messages.append({"role": role, "content": content})
+        return True
+    
+    def get_messages(self) -> list[dict]:
+        """Get all messages including system prompt."""
+        messages = []
+        if self._system_prompt:
+            messages.append({"role": "system", "content": self._system_prompt})
+        messages.extend(self._messages)
+        return messages
+    
+    def status(self) -> str:
+        """Human-readable status summary."""
+        used = self.used_tokens()
+        available = self.available_tokens()
+        pct = self.utilization_pct()
+        
+        status = "✅ OK" if pct < 80 else "⚠️ HIGH" if pct < 95 else "🚨 CRITICAL"
+        
+        return (f"{status} | Used: {used:,}/{self.max_input_tokens:,} tokens "
+                f"({pct:.1f}%) | Available: {available:,} | "
+                f"Messages: {len(self._messages)}")
+
+
+# ── DEMONSTRATION ──────────────────────────────────────────────────
+
+budget = TokenBudget(model="llama-3.1-8b-instant", response_reserve=512)
+
+budget.set_system_prompt(
+    "You are an AI engineering tutor. Be concise but complete."
+)
+
+print("Token Budget Manager Demo")
+print("=" * 60)
+print(f"Model: {budget.model}")
+print(f"Context window: {budget._context_window:,} tokens")
+print(f"Response reserve: {budget.response_reserve:,} tokens")
+print(f"Input budget: {budget.max_input_tokens:,} tokens")
+print()
+
+# Simulate a conversation
+turns = [
+    ("user", "What is a vector database and why do RAG systems use them?"),
+    ("assistant", "A vector database stores dense numerical vectors (embeddings) that represent semantic meaning. RAG systems use them to find semantically similar document chunks efficiently — much faster than comparing embeddings with a simple linear scan."),
+    ("user", "How do ChromaDB and FAISS compare?"),
+    ("assistant", "ChromaDB: persistent, metadata filtering, easy to use, embedded in Python. FAISS: in-memory only, faster at scale, requires external persistence layer. For learning RAG: ChromaDB. For production scale: consider Qdrant or Pinecone."),
+    ("user", "Show me a ChromaDB setup"),
+]
+
+for role, content in turns:
+    success = budget.add_message(role, content)
+    added = "✅" if success else "❌"
+    print(f"{added} Added {role}: {content[:60]}...")
+    print(f"   {budget.status()}")
+    print()
+
+print("Final message list:")
+for msg in budget.get_messages():
+    tokens = budget.count(msg['content'])
+    print(f"  [{msg['role']:>9}] {tokens:>4} tokens: {msg['content'][:60]}...")
+</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 7: GUIDED LAB
+     ═══════════════════════════════════════════════════ -->
+<div id="lab">
+<div class="section-header"><div class="section-num">7</div><h2>Guided Lab: Token Efficiency Analyzer</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <div class="lab-title">🔬 Lab 3.1 — Optimize a Real Prompt for Token Efficiency</div>
+    <div class="lab-meta">
+      <span class="tag tag-offline">📴 Offline</span>
+      <span class="badge badge-orange">~45 minutes</span>
+    </div>
+  </div>
+  <div class="lab-body">
+    <p><strong>Goal:</strong> Take a verbose, inefficient prompt and systematically reduce its token count without losing information quality. This directly applies to production cost optimization.</p>
+
+    <div class="lab-step">
+      <div class="lab-step-num">1</div>
+      <div class="lab-step-content">
+        <h5>Analyze the baseline prompt</h5>
+<pre data-lang="python"><div class="pre-header"><span class="pre-lang">python — lab_token_efficiency.py</span><button class="copy-btn">Copy</button></div><code class="language-python">import tiktoken
+
+enc = tiktoken.get_encoding("cl100k_base")
+
+def count(text: str) -> int:
+    return len(enc.encode(text))
+
+# BASELINE: Verbose, inefficient prompt (common in early AI engineering)
+VERBOSE_PROMPT = """
+You are an extremely helpful, friendly, and knowledgeable AI assistant 
+who is always ready to help users with their questions. You should always 
+be polite, respectful, and professional in your responses. You should 
+provide clear, accurate, and helpful information.
+
+Please carefully read the following context information that has been 
+retrieved from a knowledge base to help you answer the user's question:
+
+CONTEXT INFORMATION:
+====================
+{context}
+====================
+
+Based on the context information provided above, please answer the 
+following user question in a clear, concise, and helpful manner. If the 
+answer cannot be found in the context, please say so clearly rather than 
+making up information.
+
+USER QUESTION: {question}
+
+Please provide your answer below:
+ANSWER:
+"""
+
+# OPTIMIZED: Same instruction, fewer tokens
+OPTIMIZED_PROMPT = """You are a helpful assistant. Answer from the context only.
+If not in context, say "I don't know."
+
+Context: {context}
+
+Question: {question}
+Answer:"""
+
+# Fill with sample data
+sample_context = "ChromaDB is an open-source vector database. It runs embedded in Python without a separate server. Use Chroma.from_documents() to create collections."
+sample_question = "How do I install ChromaDB?"
+
+verbose_filled = VERBOSE_PROMPT.format(context=sample_context, question=sample_question)
+optimized_filled = OPTIMIZED_PROMPT.format(context=sample_context, question=sample_question)
+
+verbose_tokens = count(verbose_filled)
+optimized_tokens = count(optimized_filled)
+savings = verbose_tokens - optimized_tokens
+savings_pct = (savings / verbose_tokens) * 100
+
+print("Token Efficiency Analysis")
+print("=" * 50)
+print(f"Verbose prompt:   {verbose_tokens:>5} tokens")
+print(f"Optimized prompt: {optimized_tokens:>5} tokens")
+print(f"Savings:          {savings:>5} tokens ({savings_pct:.1f}% reduction)")
+print()
+
+# At scale: 10,000 requests/day
+daily_requests = 10_000
+daily_savings = savings * daily_requests
+# Gemini Flash: ~$0.075 per passM tokens
+daily_cost_savings = (daily_savings / 1_000_000) * 0.075
+monthly_cost_savings = daily_cost_savings * 30
+
+print(f"At {daily_requests:,} requests/day:")
+print(f"  Daily token savings:    {daily_savings:>10,} tokens")
+print(f"  Daily cost savings:     ${daily_cost_savings:>9.4f}")
+print(f"  Monthly cost savings:   ${monthly_cost_savings:>9.2f}")
+</code></pre>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="lab-step-num">2</div>
+      <div class="lab-step-content">
+        <h5>Write your own optimized variant</h5>
+        <p>Challenge: Can you get the token count below 50 tokens for the system/instruction portion (excluding context and question) while maintaining clarity? Try multiple approaches and measure each.</p>
+        <div class="hint-container">
+          <div class="hint-toggle">💡 Optimization Techniques <span class="arrow">▶</span></div>
+          <div class="hint-content">
+            <ul>
+              <li>Remove filler words: "Please", "carefully", "provided above"</li>
+              <li>Remove redundant instructions: telling the model to "be helpful" is redundant — it already is</li>
+              <li>Use shorter formatting: "Context:" not "CONTEXT INFORMATION:\n====================\n"</li>
+              <li>Remove the "ANSWER:" label at the end — the model knows it should answer</li>
+              <li>Combine instructions: "Answer from context. Say 'unknown' if not in context."</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 8: EXERCISES
+     ═══════════════════════════════════════════════════ -->
+<div id="exercises">
+<div class="section-header"><div class="section-num">8</div><h2>Exercises</h2></div>
+
+<h3>Exercise 1: Guided — Token Count Predictor</h3>
+<div class="card" style="border-left:3px solid var(--accent)">
+  <div class="card-title">📋 Exercise 3.1</div>
+  <p>Before running tiktoken, predict the token count for each of these strings, then verify:</p>
+  <ul>
+    <li><code>"Hello, world!"</code> — predict first</li>
+    <li><code>"import numpy as np\nfrom typing import List"</code></li>
+    <li><code>"{'key': 'value', 'num': 42}"</code></li>
+    <li><code>"AAAAAAAAAAAAAAAA"</code> (16 A's)</li>
+    <li><code>" " * 100</code> (100 spaces)</li>
+  </ul>
+  <p>Write down your predictions, then run tiktoken. Document which predictions were off and why.</p>
+</div>
+
+<h3>Exercise 2: Semi-Guided — Context Window Overflow</h3>
+<div class="card" style="border-left:3px solid var(--accent4)">
+  <div class="card-title">📋 Exercise 3.2: Simulate Context Overflow</div>
+  <p>Using the TokenBudget class from Example 2:</p>
+  <ol>
+    <li>Create a budget with a small context window (8192 tokens, like gemma2-9b-it)</li>
+    <li>Simulate 20 conversation turns (alternating user/assistant with ~200 word messages)</li>
+    <li>Observe when truncation kicks in and what gets removed</li>
+    <li>Compare behavior with <code>truncate_if_needed=True</code> vs <code>False</code></li>
+    <li>Write 3 sentences about what a user would experience when truncation happens (they'd "forget" earlier conversation)</li>
+  </ol>
+</div>
+
+<h3>Exercise 3: Independent — Build a Prompt Compression Tool</h3>
+<div class="card" style="border-left:3px solid var(--accent5)">
+  <div class="card-title">🏋️ Exercise 3.3: Independent Challenge</div>
+  <p>Build a command-line tool that:</p>
+  <ul>
+    <li>Reads a text file or accepts piped input</li>
+    <li>Counts tokens and estimates cost for the top 3 LLM providers</li>
+    <li>Reports: total tokens, cost estimates, projected monthly cost at 1000 req/day</li>
+    <li>Flags potential issues: very long numbers, URLs, non-ASCII characters</li>
+    <li>Suggests optimizations (e.g., "numbers could be represented more compactly")</li>
+  </ul>
+  <p><strong>CLI:</strong> <code>python token_audit.py --file my_prompt.txt</code></p>
+  <p><strong>GitHub:</strong> <code>01-llm-fundamentals/tools/token_audit.py</code> with README</p>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SECTION 9: QUIZ
+     ═══════════════════════════════════════════════════ -->
+<div id="quiz">
+<div class="section-header"><div class="section-num">9</div><h2>Chapter 3 Quiz</h2></div>
+
+<div class="quiz-container" id="ch3-quiz">
+  <div class="quiz-title">📝 Chapter 3 — Tokenization & Attention Quiz</div>
+
+  <div class="quiz-question">
+    <p>1. You send a prompt containing a 10-digit phone number "0987654321" to an LLM API. How many tokens is this phone number likely to cost?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q1"> 1 token (numbers are single tokens)</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q1"> 2 tokens (split in half)</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q1"> 7-10 tokens (each digit or small group is a separate token)</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q1"> 40 tokens (each character costs 4 tokens)</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Numbers tokenize character-by-character (or in small groups) in BPE tokenizers. "0987654321" in tiktoken cl100k_base is typically 7-10 tokens. This is why large numeric tables dramatically inflate token counts.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. Numbers are expensive in BPE tokenization. Each digit or small group of digits becomes a separate token. "0987654321" costs 7-10 tokens, not 1.</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>2. What is the "lost in the middle" problem in LLMs?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q2"> The model forgets earlier messages when conversation history is too long</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q2"> Information placed in the middle of a long context is recalled less reliably than information at the beginning or end</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q2"> The model stops generating tokens in the middle of long responses</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q2"> Token splitting in the middle of a word causes incorrect generation</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Research shows LLMs reliably recall information at the beginning (primacy) and end (recency) of context, but show significantly lower recall for information placed in the middle. At 20K+ tokens, the degradation is pronounced.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. The lost-in-the-middle problem refers to attention patterns: information at both ends of the context receives more attention than information in the middle, leading to lower recall accuracy for content at the midpoint of long contexts.</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>3. Why do induction heads explain why few-shot prompting works?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q3"> Induction heads memorize examples during fine-tuning and retrieve them at inference</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q3"> Induction heads detect "if A then B" patterns in context and apply them: when pattern A appears again, predict B — enabling in-context pattern completion</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q3"> Induction heads reduce the number of tokens needed to represent few-shot examples</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q3"> Induction heads are specific neurons that activate for classification tasks</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Induction heads implement a two-layer copy mechanism: layer L attends to the previous token before each occurrence of B, and layer L+1 uses that signal to predict what follows B — completing patterns from context examples.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. Induction heads are a mechanistic attention pattern — not memorization. They implement in-context pattern matching: when "A then B" appears in context, and A appears again, the induction head completes the pattern with B. This is why few-shot examples work.</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>4. Your RAG system retrieves 5 document chunks and you need to place them in the context window before the question. Where should you place the most relevant chunk for best recall?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q4"> At the very beginning, before all other chunks</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q4"> In the middle, surrounded by other chunks</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q4"> Last, immediately before the question (recency effect)</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q4"> Position doesn't matter — the LLM reads everything equally</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Due to the recency effect, placing the most relevant chunk last (closest to the question) maximizes recall. The lost-in-the-middle research shows the final positions receive disproportionately high attention.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. Due to the lost-in-the-middle phenomenon, the first and last positions receive the most attention. For RAG, place the most relevant chunk last — immediately before the question — to benefit from the recency effect.</div>
+  </div>
+
+  <div class="quiz-question">
+    <p>5. You are building a system that processes financial reports with many numbers. What is the best strategy to minimize token costs?</p>
+    <div class="quiz-options">
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q5"> Include all numbers directly — LLMs are good at math</label>
+      <label class="quiz-option" data-correct="true"><input type="radio" name="q5"> Summarize numeric data as text ("revenue increased 23%") instead of raw numbers, or extract only the specific numbers needed for the query</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q5"> Convert numbers to base64 encoding before including them</label>
+      <label class="quiz-option" data-correct="false"><input type="radio" name="q5"> Use a larger context window to fit all numbers</label>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Numbers are extremely token-expensive (each digit is often its own token). A financial table with 100 numbers could cost 500-800 tokens. Summarize "Revenue: $1.23M (+15% YoY)" instead of including raw CSV data.</div>
+    <div class="quiz-feedback incorrect-fb">❌ Incorrect. Numbers tokenize very inefficiently — each digit or small group is a separate token. A 10-row financial table could cost 400-600 tokens just for the numbers. The correct strategy is to summarize or extract only needed figures.</div>
+  </div>
+
+  <button class="quiz-submit" onclick="gradeQuiz(document.getElementById('ch3-quiz'))">Submit Quiz</button>
+  <div class="quiz-score"></div>
+</div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="flashcards">
+<div class="section-header"><div class="section-num">10</div><h2>Flashcards — Chapter 3</h2></div>
+
+<div class="flashcard-deck">
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">What is BPE tokenization and what problem does it solve?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">Byte Pair Encoding iteratively merges the most frequent character pairs into new tokens, building a vocabulary of ~50-100K subword units. Solves the vocabulary explosion problem (word-level) while handling unknown words (char-level) — a middle ground that is both compact and universal.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">Why are numbers tokenized so inefficiently in BPE?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">Numbers are sparse in training data — "1234567" almost never appeared as a single unit in training text. BPE merges frequently co-occurring pairs, so common text patterns merge into single tokens, but rare number sequences don't. Each digit or 2-3 digit group stays as a separate token.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">What is the "lost in the middle" problem and how do you mitigate it in RAG?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">LLMs recall information at context boundaries (beginning = primacy, end = recency) much better than the middle. Mitigation: place most relevant retrieved chunks last (immediately before question). Use hierarchical chunking for long documents instead of concatenating everything.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">What is an induction head and why does it explain few-shot prompting?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">A two-layer attention circuit: layer L finds where token B previously appeared, layer L+1 predicts what followed B in that previous occurrence. This implements "if A then B" pattern matching from context. Few-shot examples work because induction heads detect the input→output pattern and apply it to new inputs.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">How should you estimate token count when using Gemini or Claude (which don't use tiktoken)?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">Use tiktoken with cl100k_base as an approximation — accurate within 10-15% for most text. For billing-critical applications, use the official Gemini token counting API (countTokens endpoint) or Claude token counting. The rough rule: 1 token ≈ 4 English characters.</div></div>
+  </div>
+  <div class="flashcard">
+    <div class="fc-front"><div class="fc-label">Concept</div><div class="fc-content">What is the attention sink phenomenon and what does it mean for system prompts?</div></div>
+    <div class="fc-back"><div class="fc-label">Answer</div><div class="fc-content">The first token in a sequence receives disproportionately high attention from almost all other tokens — acting as an "attention sink." System prompts placed at position 0 have outsized influence on model behavior compared to instructions placed later in context.</div></div>
+  </div>
+
+  <div class="fc-nav">
+    <button class="fc-btn" data-fc-prev>← Previous</button>
+    <span class="fc-counter">1 / 6</span>
+    <button class="fc-btn" data-fc-next>Next →</button>
+  </div>
+</div>
+</div>
+
+<!-- INTERVIEW PREP -->
+<div id="interview">
+<div class="section-header"><div class="section-num">11</div><h2>Interview Preparation — Chapter 3</h2></div>
+
+<div class="interview-q">
+  <div class="q-label">Senior AI Engineer — Practical</div>
+  <div class="q-text">Your RAG system is costing much more than expected. How would you audit and reduce token costs?</div>
+  <div class="hint-container" style="margin-top:10px">
+    <div class="hint-toggle">🎯 Model Answer <span class="arrow">▶</span></div>
+    <div class="hint-content">
+      <p>"I'd start by auditing what's actually being sent. I'd add logging of input_tokens and output_tokens from the API responses to LangSmith. The first question is: where are the tokens going? Usually it's one of three places.</p>
+      <p>First, the system prompt. Many developers write verbose system prompts out of habit — 'You are an extremely helpful, friendly, and knowledgeable assistant who...' — when 'You are a helpful assistant. Answer from context only.' achieves the same thing in 10% of the tokens. I'd run a token audit on the system prompt specifically.</p>
+      <p>Second, retrieved context. If you're returning 8 chunks of 500 tokens each, that's 4000 tokens per query just for context. I'd test with 4 chunks of 300 tokens and measure quality impact. Often you can reduce by 40% with minimal quality loss.</p>
+      <p>Third, unnecessary content in documents. If your documents contain tables of numbers, those are expensive. Converting numeric data to narrative summaries ('Revenue grew 23% to $1.2M') uses far fewer tokens than raw tables.</p>
+      <p>Finally, check output tokens. If the model is returning 1000-word responses when 200 words suffice, add 'Be concise' to system prompt and set max_tokens explicitly."</p>
+    </div>
+  </div>
+</div>
+
+<div class="interview-q">
+  <div class="q-label">Senior AI Engineer — Architecture</div>
+  <div class="q-text">Explain how tokenization affects LLM performance on arithmetic tasks and what engineering approaches address this limitation.</div>
+  <div class="hint-container" style="margin-top:10px">
+    <div class="hint-toggle">🎯 Model Answer <span class="arrow">▶</span></div>
+    <div class="hint-content">
+      <p>"LLMs fail at arithmetic for a mechanistic reason: BPE tokenization prevents the model from seeing individual digits as atoms. '12345' might be tokenized as ['123', '45'] — the model can't do digit-by-digit addition because it never sees 1, 2, 3, 4, 5 as separate units. It's trying to 'remember' that 123 + 45 = 168 as a pattern from training data, not compute it.</p>
+      <p>Three engineering approaches work: First, chain-of-thought prompting forces the model to write out steps, which breaks the problem into recognizable sub-operations the model has seen in training. 'What is 47 + 83?' works better as 'Think step by step: 7+3=10, write 0 carry 1, 4+8+1=13...'</p>
+      <p>Second, tool use — give the model a calculator tool. Instead of computing, it generates code like '47 + 83' which runs in a Python interpreter and returns 130. This is what Claude's code execution and ChatGPT's Advanced Data Analysis do.</p>
+      <p>Third, for applications that require arithmetic, don't use LLMs for computation — extract the numbers, do the calculation in Python, and pass the result back to the LLM for explanation/formatting. The LLM reasons, Python calculates."</p>
+    </div>
+  </div>
+</div>
+
+<div class="revision-box">
+  <h4>🔁 Spaced Repetition Schedule — Chapter 3</h4>
+  <div class="revision-schedule">
+    <div class="rev-day rev-pending">Day 1 — Initial Study</div>
+    <div class="rev-day rev-future">Day 3 — First Review</div>
+    <div class="rev-day rev-future">Day 7 — Second Review</div>
+    <div class="rev-day rev-future">Day 14 — Third Review</div>
+    <div class="rev-day rev-future">Day 30 — Final Review</div>
+  </div>
+  <p style="margin-top:12px;font-size:13px;color:var(--text2)">Key review: (1) Count tokens for 5 different text types from memory before verifying. (2) Explain lost-in-the-middle to someone. (3) Sketch the induction head mechanism.</p>
+</div>
+</div>
+
+<!-- NOTES PANEL -->
+<div class="notes-panel" data-note-id="ch03-notes">
+  <h4>📝 My Notes — Chapter 3</h4>
+  <textarea class="notes-textarea" placeholder="Your notes on tokenization..."></textarea>
+  <button class="notes-save">Save Notes</button>
+</div>
+
+<!-- CHAPTER NAV -->
+<div class="chapter-nav">
+  <a href="ch02_transformer_architecture.html" class="chapter-nav-btn">
+    <span>←</span>
+    <div><span class="nav-dir">Previous Chapter</span><span class="nav-title">Ch 2: Transformer Architecture</span></div>
+  </a>
+  <div>
+    <button class="tb-btn primary" data-chapter-id="v1c3" data-action="mark-complete">✓ Mark Chapter 3 Complete</button>
+  </div>
+  <a href="ch04_llm_apis.html" class="chapter-nav-btn">
+    <div><span class="nav-dir">Next Chapter →</span><span class="nav-title">Ch 4: LLM APIs in Python</span></div>
+    <span>→</span>
+  </a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

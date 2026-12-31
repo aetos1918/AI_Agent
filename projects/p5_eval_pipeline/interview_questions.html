@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Interview Questions | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.qa-card{background:#161b22;border:1px solid #30363d;border-radius:10px;margin-bottom:16px;overflow:hidden;}
+.qa-question{padding:14px 18px;background:#1a2030;display:flex;align-items:flex-start;gap:12px;}
+.qa-q-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:12px;flex-shrink:0;}
+.qa-q-text{color:#e6edf3;font-size:14px;font-weight:600;flex:1;}
+.qa-difficulty{font-size:10px;padding:2px 8px;border-radius:10px;flex-shrink:0;}
+.diff-core{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.diff-mid{background:rgba(255,166,87,.15);color:#ffa657;border:1px solid rgba(255,166,87,.3);}
+.diff-hard{background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);}
+.qa-answer{padding:14px 18px;border-top:1px solid #30363d;}
+.qa-answer p{margin:0 0 8px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item active">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🎯 Interview Questions — Production AI Platform</h1>
+<p>25 questions covering production AI, evaluation, security, Docker, and CI/CD from a senior AI engineering perspective.</p>
+
+<h2>Section 1 — Production Architecture</h2>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q1</span><span class="qa-q-text">What is the difference between demo-quality and production-quality AI code?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>Demo code works in one environment with happy paths. Production code handles: (1) Auth and rate limiting — not everyone should call your API. (2) Error handling — structured JSON errors, not 500 stack traces. (3) Observability — request tracing, metrics, structured logs. (4) Configuration — env vars, not hardcoded secrets. (5) Testing — 55+ tests, offline CI. (6) Deployment — Docker, health checks, non-root user. P5 adds all 6 to the RAG/agent patterns from P2–P4.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q2</span><span class="qa-q-text">How does Pydantic Settings improve configuration management vs os.environ?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>Pydantic Settings provides: (1) Type validation — API_PORT="abc" fails at startup, not at runtime. (2) Default values — platform runs offline without any configuration. (3) .env file support — developers use .env, production uses real env vars. (4) Hierarchical override — env var overrides .env which overrides default. (5) Documentation — Field(description="...") self-documents configuration. (6) Computed properties — api_key_set parses a comma-separated string once at startup, not on every request.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q3</span><span class="qa-q-text">Why should a /health endpoint return component-level status rather than just 200?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>A simple 200 means "the web server is running." Component-level health means "the web server is running AND the database is reachable AND the vector store has chunks indexed." Kubernetes uses /health for liveness/readiness probes. Load balancers use it to route traffic away from degraded instances. Oncall engineers use it to identify which component failed. P5's /health reports: rag_pipeline (index_size), evaluator, settings (env/offline status).</p></div>
+</div>
+
+<h2>Section 2 — Evaluation</h2>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q4</span><span class="qa-q-text">What are the 4 RAGAS metrics and what does each measure?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer">
+    <ul>
+      <li><strong>Faithfulness</strong>: Is the answer grounded in the retrieved context? Prevents hallucination.</li>
+      <li><strong>Answer Relevance</strong>: Does the answer actually address the question? Prevents tangential answers.</li>
+      <li><strong>Context Recall</strong>: Do retrieved passages cover the ground truth? Measures retrieval coverage.</li>
+      <li><strong>Context Precision</strong>: Are retrieved passages relevant to the question? Measures retrieval signal/noise.</li>
+    </ul>
+    <p>P5 uses keyword-overlap proxies for all 4. Real RAGAS uses LLM-based verification. The interface is identical — swap implementations to upgrade.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q5</span><span class="qa-q-text">Why use offline evaluation proxies instead of real RAGAS?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>Real RAGAS makes LLM API calls ($$$) for each sample. For CI and development, this is unacceptable. Offline proxies: (1) Cost $0 — keyword overlap uses no API. (2) Deterministic — same input, same score, every run. (3) Fast — &lt;1ms per sample vs 1-5s per LLM call. (4) CI-compatible — no API keys needed. The tradeoff: lower accuracy for edge cases. Use proxies for fast feedback in CI; use real RAGAS on release branches or nightly.</p></div>
+</div>
+
+<h2>Section 3 — Security</h2>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q6</span><span class="qa-q-text">Why use API key authentication rather than OAuth2 for this platform?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>OAuth2 is designed for user-facing applications with delegated access. API key auth is simpler for machine-to-machine communication (CI pipelines, internal services, CLI tools). For P5: API keys are set in environment variables, rotatable without user interaction, and verifiable in a single dict lookup. When users need OAuth2 (e.g., separate permissions per user), upgrade verify_api_key() to use OAuth2PasswordBearer — the route handler signature is unchanged.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q7</span><span class="qa-q-text">How does the sliding window rate limiter work and what are its production limitations?</span><span class="qa-difficulty diff-hard">Hard</span></div>
+  <div class="qa-answer"><p>The sliding window counts requests in the last 60 seconds for each client IP. When a new request arrives: (1) Remove expired timestamps from the deque. (2) If count ≥ limit, return 429. (3) Else, add current timestamp and allow the request.</p><p><strong>Production limitations</strong>: In-memory — doesn't work with multiple server instances (each has its own counter). Fix: use Redis with INCR + EXPIRE. Also: IP-based rate limiting can be bypassed with rotating proxies — use API-key-based limiting in production. P5's implementation is correct for single-instance development.</p></div>
+</div>
+
+<h2>Section 4 — Docker and CI/CD</h2>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q8</span><span class="qa-q-text">What is a multi-stage Dockerfile and why does it matter for image size?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>Multi-stage builds use multiple FROM instructions. Stage 1 (builder) has all build tools. Stage 2 (runtime) copies only the artifacts needed to run. For Python: builder has pip/uv + build tools. Runtime has only the venv and src. Result: Python single-stage ~600MB, multi-stage ~200MB. The build tools and package metadata are discarded. Also: non-root user (security) and health check (orchestration) are production requirements, not optional extras.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q9</span><span class="qa-q-text">Why does the CI workflow test with no API keys and how is that achieved?</span><span class="qa-difficulty diff-mid">Mid</span></div>
+  <div class="qa-answer"><p>CI runs on every push — including from contributors who don't have API keys. If CI required Gemini/OpenAI keys, it would: (1) Cost money on every push. (2) Break when API keys expire. (3) Make CI inaccessible to open source contributors.</p><p>P5 solves this via MOCK providers: all LLM operations (embedding, generation) use deterministic hash-based implementations. The CI test job sets PYTHONPATH=src and AUTH_ENABLED=true with a test API key — zero real external calls. The docker job uses AUTH_ENABLED=false to skip the auth check in the health endpoint curl.</p></div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q10</span><span class="qa-q-text">How would you deploy this platform to production on AWS/GCP?</span><span class="qa-difficulty diff-hard">Hard</span></div>
+  <div class="qa-answer">
+    <ul>
+      <li><strong>Container registry</strong>: Push Docker image to ECR/Artifact Registry via CI on release tag</li>
+      <li><strong>Compute</strong>: ECS Fargate or Cloud Run (serverless containers — no EC2 management)</li>
+      <li><strong>Config</strong>: AWS Secrets Manager / GCP Secret Manager for API_KEYS, Gemini key</li>
+      <li><strong>Load balancer</strong>: ALB/Cloud Load Balancer with /health target group health check</li>
+      <li><strong>Rate limiting</strong>: Upgrade to Redis-backed limiter (ElastiCache / Memorystore)</li>
+      <li><strong>Vector store</strong>: Replace MockVectorStore with Qdrant Cloud or Vertex AI Vector Search</li>
+      <li><strong>Monitoring</strong>: CloudWatch/Cloud Monitoring + OpenTelemetry → Jaeger for traces</li>
+    </ul>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question"><span class="qa-q-num">Q11</span><span class="qa-q-text">How do you present this capstone project in a portfolio interview?</span><span class="qa-difficulty diff-core">Core</span></div>
+  <div class="qa-answer"><p>Structure around the progression: "P5 is my capstone that integrates P1–P4 and adds production-grade concerns."</p><ol><li>"API key auth + rate limiting — 60 rpm per IP, sliding window, 401/429 responses"</li><li>"RAGAS-proxy evaluation — 4 metrics, offline keyword proxies, CI-compatible"</li><li>"Multi-stage Docker with non-root user, health check, &lt;300MB image"</li><li>"GitHub Actions CI: test + lint + docker build, zero API keys, all offline"</li><li>"Pydantic Settings — dev/staging/production via env vars only, never code changes"</li></ol><p>Demo: <code>docker compose up --build</code> → platform running in one command → open /docs → show auth, ingest, ask, evaluate.</p></div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

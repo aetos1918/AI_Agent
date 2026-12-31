@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Architecture | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.module-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;margin-bottom:12px;}
+.module-name{font-family:monospace;font-size:14px;color:#58a6ff;font-weight:700;margin-bottom:4px;}
+.module-desc{font-size:13px;color:#8b949e;margin-bottom:6px;}
+.module-key{font-size:12px;color:#8b949e;}
+.module-key strong{color:#e6edf3;}
+.decision-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #d2a8ff;border-radius:8px;padding:14px;margin-bottom:12px;}
+.decision-card h4{color:#d2a8ff;margin:0 0 6px;font-size:14px;}
+.decision-card p{font-size:12px;color:#8b949e;margin:0;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item active">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🏛️ Architecture</h1>
+<p>System design, state machine, tool schemas, and design decisions for the AI Engineering Agent.</p>
+
+<h2>Module Structure</h2>
+
+<div class="module-card">
+  <div class="module-name">models.py</div>
+  <div class="module-desc">All Pydantic state models. AgentState is the single source of truth.</div>
+  <div class="module-key"><strong>Key:</strong> AgentState, ToolCall, ToolResult, ExecutionTrace, TraceStep, HumanApprovalRequest, AgentResponse</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">tools.py</div>
+  <div class="module-desc">6 engineering investigation tools. Pure functions — no state side effects.</div>
+  <div class="module-key"><strong>Key:</strong> read_test_report, analyze_failures, search_documentation, query_test_results, get_known_issues, generate_report, execute_tool()</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">llm.py</div>
+  <div class="module-desc">LLM provider: MOCK (deterministic, offline) + Gemini (optional).</div>
+  <div class="module-key"><strong>Key:</strong> LLMProvider.plan(), .select_tools(), .synthesize()</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">workflow.py</div>
+  <div class="module-desc">LangGraph-style state machine: nodes + conditional router + EngineeringAgent.</div>
+  <div class="module-key"><strong>Key:</strong> node_plan(), node_execute_tool(), node_synthesize(), should_continue(), EngineeringAgent</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">mcp_server.py</div>
+  <div class="module-desc">MCP-compatible HTTP server exposing tools as JSON-RPC endpoints.</div>
+  <div class="module-key"><strong>Key:</strong> MCP_TOOLS schemas, handle_tools_list(), handle_tools_call(), MCPRequestHandler</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">cli.py</div>
+  <div class="module-desc">Command-line interface with demo, task, trace, and JSON output modes.</div>
+</div>
+
+<h2>State Machine Design</h2>
+<pre>AgentState (immutable between nodes)
+  │
+  ▼ node_plan()
+  │  - LLM.plan(state) → plan string
+  │  - Returns: state.plan + status=PLANNING
+  │
+  ▼ node_execute_tool() [loop]
+  │  - LLM.select_tools(state) → next ToolCall
+  │  - If requires_approval → AWAITING_APPROVAL
+  │  - execute_tool(tool_call) → ToolResult
+  │  - Returns: state.tool_results + updated context
+  │
+  ▼ should_continue(state) → next_node
+  │  "EXECUTE_TOOL" | "CHECK_APPROVAL" | "SYNTHESIZE" | "END"
+  │
+  ▼ node_synthesize()
+     - LLM.synthesize(state) → final answer
+     - Returns: state.final_answer + status=COMPLETED</pre>
+
+<h2>Key Design Decisions</h2>
+
+<div class="decision-card">
+  <h4>1. Immutable state between nodes</h4>
+  <p>Each node receives AgentState and returns <code>state.model_copy(update={...})</code>. The original state is never mutated. This enables: checkpoint recovery (save any state snapshot), test isolation (no shared mutable state), and debugging (compare states before/after each node).</p>
+</div>
+
+<div class="decision-card">
+  <h4>2. MOCK LLM with deterministic tool sequence</h4>
+  <p>The MOCK LLM selects tools in a fixed investigation sequence: read_report → analyze → search_docs → known_issues → generate_report. This makes every offline run produce the same trace, enabling reproducible testing and demos without API keys.</p>
+</div>
+
+<div class="decision-card">
+  <h4>3. Tool failure recovery (not crash)</h4>
+  <p><code>execute_tool()</code> catches all exceptions and returns <code>ToolResult(success=False, error=...)</code>. The workflow continues to the next tool. This prevents one failed tool from crashing the entire investigation. The agent can still synthesize a partial answer from successful results.</p>
+</div>
+
+<div class="decision-card">
+  <h4>4. MCP without the official SDK</h4>
+  <p>The MCP server uses stdlib http.server and json to implement the JSON-RPC protocol. This teaches the protocol without adding a dependency. The interface is MCP-compatible — Claude Desktop can connect. In production, use <code>mcp-python-sdk</code> for official transport support.</p>
+</div>
+
+<div class="decision-card">
+  <h4>5. Human approval as first-class state</h4>
+  <p>When a tool has <code>requires_approval=True</code>, the workflow transitions to AWAITING_APPROVAL status and stores <code>HumanApprovalRequest</code> in state. The node_check_approval() auto-approves in offline mode. In production, this would pause and wait for external input before resuming.</p>
+</div>
+
+<h2>Tool Schema Pattern</h2>
+<pre>Each tool follows the same contract:
+  - Function signature: (parameters: dict[str, Any]) → dict[str, Any]
+  - Registered in TOOL_REGISTRY dict
+  - Called via execute_tool(ToolCall) → ToolResult
+  - Wrapped in MCP_TOOLS JSON schema for MCP clients
+
+This means: add one function + one registry entry + one MCP schema
+to add a new tool — zero changes to workflow or agent code.</pre>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Labs 1–8 | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:5px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.lab-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;margin-bottom:28px;}
+.lab-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.lab-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:20px;}
+.lab-title{font-size:17px;font-weight:700;color:#e6edf3;}
+.lab-meta{font-size:11px;color:#8b949e;margin-left:auto;}
+.objective-box{background:#0d1f2d;border-left:3px solid #58a6ff;border-radius:0 6px 6px 0;padding:12px 16px;margin:12px 0;}
+.objective-box ul{margin:0;padding-left:16px;}
+.step-box{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:16px;margin:12px 0;}
+.step-box .step-num{font-size:11px;color:#ffa657;font-weight:700;text-transform:uppercase;margin-bottom:4px;}
+.expected-output{background:#0a1a0a;border:1px solid #238636;border-radius:6px;padding:12px;margin:12px 0;}
+.expected-output .label{font-size:10px;color:#3fb950;font-weight:700;text-transform:uppercase;margin-bottom:4px;}
+.expected-output pre{background:transparent;border:none;padding:0;margin:0;color:#56d364;}
+.warning-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:8px;padding:12px 16px;margin:12px 0;color:#e3b341;font-size:13px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:13px;}
+.check-list li::before{content:"☐ ";color:#58a6ff;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item active">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🧪 Hands-On Labs: Document Q&A RAG</h1>
+<p>Eight guided labs that teach the complete RAG pipeline. Each lab builds on the previous one. All labs run offline — no API key required.</p>
+
+<div class="info-box">
+  <strong>Setup before starting:</strong> Navigate to <code>projects/p2_semantic_search/app</code>,
+  create a virtual environment, and install dependencies:
+  <pre style="margin:8px 0 0;background:transparent;border:none;padding:0">uv venv && source .venv/bin/activate
+uv pip install pydantic python-dotenv chromadb pytest</pre>
+</div>
+
+<!-- LAB 1 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 1</span>
+    <span class="lab-title">Document Loading</span>
+    <span class="lab-meta">~30 min · Offline</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Load TXT and HTML documents with the loader module</li>
+      <li>Understand the Document and DocumentMetadata models</li>
+      <li>Verify SHA-256 doc ID determinism</li>
+      <li>Handle loading errors gracefully</li>
+    </ul>
+  </div>
+
+  <h4>Background: Why Document Loading Matters</h4>
+  <p>The loader is the entry point to the pipeline. It must extract clean text while preserving metadata (source path, page count, word count) that will be carried through to the final citations. The SHA-256 doc ID ensures that re-loading the same file produces the same ID — critical for detecting duplicate indexing.</p>
+
+  <div class="step-box">
+    <div class="step-num">Step 1 — Load a TXT document</div>
+    <p>Open a Python REPL from the app directory:</p>
+    <pre>cd projects/p2_semantic_search/app
+python</pre>
+    <pre>>>> import sys; sys.path.insert(0, 'src')
+>>> from doc_qa.loader import load_document
+>>> doc = load_document('data/sample_ai.txt')
+>>> print(doc)
+>>> print(f"ID: {doc.doc_id}")
+>>> print(f"Type: {doc.metadata.document_type}")
+>>> print(f"Words: {doc.metadata.word_count}")
+>>> print(f"Size: {doc.metadata.file_size_bytes} bytes")
+>>> print(doc.content[:300])</pre>
+  </div>
+
+  <div class="expected-output">
+    <div class="label">Expected Output</div>
+    <pre>Document(id='...', type=DocumentType.TXT, words=~400)
+ID: a1b2c3d4e5f6   (12 hex chars)
+Type: DocumentType.TXT
+Words: 400+
+...first 300 characters of the document...</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 2 — Load an HTML document</div>
+    <pre>>>> from doc_qa.loader import load_html
+>>> from pathlib import Path
+>>> # Create a minimal HTML file
+>>> html = Path('/tmp/test.html')
+>>> html.write_text("""&lt;html&gt;
+... &lt;head&gt;&lt;title&gt;RAG Test&lt;/title&gt;&lt;/head&gt;
+... &lt;body&gt;
+...   &lt;h1&gt;Retrieval-Augmented Generation&lt;/h1&gt;
+...   &lt;p&gt;RAG combines retrieval with generation.&lt;/p&gt;
+...   &lt;script&gt;var x = 1;&lt;/script&gt;
+... &lt;/body&gt;&lt;/html&gt;""")
+>>> doc = load_document(html)
+>>> print(doc.metadata.title)         # Should be: RAG Test
+>>> print('script' in doc.content.lower())  # Should be: False
+>>> print('RAG' in doc.content)       # Should be: True</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 3 — Test doc ID determinism</div>
+    <pre>>>> doc1 = load_document('data/sample_ai.txt')
+>>> doc2 = load_document('data/sample_ai.txt')
+>>> print(doc1.doc_id == doc2.doc_id)  # Must be True
+>>> # Same content = same ID regardless of when you load it</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 4 — Handle errors gracefully</div>
+    <pre>>>> from doc_qa.loader import load_documents
+>>> docs = load_documents([
+...     'data/sample_ai.txt',
+...     'data/does_not_exist.txt',   # Will be skipped
+...     '/tmp/test.html',
+... ])
+>>> print(f"Loaded {len(docs)} documents")  # Should be: 2</pre>
+  </div>
+
+  <ul class="check-list">
+    <li>TXT document loads with correct word count</li>
+    <li>HTML has tags stripped and title extracted</li>
+    <li>doc_id is 12 hex characters</li>
+    <li>Same file produces same doc_id on repeated loads</li>
+    <li>Missing file is skipped without crashing</li>
+  </ul>
+</div>
+
+<!-- LAB 2 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 2</span>
+    <span class="lab-title">Text Chunking</span>
+    <span class="lab-meta">~45 min · Offline</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Compare all four chunking strategies on the same document</li>
+      <li>Understand how chunk size affects the number of chunks</li>
+      <li>Understand how overlap prevents boundary information loss</li>
+      <li>Inspect chunk metadata (source_doc_id, chunk_index, citation)</li>
+    </ul>
+  </div>
+
+  <h4>Background: Why Chunking is Critical</h4>
+  <p>Chunk size is the most important hyperparameter in a RAG system. Too small: each chunk lacks context, answers are incomplete. Too large: chunks contain irrelevant content, retrieval scores are diluted. Overlap ensures that content near chunk boundaries is not lost between consecutive chunks.</p>
+
+  <div class="step-box">
+    <div class="step-num">Step 1 — Compare chunking strategies</div>
+    <pre>>>> from doc_qa.loader import load_document
+>>> from doc_qa.chunker import chunk_document
+>>> from doc_qa.models import ChunkingConfig, ChunkStrategy
+>>> import sys; sys.path.insert(0, 'src')
+>>>
+>>> doc = load_document('data/sample_ai.txt')
+>>>
+>>> for strategy in ['fixed', 'sentence', 'paragraph', 'recursive']:
+...     config = ChunkingConfig(
+...         strategy=ChunkStrategy(strategy),
+...         chunk_size=512, chunk_overlap=64
+...     )
+...     chunks = chunk_document(doc, config)
+...     avg_len = sum(len(c.text) for c in chunks) / len(chunks)
+...     print(f"{strategy:12} → {len(chunks)} chunks, avg {avg_len:.0f} chars")</pre>
+  </div>
+
+  <div class="expected-output">
+    <div class="label">Expected Output (approximate)</div>
+    <pre>fixed        → 10-15 chunks, avg 400-512 chars
+sentence     → 8-12 chunks, avg 350-500 chars
+paragraph    → 8-12 chunks, avg 350-500 chars
+recursive    → 8-12 chunks, avg 300-512 chars</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 2 — Observe overlap in action</div>
+    <pre>>>> config = ChunkingConfig(strategy=ChunkStrategy.FIXED,
+...                          chunk_size=200, chunk_overlap=50)
+>>> chunks = chunk_document(doc, config)
+>>> print("Chunk 0 ends with:")
+>>> print(repr(chunks[0].text[-60:]))
+>>> print("\nChunk 1 starts with:")
+>>> print(repr(chunks[1].text[:60]))
+>>> # The last ~50 chars of chunk 0 should appear in chunk 1</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 3 — Examine chunk metadata</div>
+    <pre>>>> config = ChunkingConfig(chunk_size=300, chunk_overlap=50)
+>>> chunks = chunk_document(doc, config)
+>>> for chunk in chunks[:3]:
+...     print(f"ID: {chunk.chunk_id}")
+...     print(f"Index: {chunk.metadata.chunk_index}/{chunk.metadata.total_chunks - 1}")
+...     print(f"Citation: {chunk.citation()}")
+...     print(f"Chars: {chunk.char_count}")
+...     print()</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 4 — Compare quality for different chunk sizes</div>
+    <pre>>>> for chunk_size in [128, 256, 512, 1024]:
+...     config = ChunkingConfig(chunk_size=chunk_size,
+...                              chunk_overlap=chunk_size//8)
+...     chunks = chunk_document(doc, config)
+...     print(f"size={chunk_size:4d} → {len(chunks):2d} chunks")</pre>
+  </div>
+
+  <ul class="check-list">
+    <li>All four strategies produce chunks from the same document</li>
+    <li>Larger chunk_size produces fewer chunks</li>
+    <li>Overlap appears at chunk boundaries</li>
+    <li>All chunks have sequential chunk_index values</li>
+    <li>Citation string includes filename and chunk position</li>
+  </ul>
+</div>
+
+<!-- LAB 3 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 3</span>
+    <span class="lab-title">Embedding Generation</span>
+    <span class="lab-meta">~30 min · Offline</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Generate embeddings with the MOCK provider (fully offline)</li>
+      <li>Verify unit vector normalisation</li>
+      <li>Understand cosine similarity between related and unrelated texts</li>
+      <li>Measure embedding generation speed</li>
+    </ul>
+  </div>
+
+  <h4>Background: Mock Embeddings</h4>
+  <p>The mock embedder produces 384-dimensional vectors using SHA-256 hashing + TF (term frequency) weighting. Similar texts get higher cosine similarity because they share vocabulary tokens that map to the same vector slots. This is not as accurate as real embedding models, but it is deterministic, offline, and meaningful enough for learning and testing.</p>
+
+  <div class="step-box">
+    <div class="step-num">Step 1 — Generate embeddings and verify properties</div>
+    <pre>>>> import sys; sys.path.insert(0, 'src')
+>>> import math
+>>> from doc_qa.embedder import Embedder, cosine_similarity
+>>> from doc_qa.models import EmbeddingProvider
+>>>
+>>> embedder = Embedder(EmbeddingProvider.MOCK)
+>>> vec = embedder.embed_query("What is RAG?")
+>>> print(f"Dimension: {len(vec)}")          # 384
+>>> magnitude = math.sqrt(sum(x*x for x in vec))
+>>> print(f"Magnitude: {magnitude:.4f}")     # ~1.0 (unit vector)</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 2 — Verify semantic similarity</div>
+    <pre>>>> pairs = [
+...     ("RAG retrieval generation", "retrieval augmented generation"),
+...     ("RAG retrieval generation", "Python programming language"),
+...     ("embeddings vector space", "cosine similarity distance"),
+...     ("embeddings vector space", "pizza recipe cooking"),
+... ]
+>>> for a, b in pairs:
+...     va = embedder.embed_query(a)
+...     vb = embedder.embed_query(b)
+...     sim = cosine_similarity(va, vb)
+...     print(f"sim={sim:.3f} | {a[:30]} | {b[:30]}")</pre>
+  </div>
+
+  <div class="expected-output">
+    <div class="label">Expected Output (mock provider)</div>
+    <pre>sim=0.60+ | RAG retrieval generation   | retrieval augmented gen...
+sim=0.10- | RAG retrieval generation   | Python programming lang...
+sim=0.50+ | embeddings vector space    | cosine similarity dista...
+sim=0.10- | embeddings vector space    | pizza recipe cooking...</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 3 — Embed a batch of chunks</div>
+    <pre>>>> from doc_qa.loader import load_document
+>>> from doc_qa.chunker import chunk_document
+>>> from doc_qa.models import ChunkingConfig
+>>> import time
+>>>
+>>> doc = load_document('data/sample_ai.txt')
+>>> chunks = chunk_document(doc, ChunkingConfig(chunk_size=512, chunk_overlap=64))
+>>>
+>>> t0 = time.monotonic()
+>>> vectors = embedder.embed_chunks(chunks)
+>>> elapsed = (time.monotonic() - t0) * 1000
+>>> print(f"Embedded {len(vectors)} chunks in {elapsed:.0f}ms")
+>>> print(f"Vector dimensions: {len(vectors[0])}")</pre>
+  </div>
+
+  <ul class="check-list">
+    <li>Embedding dimension is 384</li>
+    <li>All vectors have magnitude ≈ 1.0 (unit vectors)</li>
+    <li>Related texts score higher than unrelated texts</li>
+    <li>Same text always produces same vector (deterministic)</li>
+    <li>Batch embedding produces one vector per chunk</li>
+  </ul>
+</div>
+
+<!-- LAB 4 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 4</span>
+    <span class="lab-title">Vector Database Storage</span>
+    <span class="lab-meta">~45 min · Requires chromadb</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Store chunk embeddings in ChromaDB</li>
+      <li>Verify persistence across Python sessions</li>
+      <li>Understand metadata storage and retrieval</li>
+      <li>Perform document deletion and reindexing</li>
+    </ul>
+  </div>
+
+  <h4>Background: ChromaDB Architecture</h4>
+  <p>ChromaDB stores vectors alongside their metadata in an HNSW index (Hierarchical Navigable Small World graph). Our VectorStore class flattens the Pydantic metadata into a ChromaDB-compatible flat dict (all values must be str, int, float, or bool), then reconstructs full Chunk objects from query results.</p>
+
+  <div class="step-box">
+    <div class="step-num">Step 1 — Index a document</div>
+    <pre>>>> import sys; sys.path.insert(0, 'src')
+>>> import tempfile, os
+>>> from doc_qa.loader import load_document
+>>> from doc_qa.chunker import chunk_document
+>>> from doc_qa.embedder import Embedder
+>>> from doc_qa.vectorstore import VectorStore
+>>> from doc_qa.models import ChunkingConfig, EmbeddingProvider
+>>>
+>>> tmp_dir = tempfile.mkdtemp()
+>>> store = VectorStore(persist_dir=tmp_dir, collection_name='lab4')
+>>> embedder = Embedder(EmbeddingProvider.MOCK)
+>>>
+>>> doc = load_document('data/sample_ai.txt')
+>>> chunks = chunk_document(doc, ChunkingConfig(chunk_size=400, chunk_overlap=50))
+>>> vectors = embedder.embed_chunks(chunks)
+>>>
+>>> n = store.add_chunks(chunks, vectors)
+>>> print(f"Stored {n} chunks")
+>>> print(f"Index size: {store.count()}")</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 2 — Verify persistence</div>
+    <pre>>>> # Reconnect to the same directory
+>>> store2 = VectorStore(persist_dir=tmp_dir, collection_name='lab4')
+>>> print(f"After reconnect: {store2.count()} chunks")  # Same as before
+>>> sources = store2.list_sources()
+>>> print(f"Sources: {sources}")</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 3 — List and delete documents</div>
+    <pre>>>> print("Before delete:", store.count())
+>>> deleted = store.delete_document(doc.doc_id)
+>>> print(f"Deleted: {deleted} chunks")
+>>> print("After delete:", store.count())  # Should be 0
+>>> exists = store.document_exists(doc.doc_id)
+>>> print(f"Document exists: {exists}")  # False</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 4 — Reindex a document</div>
+    <pre>>>> # First indexing
+>>> store.add_chunks(chunks, vectors)
+>>> count_first = store.count()
+>>>
+>>> # Reindex (overwrite)
+>>> store.add_chunks(chunks, vectors, overwrite_doc_ids=[doc.doc_id])
+>>> count_second = store.count()
+>>>
+>>> print(f"After first index: {count_first}")
+>>> print(f"After reindex: {count_second}")
+>>> # Both should be equal — reindex replaces, not adds</pre>
+  </div>
+
+  <ul class="check-list">
+    <li>Chunks are stored with correct count</li>
+    <li>Reconnecting to same directory shows same chunk count</li>
+    <li>list_sources returns correct file path</li>
+    <li>Deleting doc removes all its chunks</li>
+    <li>Reindexing replaces rather than duplicates</li>
+  </ul>
+</div>
+
+<!-- LAB 5 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 5</span>
+    <span class="lab-title">Semantic Retrieval</span>
+    <span class="lab-meta">~45 min · Requires chromadb</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Perform semantic search over indexed chunks</li>
+      <li>Understand similarity score distributions</li>
+      <li>Read and interpret retrieval diagnostics</li>
+      <li>Compare retrieval quality across chunk sizes</li>
+    </ul>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 1 — Index and retrieve</div>
+    <pre>>>> import sys; sys.path.insert(0, 'src')
+>>> import tempfile
+>>> from doc_qa.loader import load_document
+>>> from doc_qa.chunker import chunk_document
+>>> from doc_qa.embedder import Embedder
+>>> from doc_qa.vectorstore import VectorStore
+>>> from doc_qa.models import ChunkingConfig, EmbeddingProvider
+>>>
+>>> tmp = tempfile.mkdtemp()
+>>> store = VectorStore(persist_dir=tmp, collection_name='lab5')
+>>> embedder = Embedder(EmbeddingProvider.MOCK)
+>>>
+>>> doc = load_document('data/sample_ai.txt')
+>>> chunks = chunk_document(doc, ChunkingConfig(chunk_size=400, chunk_overlap=50))
+>>> vectors = embedder.embed_chunks(chunks)
+>>> store.add_chunks(chunks, vectors)
+>>>
+>>> # Semantic search
+>>> query = "What is Retrieval-Augmented Generation?"
+>>> q_vec = embedder.embed_query(query)
+>>> results, diag = store.search(q_vec, top_k=5)
+>>>
+>>> print(f"Results: {len(results)}")
+>>> for r in results:
+...     print(f"  rank={r.rank} score={r.score:.3f} | {r.chunk.text[:80]}")</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 2 — Inspect diagnostics</div>
+    <pre>>>> print("\nDiagnostics:")
+>>> print(f"  Total chunks in index: {diag.total_chunks_in_index}")
+>>> print(f"  Max score: {diag.max_score:.3f}")
+>>> print(f"  Mean score: {diag.mean_score:.3f}")
+>>> print(f"  Min score: {diag.min_score:.3f}")
+>>> print(f"  Retrieval time: {diag.retrieval_time_ms:.0f}ms")</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 3 — Compare retrieval for related vs unrelated queries</div>
+    <pre>>>> queries = [
+...     ("RAG pipeline", True),              # Should match
+...     ("vector database ChromaDB", True),   # Should match
+...     ("weather forecast tomorrow", False), # Should not match
+... ]
+>>> for q, expected_match in queries:
+...     q_vec = embedder.embed_query(q)
+...     results, diag = store.search(q_vec, top_k=3)
+...     top_score = results[0].score if results else 0
+...     match = top_score > 0.3
+...     print(f"{'✓' if match==expected_match else '✗'} "
+...           f"score={top_score:.3f} | {q}")</pre>
+  </div>
+
+  <ul class="check-list">
+    <li>Results are ranked by score (highest first)</li>
+    <li>Related queries return higher scores than unrelated ones</li>
+    <li>Diagnostics show correct index size and score distribution</li>
+    <li>top_k parameter limits the number of results</li>
+  </ul>
+</div>
+
+<!-- LAB 6 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 6</span>
+    <span class="lab-title">RAG Answer Generation</span>
+    <span class="lab-meta">~30 min · Offline</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Use the full RAGPipeline end-to-end</li>
+      <li>Understand the QAResult structure</li>
+      <li>Ask questions about indexed documents</li>
+      <li>Handle questions not covered by the documents</li>
+    </ul>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 1 — Use the RAGPipeline</div>
+    <pre>>>> import sys; sys.path.insert(0, 'src')
+>>> import tempfile
+>>> from doc_qa.pipeline import RAGPipeline
+>>> from doc_qa.models import EmbeddingProvider, LLMProvider, ChunkingConfig
+>>>
+>>> tmp = tempfile.mkdtemp()
+>>> pipeline = RAGPipeline(
+...     embedding_provider=EmbeddingProvider.MOCK,
+...     llm_provider=LLMProvider.MOCK,
+...     chunking_config=ChunkingConfig(chunk_size=400, chunk_overlap=50),
+...     persist_dir=tmp,
+...     top_k=5
+... )
+>>>
+>>> # Index the document
+>>> stats = pipeline.index('data/sample_ai.txt')
+>>> print(stats.summary())</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 2 — Ask questions</div>
+    <pre>>>> questions = [
+...     "What is RAG?",
+...     "What is an embedding?",
+...     "How does ChromaDB work?",
+...     "What chunking strategies are available?",
+... ]
+>>> for q in questions:
+...     result = pipeline.ask(q)
+...     print(f"\nQ: {q}")
+...     print(f"A: {result.answer[:200]}")
+...     print(f"Confidence: {result.confidence:.2%}")
+...     print(f"Sources: {len(result.source_passages)}")</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 3 — Handle unsupported questions</div>
+    <pre>>>> result = pipeline.ask("What is the population of France?")
+>>> print(f"Answer: {result.answer}")
+>>> print(f"Answer found: {result.answer_found}")
+>>> # Mock will return low confidence / OFFLINE MOCK message</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 4 — Use the display() method</div>
+    <pre>>>> result = pipeline.ask("What is RAG?", return_diagnostics=True)
+>>> print(result.display())
+>>> if result.diagnostics:
+...     print(result.diagnostics.summary())</pre>
+  </div>
+
+  <ul class="check-list">
+    <li>index() returns IndexingStats with chunk counts</li>
+    <li>ask() returns QAResult with answer and source passages</li>
+    <li>Confidence score is between 0 and 1</li>
+    <li>Unsupported questions are handled gracefully</li>
+    <li>display() formats results for terminal output</li>
+  </ul>
+</div>
+
+<!-- LAB 7 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 7</span>
+    <span class="lab-title">Source Citation Verification</span>
+    <span class="lab-meta">~30 min · Offline</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Verify that source citations link to actual document content</li>
+      <li>Read SourcePassage objects and validate their content</li>
+      <li>Understand the trust chain: answer ← passages ← document</li>
+    </ul>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 1 — Examine source passages</div>
+    <pre>>>> import sys; sys.path.insert(0, 'src')
+>>> import tempfile
+>>> from doc_qa.pipeline import RAGPipeline
+>>>
+>>> tmp = tempfile.mkdtemp()
+>>> pipeline = RAGPipeline(persist_dir=tmp)
+>>> pipeline.index('data/sample_ai.txt')
+>>>
+>>> result = pipeline.ask("What is RAG?")
+>>> print(f"Answer: {result.answer[:300]}\n")
+>>> print("Sources:")
+>>> for sp in result.source_passages:
+...     print(f"  [{sp.chunk_id[:8]}] {sp.citation} (score={sp.score:.3f})")
+...     print(f"  Passage: {sp.passage[:150]}...")
+...     print()</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 2 — Verify citation links back to document</div>
+    <pre>>>> from doc_qa.loader import load_document
+>>> doc = load_document('data/sample_ai.txt')
+>>>
+>>> # For each source passage, verify its content appears in the original doc
+>>> for sp in result.source_passages[:2]:
+...     # Take first 60 chars of passage and search in document
+...     snippet = sp.passage[:60].strip()
+...     found = snippet in doc.content
+...     print(f"{'✓ FOUND' if found else '✗ NOT FOUND'}: {snippet!r}")</pre>
+  </div>
+
+  <div class="step-box">
+    <div class="step-num">Step 3 — Build an audit trail</div>
+    <pre>>>> import json
+>>> audit = {
+...     "question": result.question,
+...     "answer_preview": result.answer[:200],
+...     "confidence": result.confidence,
+...     "citations": [
+...         {"source": sp.citation, "score": sp.score}
+...         for sp in result.source_passages
+...     ]
+... }
+>>> print(json.dumps(audit, indent=2))</pre>
+  </div>
+
+  <ul class="check-list">
+    <li>Source passages contain verbatim text from the indexed document</li>
+    <li>Citation strings include filename and chunk index</li>
+    <li>Scores are between 0 and 1</li>
+    <li>Audit trail can be built from QAResult fields</li>
+  </ul>
+</div>
+
+<!-- LAB 8 -->
+<div class="lab-card">
+  <div class="lab-header">
+    <span class="lab-num">LAB 8</span>
+    <span class="lab-title">Retrieval Evaluation — Chunk Size Experiment</span>
+    <span class="lab-meta">~60 min · Independent Challenge</span>
+  </div>
+
+  <div class="objective-box">
+    <strong style="color:#58a6ff">Learning Objectives:</strong>
+    <ul>
+      <li>Compare retrieval quality across different chunk sizes</li>
+      <li>Measure how chunk size affects score distributions</li>
+      <li>Identify the optimal chunk size for a given document</li>
+      <li>Document findings in a structured format</li>
+    </ul>
+  </div>
+
+  <h4>The Challenge</h4>
+  <p>You have learned all pipeline stages. Now run a systematic experiment: index the same document with chunk sizes of 128, 256, 512, and 1024 characters. For each configuration, ask the same 5 questions and record the top retrieval score. Find the chunk size that maximises average retrieval quality.</p>
+
+  <div class="step-box">
+    <div class="step-num">Experiment Template</div>
+    <pre>import sys; sys.path.insert(0, 'src')
+import tempfile
+from doc_qa.pipeline import RAGPipeline
+from doc_qa.models import ChunkingConfig, EmbeddingProvider, LLMProvider
+
+QUESTIONS = [
+    "What is RAG?",
+    "How does ChromaDB work?",
+    "What is an embedding?",
+    "What chunking strategies exist?",
+    "How does cosine similarity work?",
+]
+
+results = {}
+
+for chunk_size in [128, 256, 512, 1024]:
+    tmp = tempfile.mkdtemp()
+    pipeline = RAGPipeline(
+        persist_dir=tmp,
+        chunking_config=ChunkingConfig(
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_size // 8
+        )
+    )
+    stats = pipeline.index('data/sample_ai.txt')
+    
+    scores = []
+    for q in QUESTIONS:
+        retrieval_results, diag = pipeline.retrieve(q, top_k=3)
+        top_score = retrieval_results[0].score if retrieval_results else 0
+        scores.append(top_score)
+    
+    avg_score = sum(scores) / len(scores)
+    results[chunk_size] = {
+        'num_chunks': stats.chunks_created,
+        'avg_top_score': avg_score,
+        'scores': scores
+    }
+    print(f"chunk_size={chunk_size:4d}: {stats.chunks_created:2d} chunks, "
+          f"avg_top_score={avg_score:.3f}")
+
+# Find optimal chunk size
+best = max(results, key=lambda k: results[k]['avg_top_score'])
+print(f"\nOptimal chunk size: {best} (avg score={results[best]['avg_top_score']:.3f})")</pre>
+  </div>
+
+  <div class="warning-box">
+    <strong>Note:</strong> With the MOCK embedding provider, results will not perfectly reflect real-world quality. The key learning is HOW to run the experiment systematically, not the specific numbers. Repeat with Gemini embeddings for more meaningful results.
+  </div>
+
+  <ul class="check-list">
+    <li>Experiment runs for all 4 chunk sizes without errors</li>
+    <li>Results table shows chunk count and average score per configuration</li>
+    <li>Optimal chunk size is identified</li>
+    <li>Relationship between chunk size and chunk count is observed</li>
+    <li>Findings are documented as a brief summary</li>
+  </ul>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

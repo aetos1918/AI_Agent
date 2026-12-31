@@ -1,0 +1,25 @@
+[project]
+name = "p2-semantic-search"
+version = "0.1.0"
+description = "Offline semantic search engine for engineering test reports — Vol 2 Mini-Project"
+requires-python = ">=3.11"
+dependencies = [
+    "sentence-transformers>=2.6.0",
+    "chromadb>=0.4.0",
+    "faiss-cpu>=1.7.4",
+    "rank-bm25>=0.2.2",
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "pytest>=8.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Production AI Engineering Platform | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.project-hero{background:linear-gradient(135deg,#0d1117 0%,#1a1f2e 100%);border:1px solid #30363d;border-radius:12px;padding:40px;margin-bottom:32px;}
+.project-hero h1{font-size:30px;}
+.project-meta{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;}
+.meta-badge{background:#161b22;border:1px solid #30363d;border-radius:20px;padding:4px 14px;font-size:12px;color:#8b949e;}
+.meta-badge span{color:#58a6ff;font-weight:600;}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:20px 0;}
+.feature-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #58a6ff;border-radius:8px;padding:14px;}
+.feature-card h4{color:#58a6ff;font-size:14px;margin:0 0 6px;}
+.feature-card p{color:#8b949e;font-size:12px;line-height:1.5;margin:0;}
+.stat-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;}
+.stat-item{text-align:center;min-width:80px;}
+.stat-num{font-size:28px;font-weight:900;color:#58a6ff;}
+.stat-label{font-size:11px;color:#8b949e;text-transform:uppercase;}
+.tech-stack{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.tech-tag{background:#1f2937;border:1px solid #374151;border-radius:4px;padding:3px 10px;font-size:12px;color:#9ca3af;}
+.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:20px 0;}
+.nav-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:18px;text-decoration:none;transition:border-color .2s,transform .2s;display:block;}
+.nav-card:hover{border-color:#58a6ff;transform:translateY(-2px);}
+.nav-card-icon{font-size:22px;margin-bottom:8px;}
+.nav-card-title{color:#e6edf3;font-weight:600;font-size:14px;margin-bottom:4px;}
+.nav-card-desc{color:#8b949e;font-size:12px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+.endpoint-table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0;}
+.endpoint-table th{background:#1f2937;color:#e6edf3;padding:8px 12px;text-align:left;}
+.endpoint-table td{padding:7px 12px;border-top:1px solid #21262d;color:#8b949e;}
+.method{font-weight:700;font-family:monospace;}
+.m-get{color:#3fb950;}.m-post{color:#58a6ff;}.m-delete{color:#f85149;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item active">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../projects/p4_fastapi_agent/README.html" class="nav-item">← P4: AI Agent</a>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+  <div class="project-hero">
+    <div style="font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
+      PORTFOLIO PROJECT P5 · CAPSTONE · VOLUMES 7–9 · CH 24–34
+    </div>
+    <h1>Production AI Engineering Platform</h1>
+    <p style="color:#8b949e;font-size:16px;margin-bottom:16px">
+      Capstone project integrating everything learned: FastAPI with auth, rate limiting, and middleware;
+      hybrid RAG with BM25 + semantic search; RAGAS-inspired evaluation metrics; structured observability;
+      Docker multi-stage build; Docker Compose; GitHub Actions CI.
+      Works fully offline — default API key: <code>dev-key-123</code>.
+    </p>
+    <div class="project-meta">
+      <div class="meta-badge">Level: <span>Production</span></div>
+      <div class="meta-badge">Duration: <span>20–30 hours</span></div>
+      <div class="meta-badge">Labs: <span>12</span></div>
+      <div class="meta-badge">Tests: <span>55+</span></div>
+      <div class="meta-badge">Auth: <span>API Key</span></div>
+      <div class="meta-badge">Docker: <span>Yes</span></div>
+      <div class="meta-badge">CI/CD: <span>GitHub Actions</span></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-item"><div class="stat-num">8</div><div class="stat-label">Source Modules</div></div>
+      <div class="stat-item"><div class="stat-num">55+</div><div class="stat-label">Tests</div></div>
+      <div class="stat-item"><div class="stat-num">11</div><div class="stat-label">API Endpoints</div></div>
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Eval Metrics</div></div>
+      <div class="stat-item"><div class="stat-num">CI</div><div class="stat-label">GitHub Actions</div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>🚀 This is the Capstone.</strong> P5 integrates all skills from P1–P4:
+    P1's log analysis patterns + P2's RAG pipeline + P3's FastAPI API design + P4's stateful workflows.
+    It adds production concerns: auth, rate limiting, evaluation, observability, Docker, and CI/CD.
+  </div>
+
+  <h2>Quick Start (Offline)</h2>
+  <pre># Navigate to app directory
+cd projects/p5_eval_pipeline/app
+
+# Install dependencies
+uv venv && source .venv/bin/activate
+uv pip install fastapi uvicorn pydantic pydantic-settings python-dotenv python-multipart
+
+# Start the platform
+uvicorn platform.api:app --reload --port 8000
+# Open: http://localhost:8000/docs
+
+# Test (using default API key)
+curl -H "X-API-Key: dev-key-123" http://localhost:8000/health
+
+# Ingest a document
+curl -X POST http://localhost:8000/api/v1/documents/ingest \
+  -H "X-API-Key: dev-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "RAG combines retrieval with generation.", "source": "intro.txt"}'
+
+# Ask a question
+curl -X POST http://localhost:8000/api/v1/ask \
+  -H "X-API-Key: dev-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is RAG?"}'
+
+# Run Docker
+docker compose up --build
+
+# Run tests (offline)
+uv pip install pytest httpx
+python -m pytest tests/ -v</pre>
+
+  <h2>API Endpoints</h2>
+  <table class="endpoint-table">
+    <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method m-get">GET</span></td><td>/health</td><td>No</td><td>Health check with component status</td></tr>
+      <tr><td><span class="method m-get">GET</span></td><td>/metrics</td><td>No</td><td>Request metrics and system stats</td></tr>
+      <tr><td><span class="method m-get">GET</span></td><td>/api/v1/documents</td><td>✓</td><td>List indexed documents</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td>/api/v1/documents/ingest</td><td>✓</td><td>Ingest text content</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td>/api/v1/documents/file</td><td>✓</td><td>Upload and ingest a file</td></tr>
+      <tr><td><span class="method m-delete">DELETE</span></td><td>/api/v1/documents/{id}</td><td>✓</td><td>Delete document</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td>/api/v1/search</td><td>✓</td><td>Hybrid / BM25 / Semantic search</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td>/api/v1/ask</td><td>✓</td><td>RAG Q&A with citations</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td>/api/v1/ask/stream</td><td>✓</td><td>SSE streaming RAG answer</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td>/api/v1/evaluate</td><td>✓</td><td>RAGAS-inspired evaluation</td></tr>
+      <tr><td><span class="method m-get">GET</span></td><td>/docs</td><td>No</td><td>Interactive Swagger UI</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What You Will Build</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h4>🔒 Auth + Rate Limiting</h4>
+      <p>X-API-Key header auth, sliding window rate limiter (60 rpm), graceful 401/429 responses. Configurable via environment variables.</p>
+    </div>
+    <div class="feature-card">
+      <h4>📚 Hybrid RAG</h4>
+      <p>BM25 + semantic (MOCK embedder) with RRF fusion. Chunking, embedding, vector store, BM25 index. Full offline operation.</p>
+    </div>
+    <div class="feature-card">
+      <h4>📏 RAGAS-Proxy Evaluation</h4>
+      <p>4 metrics: faithfulness, answer relevance, context recall, context precision. Offline keyword-based proxies — no LLM calls.</p>
+    </div>
+    <div class="feature-card">
+      <h4>📊 Observability</h4>
+      <p>Request ID per request, response timing headers, structured logging, in-memory metrics collector, cost tracker.</p>
+    </div>
+    <div class="feature-card">
+      <h4>🐳 Docker</h4>
+      <p>Multi-stage Dockerfile (builder + runtime), non-root user, health check. Docker Compose with optional Qdrant service.</p>
+    </div>
+    <div class="feature-card">
+      <h4>⚙️ GitHub Actions CI</h4>
+      <p>3 jobs: test (offline), lint (ruff), docker build + health verify. Runs on push/PR. All offline — zero API keys needed.</p>
+    </div>
+    <div class="feature-card">
+      <h4>🌊 SSE Streaming</h4>
+      <p>POST /ask/stream returns Server-Sent Events: sources → token → done. Sources sent immediately, tokens streamed word-by-word.</p>
+    </div>
+    <div class="feature-card">
+      <h4>⚙️ Pydantic Settings</h4>
+      <p>All config from environment variables + .env file. Offline defaults for everything. Settings validated at startup.</p>
+    </div>
+  </div>
+
+  <h2>Source Structure</h2>
+  <pre>app/
+├── src/platform/
+│   ├── config.py       # Pydantic Settings — all config from env vars
+│   ├── models.py       # Pydantic request/response models
+│   ├── rag.py          # RAG pipeline: chunk, embed, BM25, vector store, ask
+│   ├── evaluation.py   # RAGAS-proxy: faithfulness, relevance, recall, precision
+│   ├── observability.py # Metrics, cost tracker, structured logging, request tracing
+│   ├── security.py     # API key auth, sliding-window rate limiter
+│   └── api.py          # FastAPI app: all routes, middleware, lifespan
+├── tests/
+│   └── test_platform.py  # 55+ tests covering all endpoints + units
+├── Dockerfile            # Multi-stage production build
+├── docker-compose.yml    # Platform + optional Qdrant
+├── .github/workflows/
+│   └── ci.yml            # Test + lint + docker CI
+├── pyproject.toml
+└── .env.example</pre>
+
+  <h2>Technology Stack</h2>
+  <div class="tech-stack">
+    <span class="tech-tag">Python 3.11+</span>
+    <span class="tech-tag">FastAPI</span>
+    <span class="tech-tag">Pydantic v2 + Settings</span>
+    <span class="tech-tag">BM25 (pure Python)</span>
+    <span class="tech-tag">RRF fusion</span>
+    <span class="tech-tag">RAGAS-proxy metrics</span>
+    <span class="tech-tag">Docker multi-stage</span>
+    <span class="tech-tag">Docker Compose</span>
+    <span class="tech-tag">GitHub Actions</span>
+    <span class="tech-tag">pytest</span>
+    <span class="tech-tag">Ruff</span>
+    <span class="tech-tag">SSE streaming</span>
+  </div>
+
+  <h2>Workbook Navigation</h2>
+  <div class="nav-cards">
+    <a href="architecture.html" class="nav-card">
+      <div class="nav-card-icon">🏛️</div>
+      <div class="nav-card-title">Architecture</div>
+      <div class="nav-card-desc">System design, module interactions, production patterns</div>
+    </a>
+    <a href="implementation_guide.html" class="nav-card">
+      <div class="nav-card-icon">📖</div>
+      <div class="nav-card-title">Implementation Guide</div>
+      <div class="nav-card-desc">12-phase walkthrough from blank to production</div>
+    </a>
+    <a href="labs.html" class="nav-card">
+      <div class="nav-card-icon">🧪</div>
+      <div class="nav-card-title">Labs</div>
+      <div class="nav-card-desc">12 guided labs: auth, RAG, eval, Docker, CI/CD</div>
+    </a>
+    <a href="exercises.html" class="nav-card">
+      <div class="nav-card-icon">✏️</div>
+      <div class="nav-card-title">Exercises</div>
+      <div class="nav-card-desc">3 levels + capstone challenge</div>
+    </a>
+    <a href="solutions.html" class="nav-card">
+      <div class="nav-card-icon">✅</div>
+      <div class="nav-card-title">Solutions</div>
+      <div class="nav-card-desc">Complete solutions with implementation notes</div>
+    </a>
+    <a href="debugging.html" class="nav-card">
+      <div class="nav-card-icon">🐛</div>
+      <div class="nav-card-title">Debugging Guide</div>
+      <div class="nav-card-desc">Auth, rate limit, Docker, CI failure patterns</div>
+    </a>
+    <a href="testing.html" class="nav-card">
+      <div class="nav-card-icon">🔬</div>
+      <div class="nav-card-title">Testing Strategy</div>
+      <div class="nav-card-desc">55+ tests: auth, RAG, eval, security, Docker</div>
+    </a>
+    <a href="interview_questions.html" class="nav-card">
+      <div class="nav-card-icon">🎯</div>
+      <div class="nav-card-title">Interview Questions</div>
+      <div class="nav-card-desc">25 Q&As: production AI, eval, security, Docker</div>
+    </a>
+  </div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

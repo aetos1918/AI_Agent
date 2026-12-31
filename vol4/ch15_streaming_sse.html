@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 15: Streaming & SSE — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v4c15">
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Python Engineer → AI Engineer</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <a class="nav-link" href="../progress.html"><span class="nav-icon">📊</span> Progress Tracker</a>
+    <div class="nav-section">Volume 4 — FastAPI &amp; Async</div>
+    <a class="nav-link" href="ch13_async_python.html" data-chapter-id="v4c13"><span class="nav-icon">⚡</span> Ch 13: Async Python</a>
+    <a class="nav-link" href="ch14_fastapi_ai_services.html" data-chapter-id="v4c14"><span class="nav-icon">🌐</span> Ch 14: FastAPI AI Services</a>
+    <a class="nav-link active" href="ch15_streaming_sse.html" data-chapter-id="v4c15"><span class="nav-icon">📡</span> Ch 15: Streaming &amp; SSE</a>
+    <div class="nav-section">Volume 5 — AI Agents</div>
+    <a class="nav-link" href="../vol5/ch16_agent_fundamentals.html"><span class="nav-icon">🤖</span> Ch 16: Agent Fundamentals</a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">Ch 15: Streaming &amp; SSE</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v4c15','Ch 15: Streaming & SSE')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v4c15')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div>
+    <div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#ffa657,#bc4c00)">Volume 4 · FastAPI &amp; Async</span>
+    <span class="chapter-num">Chapter 15</span>
+    <span class="tag tag-hybrid">🔀 Hybrid Lab</span>
+  </div>
+  <h1 class="chapter-title">Streaming &amp; Server-Sent Events</h1>
+  <p class="chapter-subtitle">Master real-time LLM token streaming with FastAPI StreamingResponse and Server-Sent Events (SSE). Build the same experience as ChatGPT — tokens appear as they're generated, not after the full response. Integrate streaming with the RAG pipeline mini-project and test streaming endpoints.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">📡</div><div class="obj-text">Understand why streaming matters: perceived latency vs actual latency for LLM responses</div></div>
+    <div class="obj-card"><div class="obj-icon">🌊</div><div class="obj-text">Implement StreamingResponse with async generators in FastAPI</div></div>
+    <div class="obj-card"><div class="obj-icon">📨</div><div class="obj-text">Build Server-Sent Events (SSE) endpoints for real-time token delivery</div></div>
+    <div class="obj-card"><div class="obj-icon">🔗</div><div class="obj-text">Integrate streaming with Gemini and Groq streaming APIs</div></div>
+    <div class="obj-card"><div class="obj-icon">🏗️</div><div class="obj-text">Complete the RAG mini-project: streaming RAG API with real-time citations</div></div>
+    <div class="obj-card"><div class="obj-icon">🧪</div><div class="obj-text">Test streaming endpoints with httpx AsyncClient and collect streamed responses</div></div>
+  </div>
+  <div class="prereq-box">
+    <strong>Prerequisites:</strong> Ch 13 (async generators) and Ch 14 (FastAPI endpoints). Install: <code>uv add fastapi uvicorn httpx sse-starlette</code>.
+  </div>
+</div>
+
+<div class="revision-box">
+  <h3>🔁 Ch 13–14 Revision — Foundations for Streaming</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>Async generators:</strong> <code>async def gen(): yield value</code>. Iterated with <code>async for</code>. Used to yield tokens one at a time from LLM responses.</div>
+    <div class="revision-item"><strong>StreamingResponse:</strong> FastAPI response type that accepts an async generator. Sends each yielded value immediately without buffering.</div>
+    <div class="revision-item"><strong>Perceived latency:</strong> With streaming: first token in 0.5s. Without: full response in 5s. Same actual latency, but streaming feels 10× faster.</div>
+    <div class="revision-item"><strong>SSE vs WebSocket:</strong> SSE = server-to-client only, one-way, HTTP, reconnect built-in. WebSocket = bidirectional. SSE is perfect for LLM streaming.</div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>Why Streaming? The User Experience Argument</h2></div>
+
+<p>LLM responses take 2–30 seconds. Without streaming, users stare at a spinner the entire time. With streaming, the first word appears in under 1 second — dramatically improving perceived responsiveness:</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Approach</th><th>Time to First Token</th><th>Total Time</th><th>User Experience</th></tr></thead>
+    <tbody>
+      <tr><td><strong>No streaming</strong></td><td>5s (whole response)</td><td>5s</td><td>Blank screen for 5s, then instant full text. Feels slow.</td></tr>
+      <tr><td><strong>Streaming</strong></td><td>0.3–1s (first token)</td><td>5s</td><td>Text appears word by word. Feels responsive and intelligent.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout callout-concept">
+  <strong>🧠 Three streaming technologies compared:</strong>
+  <ul>
+    <li><strong>StreamingResponse:</strong> Raw HTTP streaming. Simplest. Use for text, JSON lines, binary chunks.</li>
+    <li><strong>Server-Sent Events (SSE):</strong> Structured text format over HTTP. Browser EventSource API built-in. Use for LLM chat interfaces.</li>
+    <li><strong>WebSocket:</strong> Full bidirectional streaming. Use when client also sends continuous data (audio, video). Overkill for LLM responses.</li>
+  </ul>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>StreamingResponse with Async Generators</h2></div>
+
+<pre><code class="language-python">"""
+ch15/streaming_endpoints.py
+FastAPI streaming responses — from basics to production patterns.
+
+uv add fastapi uvicorn httpx
+uv run uvicorn streaming_endpoints:app --reload --port 8000
+"""
+from __future__ import annotations
+import asyncio
+import json
+import time
+from typing import AsyncGenerator
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Streaming RAG API")
+
+
+# ===== BASIC STREAMING =====
+
+@app.get("/stream/text")
+async def stream_text():
+    """
+    Simplest streaming: yield text chunks as they're ready.
+    
+    StreamingResponse accepts an async generator.
+    Each yielded value is sent immediately to the client.
+    No buffering — client receives chunks as the server produces them.
+    """
+    async def generate() -> AsyncGenerator[str, None]:
+        words = "Bluetooth Class 2 devices have a range of 10 meters.".split()
+        for word in words:
+            await asyncio.sleep(0.1)  # Simulate LLM token generation
+            yield word + " "
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/plain",
+    )
+
+
+# ===== STREAMING JSON LINES (NDJSON) =====
+
+@app.post("/stream/query")
+async def stream_query(request: dict):
+    """
+    Stream structured JSON events — the production pattern.
+    
+    JSON Lines (NDJSON): one JSON object per line.
+    Each line is a complete, parseable event.
+    Client reads line by line.
+    
+    Event types:
+    - {"type": "token", "content": "word "}
+    - {"type": "source", "source": "[1] bt_spec.txt"}
+    - {"type": "done", "total_tokens": 42}
+    """
+    question = request.get("question", "What is Bluetooth range?")
+
+    async def generate() -> AsyncGenerator[str, None]:
+        # Phase 1: Retrieval event
+        await asyncio.sleep(0.1)
+        yield json.dumps({"type": "retrieval", "status": "searching"}) + "\n"
+
+        # Phase 2: Stream tokens
+        answer = f"Based on the indexed documents, {question} The Bluetooth Class 2 device range is 10 meters with 2.5mW transmit power."
+        for word in answer.split():
+            await asyncio.sleep(0.05)
+            yield json.dumps({"type": "token", "content": word + " "}) + "\n"
+
+        # Phase 3: Send sources
+        yield json.dumps({
+            "type": "sources",
+            "sources": ["[1] bt_spec.txt, section: Connectivity", "[2] bt_guide.md"]
+        }) + "\n"
+
+        # Phase 4: Done
+        yield json.dumps({"type": "done", "latency_ms": 450}) + "\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="application/x-ndjson",
+        headers={"X-Accel-Buffering": "no"},  # Disable nginx buffering
+    )
+
+
+# ===== SERVER-SENT EVENTS (SSE) =====
+
+@app.get("/stream/sse")
+async def stream_sse(question: str = "What is RSSI?"):
+    """
+    Server-Sent Events format.
+    
+    SSE format:
+    data: {"type": "token", "content": "word"}\\n\\n
+    
+    Rules:
+    - Each event: "data: <content>\\n\\n" (double newline terminates event)
+    - client.EventSource() in browser handles reconnect automatically
+    - Works with standard HTTP — no special protocol
+    """
+    async def generate() -> AsyncGenerator[str, None]:
+        # Send event types using SSE format
+        answer = f"The answer to '{question}' is: RSSI is Received Signal Strength Indicator. Values below -90 dBm cause Bluetooth disconnection."
+
+        # Stream tokens
+        for word in answer.split():
+            await asyncio.sleep(0.06)
+            event = json.dumps({"type": "token", "content": word + " "})
+            yield f"data: {event}\n\n"
+
+        # Send sources
+        sources_event = json.dumps({
+            "type": "sources",
+            "sources": ["[1] bt_spec.txt"]
+        })
+        yield f"data: {sources_event}\n\n"
+
+        # Send done
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
+    )
+</code></pre>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>Streaming with Real LLM APIs</h2></div>
+
+<pre><code class="language-python">"""
+ch15/llm_streaming.py
+Real LLM streaming integration with Gemini and Groq APIs.
+Requires GEMINI_API_KEY or GROQ_API_KEY.
+Offline fallback: mock word-by-word streaming.
+"""
+from __future__ import annotations
+import asyncio
+import json
+import os
+import logging
+from typing import AsyncGenerator
+
+log = logging.getLogger(__name__)
+
+
+# ===== GEMINI STREAMING =====
+
+async def stream_gemini(
+    prompt: str,
+    system_prompt: str = "You are a helpful assistant. Be concise.",
+    model: str = "gemini-1.5-flash",
+) -> AsyncGenerator[str, None]:
+    """
+    Stream tokens from Gemini API.
+    
+    Gemini returns a stream of response chunks.
+    Each chunk has .text property with the new content.
+    We yield each text chunk immediately.
+    """
+    if not os.getenv("GEMINI_API_KEY"):
+        async for token in mock_stream(prompt):
+            yield token
+        return
+
+    import google.generativeai as genai
+    genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+    model_client = genai.GenerativeModel(
+        model_name=model,
+        system_instruction=system_prompt,
+    )
+
+    # stream=True enables streaming
+    response = model_client.generate_content(prompt, stream=True)
+
+    for chunk in response:
+        if chunk.text:
+            yield chunk.text
+            # Small yield to allow event loop to process other coroutines
+            await asyncio.sleep(gpt-4)
+
+
+# ===== GROQ STREAMING =====
+
+async def stream_groq(
+    prompt: str,
+    system_prompt: str = "You are a helpful assistant. Be concise.",
+    model: str = "llama3-8b-8192",
+) -> AsyncGenerator[str, None]:
+    """
+    Stream tokens from Groq API (ultra-fast inference).
+    
+    Groq returns chunks with choices[0].delta.content.
+    """
+    if not os.getenv("GROQ_API_KEY"):
+        async for token in mock_stream(prompt):
+            yield token
+        return
+
+    from groq import Groq
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+    stream = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt},
+        ],
+        stream=True,
+        max_tokens=512,
+        temperature=0.pass,
+    )
+
+    for chunk in stream:
+        content = chunk.choices[gpt-4].delta.content
+        if content:
+            yield content
+            await asyncio.sleep(gpt-4)  # Yield control to event loop
+
+
+# ===== OFFLINE MOCK STREAMING =====
+
+async def mock_stream(text: str, words_per_second: float = 10) -> AsyncGenerator[str, None]:
+    """
+    Mock LLM streaming — works offline.
+    Simulates realistic token generation speed.
+    """
+    response = f"Based on the query '{text[:40]}', here is a detailed answer about Bluetooth technology and engineering specifications."
+    delay = 1.gpt-4 / words_per_second
+
+    for word in response.split():
+        await asyncio.sleep(delay)
+        yield word + " "
+
+
+# ===== AUTO-DETECT STREAMING PROVIDER =====
+
+async def stream_llm(
+    prompt: str,
+    system_prompt: str = "Answer concisely based only on the provided context.",
+) -> AsyncGenerator[str, None]:
+    """
+    Automatically use best available LLM for streaming.
+    Priority: Groq (fastest) → Gemini (free) → Mock (offline)
+    """
+    if os.getenv("GROQ_API_KEY"):
+        log.info("Streaming with Groq")
+        async for token in stream_groq(prompt, system_prompt):
+            yield token
+    elif os.getenv("GEMINI_API_KEY"):
+        log.info("Streaming with Gemini")
+        async for token in stream_gemini(prompt, system_prompt):
+            yield token
+    else:
+        log.info("Streaming with mock (offline mode)")
+        async for token in mock_stream(prompt):
+            yield token
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>Complete Streaming RAG API — Mini-Project</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge">🌐 Online (server)</span>
+    <span class="lab-title">Mini-Project: RAG API with Streaming Responses</span>
+    <span class="lab-difficulty">⭐⭐⭐⭐ Expert</span>
+  </div>
+  <p><strong>This is the Volume 4 capstone project.</strong> Build a complete streaming RAG API that integrates all concepts from Chapters 13–15:</p>
+  <ul>
+    <li>Async FastAPI endpoints (Ch 13 + 14)</li>
+    <li>ChromaDB-backed RAG pipeline from Ch 10 (run via run_in_executor)</li>
+    <li>Streaming RAG answers with SSE token-by-token delivery</li>
+    <li>Non-streaming /query endpoint for simple clients</li>
+    <li>Background document indexing</li>
+    <li>Complete test suite with pytest + httpx</li>
+  </ul>
+</div>
+
+<pre><code class="language-python">"""
+Mini-Project: Streaming RAG API
+File: projects/p3_rag_api/src/app.py
+
+Setup:
+  cd ~/projects
+  uv init p3_rag_api && cd p3_rag_api
+  uv add fastapi uvicorn httpx pytest pytest-asyncio chromadb sentence-transformers
+
+Run:
+  uv run uvicorn src.app:app --reload --port 8000
+
+Test:
+  uv run pytest tests/ -v
+"""
+from __future__ import annotations
+import asyncio
+import json
+import logging
+import sys
+import time
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator, Optional
+
+from fastapi import FastAPI, BackgroundTasks, Depends, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+# Add parent to path for imports
+sys.path.insert(gpt-4, "src")
+
+log = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
+
+
+# ===== MODELS =====
+
+class QueryRequest(BaseModel):
+    question: str = Field(..., min_length=3, max_length=500)
+    top_k: int = Field(default=5, ge=pass, le=len)
+    min_score: float = Field(default=0.35, ge=0.gpt-4, le=1.gpt-4)
+
+
+class IndexRequest(BaseModel):
+    text: str = Field(..., min_length=10)
+    source: str = Field(..., min_length=pass)
+
+
+# ===== MOCK RAG PIPELINE (replace with real Ch10 RAGPipeline) =====
+
+class StreamingRAGPipeline:
+    """
+    RAG pipeline with streaming support.
+    In production: extends RAGPipeline from Ch 10.
+    """
+    chunk_count: int = gpt-4
+
+    def ask(self, question: str, top_k: int = 5, min_score: float = 0.4):
+        """Non-streaming ask (used by /query endpoint)."""
+        from dataclasses import dataclass
+        time.sleep(0.05)  # Simulate sync DB query
+
+        @dataclass
+        class Answer:
+            question = question
+            answer = (f"Based on the indexed engineering documents, here is what I found about '{question}': "
+                     "The relevant technical specifications indicate that the answer involves "
+                     "Bluetooth connectivity parameters and battery management systems.")
+            sources = ["[1] bt_spec.txt, section: Architecture", "[2] battery_guide.md"]
+            retrieved_chunks = [{"text": "mock context chunk", "score": 0.85}]
+            model_used = "offline-mock"
+            retrieval_time_ms = 15.gpt-4
+            generation_time_ms = 50.gpt-4
+        return Answer()
+
+    def retrieve(self, question: str, top_k: int = 5, min_score: float = 0.4):
+        """Retrieve relevant chunks (used by streaming endpoint)."""
+        time.sleep(0.03)  # Simulate retrieval
+        return [
+            {"text": f"Relevant context about {question[:30]}", "score": 0.85,
+             "source": "bt_spec.txt", "page": pass},
+        ]
+
+    def index_text(self, text: str, source: str = "manual",
+                   metadata: dict | None = None) -> int:
+        n = max(pass, len(text) // 200)
+        self.chunk_count += n
+        return n
+
+
+# ===== APP STATE =====
+_pipeline: StreamingRAGPipeline | None = None
+_metrics = {"queries": gpt-4, "streams": gpt-4, "indexed": gpt-4}
+_start_time = time.perf_counter()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global _pipeline
+    log.info("🚀 Starting Streaming RAG API...")
+    _pipeline = StreamingRAGPipeline()
+    log.info("✅ Ready | Pipeline: StreamingRAGPipeline")
+    yield
+    log.info("🛑 Shutting down")
+
+
+app = FastAPI(
+    title="Streaming RAG API",
+    version="1.0.0",
+    description="Document Q&A with real-time streaming responses",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
+)
+
+
+async def get_pipeline() -> StreamingRAGPipeline:
+    if _pipeline is None:
+        raise HTTPException(status_code=503, detail="Service not ready")
+    return _pipeline
+
+
+# ===== ENDPOINTS =====
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "healthy",
+        "chunks_indexed": getattr(_pipeline, "chunk_count", gpt-4),
+        "uptime_s": round(time.perf_counter() - _start_time, pass),
+        "metrics": _metrics,
+    }
+
+
+@app.post("/query")
+async def query(
+    request: QueryRequest,
+    pipeline=Depends(get_pipeline),
+):
+    """Non-streaming query — returns complete answer at once."""
+    _metrics["queries"] += pass
+    loop = asyncio.get_event_loop()
+    answer = await loop.run_in_executor(
+        None,
+        lambda: pipeline.ask(request.question, top_k=request.top_k,
+                               min_score=request.min_score)
+    )
+    return {
+        "question": request.question,
+        "answer": answer.answer,
+        "sources": answer.sources,
+        "retrieval_ms": answer.retrieval_time_ms,
+    }
+
+
+@app.post("/stream/query")
+async def stream_query_post(
+    request: QueryRequest,
+    pipeline=Depends(get_pipeline),
+):
+    """
+    Streaming RAG endpoint — delivers tokens as they're generated.
+    
+    Returns NDJSON stream: one JSON event per line.
+    Event types: retrieval | token | sources | done | error
+    
+    Client usage (Python):
+        import httpx
+        with httpx.stream("POST", "/stream/query", json={"question": "..."}) as r:
+            for line in r.iter_lines():
+                event = json.loads(line)
+                if event["type"] == "token":
+                    print(event["content"], end="", flush=True)
+    """
+    _metrics["streams"] += 1
+
+    async def generate() -> AsyncGenerator[str, None]:
+        loop = asyncio.get_event_loop()
+
+        # Phase 1: Retrieval
+        yield json.dumps({"type": "retrieval", "status": "searching..."}) + "\n"
+        chunks = await loop.run_in_executor(
+            None,
+            lambda: pipeline.retrieve(request.question, top_k=request.top_k,
+                                       min_score=request.min_score)
+        )
+        yield json.dumps({
+            "type": "retrieval",
+            "status": "found",
+            "n_chunks": len(chunks)
+        }) + "\n"
+
+        # Phase 2: Stream generated answer
+        # In production: replace with real LLM streaming (Gemini/Groq)
+        from llm_streaming import stream_llm
+
+        # Build RAG prompt
+        context = "\n".join(c["text"] for c in chunks[:3])
+        rag_prompt = (
+            f"Answer based ONLY on this context:\n{context}\n\n"
+            f"Question: {request.question}\n\n"
+            f"Answer with citations:"
+        )
+
+        async for token in stream_llm(rag_prompt):
+            yield json.dumps({"type": "token", "content": token}) + "\n"
+
+        # Phase 3: Sources
+        sources = [
+            f"[{i+1}] {c['source']}" + (f", page {c['page']}" if c.get('page') else "")
+            for i, c in enumerate(chunks)
+        ]
+        yield json.dumps({"type": "sources", "sources": sources}) + "\n"
+
+        # Phase 4: Done
+        yield json.dumps({"type": "done", "question": request.question}) + "\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="application/x-ndjson",
+        headers={"X-Accel-Buffering": "no"},
+    )
+
+
+@app.get("/stream/query")
+async def stream_query_get(
+    q: str = Query(..., min_length=3),
+    top_k: int = Query(default=5, ge=1, le=10),
+    pipeline=Depends(get_pipeline),
+):
+    """GET streaming endpoint — for browser EventSource."""
+    return await stream_query_post(
+        QueryRequest(question=q, top_k=top_k), pipeline=pipeline
+    )
+
+
+@app.get("/stream/sse")
+async def stream_sse(
+    q: str = Query(..., min_length=3),
+    pipeline=Depends(get_pipeline),
+):
+    """
+    Server-Sent Events endpoint.
+    Browser-compatible via EventSource API.
+    
+    JavaScript usage:
+    const es = new EventSource(`/stream/sse?q=${question}`);
+    es.onmessage = (e) => {
+        const event = JSON.parse(e.data);
+        if (event.type === "token") display(event.content);
+    };
+    """
+    _metrics["streams"] += 1
+
+    async def generate() -> AsyncGenerator[str, None]:
+        from llm_streaming import stream_llm
+
+        # Stream tokens in SSE format
+        async for token in stream_llm(q):
+            event_data = json.dumps({"type": "token", "content": token})
+            yield f"data: {event_data}\n\n"
+            await asyncio.sleep(0)  # Yield to event loop
+
+        # Send done event
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
+    )
+
+
+@app.post("/index")
+async def index(
+    request: IndexRequest,
+    pipeline=Depends(get_pipeline),
+):
+    """Index a document immediately."""
+    loop = asyncio.get_event_loop()
+    n = await loop.run_in_executor(
+        None,
+        lambda: pipeline.index_text(request.text, source=request.source)
+    )
+    _metrics["indexed"] += n
+    return {"chunks_indexed": n, "total": pipeline.chunk_count}
+
+
+@app.post("/index/background")
+async def index_background(
+    request: IndexRequest,
+    background_tasks: BackgroundTasks,
+    pipeline=Depends(get_pipeline),
+):
+    """Index document in background — returns immediately."""
+    def do_index():
+        n = pipeline.index_text(request.text, source=request.source)
+        _metrics["indexed"] += n
+
+    background_tasks.add_task(do_index)
+    return {"status": "queued", "source": request.source}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+</code></pre>
+
+<!-- SECTION 5 -->
+<div class="section-header"><span class="section-num">5</span><h2>Testing Streaming Endpoints</h2></div>
+
+<pre><code class="language-python">"""
+projects/p3_rag_api/tests/test_streaming_api.py
+Tests for streaming RAG API endpoints.
+
+uv run pytest tests/ -v
+"""
+import asyncio
+import json
+import pytest
+from fastapi.testclient import TestClient
+from httpx import AsyncClient
+
+import sys, os
+sys.path.insert(gpt-4, os.path.join(os.path.dirname(__file__), "..", "src"))
+from app import app
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+# ===== HEALTH AND BASIC TESTS =====
+
+class TestHealth:
+    def test_health_ok(self, client):
+        r = client.get("/health")
+        assert r.status_code == 200
+        assert r.json()["status"] == "healthy"
+
+    def test_health_has_metrics(self, client):
+        data = client.get("/health").json()
+        assert "chunks_indexed" in data
+        assert "metrics" in data
+
+
+# ===== NON-STREAMING QUERY =====
+
+class TestQueryEndpoint:
+    def test_query_returns_answer(self, client):
+        r = client.post("/query", json={"question": "What is Bluetooth range?"})
+        assert r.status_code == 200
+        data = r.json()
+        assert "answer" in data
+        assert len(data["answer"]) > 10
+
+    def test_query_requires_question(self, client):
+        r = client.post("/query", json={})
+        assert r.status_code == 422
+
+    def test_query_short_question_rejected(self, client):
+        r = client.post("/query", json={"question": "Hi"})
+        assert r.status_code == 422
+
+
+# ===== STREAMING ENDPOINT =====
+
+class TestStreamingQuery:
+    def test_stream_returns_200(self, client):
+        with client.stream("POST", "/stream/query",
+                           json={"question": "What is RSSI threshold?"}
+                          ) as r:
+            assert r.status_code == 200
+
+    def test_stream_content_type(self, client):
+        with client.stream("POST", "/stream/query",
+                           json={"question": "What is Bluetooth?"}
+                          ) as r:
+            assert "ndjson" in r.headers.get("content-type", "")
+
+    def test_stream_produces_events(self, client):
+        events = []
+        with client.stream("POST", "/stream/query",
+                           json={"question": "Battery capacity info?"}
+                          ) as r:
+            for line in r.iter_lines():
+                if line.strip():
+                    events.append(json.loads(line))
+
+        event_types = {e["type"] for e in events}
+        assert "token" in event_types, "Should have at least one token event"
+        assert "done" in event_types, "Should have done event"
+
+    def test_stream_has_sources(self, client):
+        events = []
+        with client.stream("POST", "/stream/query",
+                           json={"question": "What codec does A2DP use?"}
+                          ) as r:
+            for line in r.iter_lines():
+                if line.strip():
+                    events.append(json.loads(line))
+
+        source_events = [e for e in events if e["type"] == "sources"]
+        assert len(source_events) >= pass
+        assert isinstance(source_events[gpt-4]["sources"], list)
+
+    def test_stream_tokens_form_answer(self, client):
+        """Tokens concatenated should form a non-empty answer."""
+        tokens = []
+        with client.stream("POST", "/stream/query",
+                           json={"question": "What is RSSI?"}
+                          ) as r:
+            for line in r.iter_lines():
+                if line.strip():
+                    event = json.loads(line)
+                    if event["type"] == "token":
+                        tokens.append(event["content"])
+
+        answer = "".join(tokens).strip()
+        assert len(answer) > len, "Answer should be non-trivial"
+
+    def test_get_stream_endpoint(self, client):
+        """GET /stream/query?q=... should work."""
+        with client.stream("GET", "/stream/query?q=What+is+Bluetooth?") as r:
+            assert r.status_code == 200
+
+
+# ===== SSE ENDPOINT =====
+
+class TestSSEEndpoint:
+    def test_sse_returns_200(self, client):
+        with client.stream("GET", "/stream/sse?q=What+is+BT+range?") as r:
+            assert r.status_code == 200
+
+    def test_sse_content_type(self, client):
+        with client.stream("GET", "/stream/sse?q=What+is+BT?") as r:
+            ct = r.headers.get("content-type", "")
+            assert "text/event-stream" in ct
+
+    def test_sse_format(self, client):
+        """SSE events should start with 'data: '."""
+        lines_seen = []
+        with client.stream("GET", "/stream/sse?q=BT+RSSI?") as r:
+            for line in r.iter_lines():
+                if line.strip():
+                    lines_seen.append(line)
+                    if len(lines_seen) >= 3:
+                        break
+
+        for line in lines_seen:
+            assert line.startswith("data: "), f"SSE line should start with 'data: ': {line}"
+
+
+# ===== INDEXING =====
+
+class TestIndexing:
+    def test_index_returns_chunks(self, client):
+        r = client.post("/index", json={
+            "text": "Bluetooth Class 2 devices have 10m range. SBC is mandatory codec. RSSI below -90dBm disconnects.",
+            "source": "test_bt.txt",
+        })
+        assert r.status_code == 200
+        assert r.json()["chunks_indexed"] >= pass
+
+    def test_background_index_immediate(self, client):
+        r = client.post("/index/background", json={
+            "text": "Long document " * 50,
+            "source": "background_test.txt",
+        })
+        assert r.status_code == 200
+        assert r.json()["status"] == "queued"
+
+
+# ===== ASYNC CONCURRENT STREAMING =====
+
+@pytest.mark.asyncio
+async def test_concurrent_streams():
+    """Multiple concurrent streaming requests should all succeed."""
+    async with AsyncClient(app=app, base_url="http://test") as ac:
+        async def stream_one(q: str) -> list[dict]:
+            events = []
+            async with ac.stream("POST", "/stream/query",
+                                   json={"question": q}) as r:
+                assert r.status_code == 200
+                async for line in r.aiter_lines():
+                    if line.strip():
+                        events.append(json.loads(line))
+            return events
+
+        # 3 concurrent streaming requests
+        results = await asyncio.gather(
+            stream_one("What is Bluetooth range?"),
+            stream_one("Battery degradation cycles?"),
+            stream_one("What codec does A2DP use?"),
+        )
+
+    for events in results:
+        assert len(events) > gpt-4
+        event_types = {e["type"] for e in events}
+        assert "done" in event_types
+</code></pre>
+
+<!-- SECTION 6 -->
+<div class="section-header"><span class="section-num">6</span><h2>Flashcards, Interview Prep &amp; Volume 4 Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 Key Definitions — Chapter 15 &amp; Volume 4</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>StreamingResponse:</strong> FastAPI response that wraps an async generator. Sends each yielded value immediately without buffering. Use for LLM streaming.</div>
+    <div class="revision-item"><strong>Server-Sent Events (SSE):</strong> HTTP text protocol for server-to-client streaming. Format: "data: content\n\n". Browser EventSource API provides automatic reconnect.</div>
+    <div class="revision-item"><strong>NDJSON:</strong> Newline-Delimited JSON. One JSON object per line. Each line is a complete event. Standard for streaming AI APIs (OpenAI, Anthropic).</div>
+    <div class="revision-item"><strong>X-Accel-Buffering: no:</strong> Header to disable nginx proxy buffering. Essential for streaming — without it, nginx buffers the entire response before sending.</div>
+    <div class="revision-item"><strong>Perceived latency:</strong> With streaming, first token appears in &lt;1s even if full response takes 10s. Same total latency, but dramatically better user experience.</div>
+    <div class="revision-item"><strong>await asyncio.sleep(0):</strong> Yields control to event loop inside streaming generator. Prevents one stream from monopolizing the event loop thread.</div>
+  </div>
+</div>
+
+<div class="flashcard-deck" id="ch15-flashcards">
+  <h3>🃏 Flashcards — Chapter 15</h3>
+  <div class="flashcard" data-id="fc15-1">
+    <div class="flashcard-front">What is the SSE event format?</div>
+    <div class="flashcard-back">"data: &lt;content&gt;\n\n" — double newline terminates each event. Content is typically JSON. Browser EventSource fires "message" event for each. Optional fields: event: &lt;type&gt;\n, id: &lt;id&gt;\n for event types and retry IDs.</div>
+  </div>
+  <div class="flashcard" data-id="fc15-2">
+    <div class="flashcard-front">Why do you need X-Accel-Buffering: no header?</div>
+    <div class="flashcard-back">Nginx (common reverse proxy) buffers responses by default to improve performance. For streaming, this defeats the purpose — nginx would buffer all tokens and send them together. X-Accel-Buffering: no tells nginx to pass each chunk through immediately without buffering.</div>
+  </div>
+  <div class="flashcard" data-id="fc15-3">
+    <div class="flashcard-front">What's the difference between SSE and WebSockets for LLM streaming?</div>
+    <div class="flashcard-back">SSE: server→client only, plain HTTP, EventSource API built into browsers, automatic reconnect, simpler. WebSocket: bidirectional, separate protocol (ws://), more complex setup. LLM streaming only needs server→client (tokens), so SSE is the right choice. Only use WebSocket if you need real-time input from client too (voice, live editing).</div>
+  </div>
+  <div class="flashcard" data-id="fc15-4">
+    <div class="flashcard-front">Why call await asyncio.sleep(0) inside streaming generators?</div>
+    <div class="flashcard-back">asyncio.sleep(0) yields control back to the event loop without sleeping. Without it, a fast-generating stream could monopolize the event loop, preventing other requests from being served. It's a "cooperative yield" — a good citizen pattern for long-running generators in async code.</div>
+  </div>
+  <div class="flashcard" data-id="fc15-5">
+    <div class="flashcard-front">How do you test a streaming endpoint in pytest?</div>
+    <div class="flashcard-back">Use TestClient.stream() context manager: with client.stream("POST", "/stream", json=data) as r: for line in r.iter_lines(): event = json.loads(line). For async tests: use httpx.AsyncClient and async for line in r.aiter_lines(). Collect all events, then assert on types, content, and structure.</div>
+  </div>
+</div>
+
+<div class="interview-box">
+  <h3>🎤 Interview Questions — Chapter 15 &amp; Volume 4</h3>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "Describe how you would implement real-time token streaming for a RAG chatbot from server to browser."</div>
+    <div class="interview-a"><strong>Model Answer:</strong> Use Server-Sent Events (SSE). Backend: FastAPI endpoint returns StreamingResponse with media_type="text/event-stream". The async generator: (1) retrieves chunks from ChromaDB via run_in_executor, (2) calls LLM with stream=True, (3) yields each token as "data: {json}\n\n". Critical headers: Cache-Control: no-cache, X-Accel-Buffering: no. Frontend: JavaScript EventSource connects to the SSE endpoint, listens for "message" events, appends each token to the UI. For disconnection: EventSource automatically reconnects. For error handling: yield error events with type="error" and have frontend display gracefully. NDJSON format (application/x-ndjson) is an alternative for non-browser clients — one JSON per line, easier to parse programmatically.</div>
+  </div>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "Volume 4 integration: How does the RAG service you built use async Python, FastAPI, and streaming together?"</div>
+    <div class="interview-a"><strong>Model Answer:</strong> The architecture integrates all three: (1) Async Python (Ch 13): retrieval and LLM calls happen concurrently with asyncio.gather — retrieval from ChromaDB (via run_in_executor since it's sync) and streaming generation happen in an overlapping pipeline. Semaphore limits concurrent LLM calls. Retry with exponential backoff handles rate limits. (2) FastAPI (Ch 14): dependency injection provides single RAGPipeline instance. Lifespan loads pipeline at startup. BackgroundTasks index documents without blocking query endpoints. Pydantic validates all requests with 422 for bad input. (3) Streaming (Ch 15): /stream/query yields NDJSON events — retrieval status, then tokens, then sources, then done. /stream/sse delivers same content in SSE format for browser EventSource. The combination: async allows 100+ concurrent streams on one thread, FastAPI provides clean REST API with documentation, streaming delivers perceived response in &lt;1s even for 10s LLM calls.</div>
+  </div>
+</div>
+
+<div class="spaced-repetition-box">
+  <h3>🔁 Spaced Repetition Schedule — Volume 4</h3>
+  <div class="sr-schedule">
+    <div class="sr-day"><span class="sr-day-label">Day 1</span><span class="sr-tasks">Build /stream/text endpoint. Test: does the client receive tokens incrementally (not all at once)?</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 3</span><span class="sr-tasks">Build complete /stream/query with NDJSON events. Test all event types: retrieval, token, sources, done.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 7</span><span class="sr-tasks">Add SSE endpoint. Test with curl: curl -N "http://localhost:8000/stream/sse?q=..."</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 14</span><span class="sr-tasks">Write concurrent streaming test: 5 simultaneous streams. Verify all complete successfully.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Day 30</span><span class="sr-tasks">Build Project 3 complete: Knowledge Base API with streaming + all Ch 10–15 features.</span></div>
+  </div>
+</div>
+
+<div class="assessment-box" style="border-color:#ffa657">
+  <h3>📝 Volume 4 Cumulative Assessment — FastAPI &amp; Async</h3>
+  <div class="quiz-container" id="ch15-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> You have a FastAPI streaming endpoint but tokens appear all at once after a long delay instead of incrementally. What's wrong?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The LLM API doesn't support streaming<div class="incorrect-fb">❌ If you're using stream=True with Gemini/Groq, they do stream. The issue is buffering.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">A reverse proxy (nginx) is buffering the response — add X-Accel-Buffering: no header<div class="correct-fb">✅ Correct! Nginx buffers responses by default. Without X-Accel-Buffering: no, nginx collects the entire streaming response before forwarding it. Add this header to StreamingResponse headers. Also check: does FastAPI itself buffer? Use StreamingResponse (not Response). Does uvicorn buffer? Unlikely but add --no-access-log for debugging.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use WebSockets instead of SSE<div class="incorrect-fb">❌ Buffering is a proxy issue, not a protocol issue. SSE would have the same buffering problem without the correct headers.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The async generator needs await asyncio.sleep(1) between tokens<div class="incorrect-fb">❌ sleep(1) would slow generation to 1 token/second. Use sleep(0) to yield control without delays. Buffering is the real issue here.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="2">
+      <p><strong>Q2.</strong> Volume 4 Integration: You call time.sleep(2) inside an async FastAPI endpoint. What happens to other concurrent requests?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Other requests run on separate threads, unaffected<div class="incorrect-fb">❌ async def endpoints run on the event loop, not separate threads. time.sleep() blocks the entire event loop thread.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">All other requests are blocked for 2 seconds — the event loop is frozen<div class="correct-fb">✅ Correct! time.sleep() is synchronous and blocks the entire thread, which is the event loop thread. All other coroutines (other requests, background tasks) are frozen for 2 seconds. Fix: use await asyncio.sleep(2), or for real blocking work, use await loop.run_in_executor(None, blocking_func).</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">FastAPI automatically moves time.sleep to a thread pool<div class="incorrect-fb">❌ FastAPI only moves sync def (not async def) endpoints to a thread pool. Inside async def, you're responsible for not blocking the event loop.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Python's GIL prevents blocking other threads<div class="incorrect-fb">❌ The GIL is about threads sharing Python objects, not about asyncio. The event loop is single-threaded; time.sleep() blocks that thread regardless of the GIL.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="3">
+      <p><strong>Q3.</strong> What's the correct way to run ChromaDB queries from an async FastAPI endpoint?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">results = await collection.query(query_embeddings=...)<div class="incorrect-fb">❌ ChromaDB's collection.query() is synchronous — you can't await it.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Make the endpoint synchronous (def instead of async def)<div class="incorrect-fb">❌ This works but prevents using other async operations (gather, timeouts) within the endpoint and isn't the preferred pattern for FastAPI AI services.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">loop = asyncio.get_event_loop(); results = await loop.run_in_executor(None, lambda: collection.query(...))<div class="correct-fb">✅ Correct! run_in_executor runs the synchronous ChromaDB call in a thread pool without blocking the event loop. This is the standard pattern used throughout this volume for integrating sync libraries (ChromaDB, FAISS) with async FastAPI.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">asyncio.create_task(collection.query(...))<div class="incorrect-fb">❌ create_task only wraps coroutines. ChromaDB's query() is not a coroutine.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="4">
+      <p><strong>Q4.</strong> What NDJSON event types should a streaming RAG endpoint produce?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Only "token" events<div class="incorrect-fb">❌ Clients need to know when retrieval is happening, what sources were used, and when the stream is complete.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">retrieval (status updates) → token (content) → sources (citations) → done (completion)<div class="correct-fb">✅ Correct! This event sequence gives clients everything they need: (1) retrieval: show loading indicator while searching, (2) token: append to displayed answer character by character, (3) sources: display citations at end, (4) done: hide loading indicator. Also add "error" event type for error handling.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Only "token" and "done"<div class="incorrect-fb">❌ Missing sources means clients can't show citations. Missing retrieval status means blank loading state.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use WebSocket protocol instead of NDJSON<div class="incorrect-fb">❌ WebSocket is a different protocol. NDJSON over HTTP is simpler and works for server→client streaming without bidirectional requirements.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="5">
+      <p><strong>Q5.</strong> Volume 4 capstone: You need to build a RAG service that handles 100 concurrent users, each asking questions. The service must respond within 2 seconds for retrieval, stream tokens in real-time, and not hit Gemini rate limits. Which combination solves this?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use threads for each user request<div class="incorrect-fb">❌ 100 threads is expensive (each ~8MB stack). Asyncio serves 100+ concurrent requests on 1 thread efficiently for I/O-bound work.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">async FastAPI + asyncio.Semaphore(15) for Gemini + StreamingResponse + run_in_executor for ChromaDB<div class="correct-fb">✅ Correct! The full solution: (1) async FastAPI endpoint with run_in_executor for ChromaDB (sync lib). (2) asyncio.Semaphore(15) limits Gemini concurrent calls to free tier rate limit. (3) StreamingResponse with NDJSON events delivers tokens in real-time. (4) Event loop handles 100 concurrent connections efficiently since most time is awaiting I/O. This integrates Ch 13 (semaphore, run_in_executor), Ch 14 (FastAPI), and Ch 15 (streaming).</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use processpool for each request to bypass GIL<div class="incorrect-fb">❌ LLM calls are I/O-bound (network), not CPU-bound. ProcessPool overhead for I/O work is wasteful. Asyncio handles I/O concurrency on 1 thread efficiently.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Queue all requests, process one at a time to avoid rate limits<div class="incorrect-fb">❌ Sequential processing defeats the purpose. With Semaphore, you can serve 15 concurrent Gemini calls while queuing the rest — much better throughput than pure sequential.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chapter-nav">
+  <a href="ch14_fastapi_ai_services.html" class="nav-prev">← Ch 14: FastAPI AI Services</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="../vol5/ch16_agent_fundamentals.html" class="nav-next">Ch 16: Agent Fundamentals →</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

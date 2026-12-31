@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch 36: AI System Design Interviews | AI Engineering Masterclass</title>
+<style>
+:root{--p:#6366f1;--pd:#4f46e5;--s:#22d3ee;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--bg:#0f172a;--card:#1e293b;--card2:#263548;--txt:#e2e8f0;--muted:#94a3b8;--border:#334155;--code:#0d1117;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.7;}
+.nav{background:var(--card);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
+.nav a{color:var(--muted);text-decoration:none;font-size:.82rem;margin-left:1rem;} .nav a:hover{color:var(--s);}
+.hero{background:linear-gradient(135deg,#0f172a,#1e1b4b,#0f172a);border-bottom:1px solid var(--border);padding:3rem 2rem;text-align:center;}
+.vb{display:inline-block;background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:.3rem 1rem;border-radius:20px;font-size:.8rem;font-weight:700;text-transform:uppercase;margin-bottom:1rem;}
+h1{font-size:2.2rem;font-weight:800;} h1 span{background:linear-gradient(135deg,var(--s),var(--p));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sub{color:var(--muted);font-size:1rem;max-width:700px;margin:.8rem auto 0;}
+.wrap{max-width:1100px;margin:0 auto;padding:2rem;}
+.sec{margin-bottom:3rem;}
+.sh{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:2px solid var(--border);}
+.si{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.sh h2{font-size:1.4rem;font-weight:700;}
+.sd-card{background:var(--card);border:1px solid var(--border);border-radius:11px;margin-bottom:2rem;overflow:hidden;}
+.sd-header{background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(34,211,238,.08));padding:1.5rem;border-bottom:1px solid var(--border);}
+.sd-header h3{font-size:1.1rem;font-weight:700;color:var(--txt);margin-bottom:.4rem;}
+.sd-header p{color:var(--muted);font-size:.88rem;}
+.sd-body{padding:1.5rem;}
+.step{display:flex;gap:1rem;margin-bottom:1.2rem;align-items:flex-start;}
+.step-num{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;margin-top:3px;}
+.step-content h4{color:var(--txt);font-size:.92rem;font-weight:600;margin-bottom:.3rem;}
+.step-content p{color:var(--muted);font-size:.88rem;}
+pre{background:var(--code);border:1px solid var(--border);border-radius:7px;padding:1rem;overflow-x:auto;margin:.8rem 0;font-size:.8rem;line-height:1.55;}
+code{font-family:'Cascadia Code','Fira Code',monospace;}
+.kw{color:#ff7b72;}.fn{color:#d2a8ff;}.st{color:#a5d6ff;}.cm{color:#8b949e;}.num{color:#79c0ff;}.cl{color:#ffa657;}
+.ins{background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(34,211,238,.05));border:1px solid rgba(99,102,241,.3);border-radius:7px;padding:.9rem 1.1rem;margin:.8rem 0;}
+.ins h4{color:var(--s);font-size:.82rem;font-weight:700;margin-bottom:.4rem;}
+.verdict{padding:.8rem 1rem;border-radius:7px;margin:.5rem 0;font-size:.88rem;}
+.v-good{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--ok);}
+.v-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:var(--warn);}
+.v-bad{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--err);}
+table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.83rem;}
+th{background:var(--card2);color:var(--s);padding:.5rem .9rem;text-align:left;border:1px solid var(--border);font-size:.77rem;text-transform:uppercase;}
+td{padding:.5rem .9rem;border:1px solid var(--border);color:var(--muted);}
+tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+ul.cl{list-style:none;padding:0;}
+ul.cl li{display:flex;align-items:flex-start;gap:.6rem;padding:.4rem 0;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.04);}
+ul.cl li::before{content:'check';color:var(--ok);font-weight:700;flex-shrink:0;margin-top:2px;}
+.info{background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-radius:7px;padding:1rem 1.3rem;margin-bottom:1.3rem;}
+.info h3{color:var(--s);margin-bottom:.4rem;} .info p{color:var(--muted);font-size:.93rem;}
+.arch-diagram{background:var(--code);border:1px solid var(--border);border-radius:7px;padding:1.2rem;margin:.8rem 0;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6;color:#a5d6ff;overflow-x:auto;}
+.mock-q{background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(34,211,238,.05));border:1px solid rgba(16,185,129,.3);border-radius:11px;padding:1.3rem;margin:1rem 0;}
+.mock-q h4{color:var(--ok);margin-bottom:.5rem;}
+.mock-q p{color:var(--muted);font-size:.9rem;}
+.chnav{display:flex;justify-content:space-between;margin-top:2.5rem;padding-top:1.3rem;border-top:1px solid var(--border);}
+.chnav a{display:flex;align-items:center;gap:.4rem;padding:.65rem 1.3rem;background:var(--card);border:1px solid var(--border);border-radius:7px;color:var(--muted);text-decoration:none;font-size:.88rem;transition:all .2s;}
+.chnav a:hover{border-color:var(--p);color:var(--txt);}
+p.at{color:var(--muted);margin-bottom:.8rem;line-height:1.8;} p.at strong{color:var(--txt);}
+.eb{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:7px;padding:.9rem 1.1rem;margin:.8rem 0;}
+.eb h4{color:var(--err);font-size:.82rem;font-weight:700;margin-bottom:.4rem;}
+.as{background:var(--card2);border-left:3px solid var(--p);border-radius:0 7px 7px 0;padding:.8rem 1rem;margin:.8rem 0;}
+.as h4{color:var(--p);font-size:.82rem;font-weight:700;margin-bottom:.4rem;text-transform:uppercase;}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="../index.html" style="color:var(--s);font-weight:700;">&#8592; Masterclass</a>
+  <div>
+    <a href="#framework">Framework</a>
+    <a href="#rag-design">RAG Design</a>
+    <a href="#agent-design">Agent Design</a>
+    <a href="#realtime">Real-time</a>
+    <a href="#practice">Practice</a>
+  </div>
+</nav>
+<div class="hero">
+  <div class="vb">Volume 10 &middot; Chapter 36</div>
+  <h1>AI System Design<br><span>Interviews</span></h1>
+  <p class="sub">Complete framework for AI system design interviews: how to structure your answer, 8 full design problems with worked solutions, architecture diagrams, trade-off tables, and mock interview exercises.</p>
+</div>
+<div class="wrap">
+
+<div class="info">
+  <h3>&#127919; How Senior AI System Design Interviews Work</h3>
+  <p>You're given an open-ended problem: "Design a customer support chatbot for a 10M user SaaS product." You have 45 minutes to: (1) clarify requirements, (2) estimate scale, (3) draw high-level architecture, (4) deep-dive on critical components, (5) discuss trade-offs. This chapter gives you a repeatable framework and 8 complete worked examples.</p>
+</div>
+
+<!-- =================== FRAMEWORK =================== -->
+<div class="sec" id="framework">
+<div class="sh"><div class="si" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">&#128205;</div><h2>The 5-Step AI System Design Framework</h2></div>
+
+<div class="sd-card">
+<div class="sd-header"><h3>CARS Framework for AI System Design</h3><p>Clarify &rarr; Architect &rarr; Refine &rarr; Scale &rarr; Summarize</p></div>
+<div class="sd-body">
+
+<div class="step"><div class="step-num">1</div><div class="step-content">
+<h4>Clarify Requirements (5 min)</h4>
+<p>Ask: What's the primary use case? Who are the users? What's the latency requirement? What's the accuracy vs. cost trade-off? Is data real-time or batch? Any compliance requirements (HIPAA, GDPR)?</p>
+<p style="color:var(--ok);font-size:.85rem;margin-top:.3rem;">Example: "Is 2-second response acceptable? Or does this need sub-500ms? This determines whether we can do reranking."</p>
+</div></div>
+
+<div class="step"><div class="step-num">2</div><div class="step-content">
+<h4>Estimate Scale (3 min)</h4>
+<p>Users &rarr; QPS &rarr; Data volume &rarr; Storage. For AI: also estimate token volume and cost. 100K users, 10 queries/day = 1M queries/day = ~12 QPS. At $0.01/query = $10K/day.</p>
+</div></div>
+
+<div class="step"><div class="step-num">3</div><div class="step-content">
+<h4>High-Level Architecture (10 min)</h4>
+<p>Draw the main components: user &#8594; API gateway &#8594; query processor &#8594; retriever &#8594; LLM &#8594; response. Add supporting infra: vector DB, cache, eval pipeline, observability.</p>
+</div></div>
+
+<div class="step"><div class="step-num">4</div><div class="step-content">
+<h4>Deep Dive: Critical Path (15 min)</h4>
+<p>Interviewer will probe 2-3 components. Know these in depth: retrieval quality, context assembly, caching, evaluation. Lead with trade-offs: "We could use dense-only retrieval which is simpler, or hybrid search for 15% better recall at 2x latency."</p>
+</div></div>
+
+<div class="step"><div class="step-num">5</div><div class="step-content">
+<h4>Identify Bottlenecks and Scale (10 min)</h4>
+<p>What fails first at 10x scale? LLM API rate limits? Vector DB throughput? Embedding generation? How do you add caching, horizontal scaling, model routing?</p>
+</div></div>
+
+</div>
+</div>
+
+<div class="ins"><h4>&#128308; What Interviewers Want to See</h4>
+<ul class="cl">
+  <li>Trade-off reasoning: "pgvector is simpler but Qdrant scales better because..." not just "use Qdrant"</li>
+  <li>Failure mode awareness: "The weak point is LLM rate limits - here's how to mitigate..."</li>
+  <li>Cost consciousness: estimate token costs, not just latency/throughput</li>
+  <li>Eval-first thinking: "How do we know it's working? We track faithfulness score via RAGAS in CI/CD"</li>
+  <li>Incremental complexity: start simple, add complexity only when needed</li>
+</ul>
+</div>
+</div>
+
+<!-- =================== DESIGN 1: RAG SYSTEM =================== -->
+<div class="sec" id="rag-design">
+<div class="sh"><div class="si" style="background:linear-gradient(135deg,#f59e0b,#d97706);">&#128269;</div><h2>AI System Design Problems</h2></div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 1: Enterprise RAG Knowledge Base</h3>
+  <p>Design a RAG-powered Q&A system for a 50,000-employee company with 10TB of internal documentation across 20 departments. Must support 10,000 concurrent users, respond in under 3 seconds, and handle sensitive data with access control.</p>
+</div>
+<div class="sd-body">
+
+<div class="as"><h4>Requirements Clarification</h4>
+<p class="at">Questions to ask: "Should users only see documents from their department? What languages? Is offline access needed? What counts as a correct answer - is 'I don't know' acceptable?" Answers: Yes tenant isolation per department, English only initially, online only, 'I don't know' preferred over hallucination.</p>
+</div>
+
+<div class="as"><h4>Scale Estimation</h4>
+<p class="at">10TB docs / 2KB avg chunk = 5B chunks (too many, use department sharding). Per department: ~500GB / 2KB = 250M chunks, 1536 dims float32 = 1.5TB vectors. With HNSW compression: ~300GB per department. Use 20 Qdrant collections (one per department).</p>
+</div>
+
+<div class="arch-diagram">Architecture:
+
+User Request
+    |
+[Auth Service] --ACL check-- [Tenant Router]
+    |                              |
+    v                              v
+[FastAPI Gateway]        [Department Collection Mapper]
+    |                              |
+    v                              v
+[Query Processor]         [Qdrant: dept_finance / dept_legal / ...]
+  - Contextualize               |
+  - Embed query                 |
+    |                      [Cross-Encoder Reranker]
+    v                              |
+[Semantic Cache]    hit----------&gt;|
+  (Redis, TTL=1h)   miss---------&gt;|
+    |                              v
+    v                     [Context Assembler]
+[GPT-4o / Claude]           (token budget: 8K)
+    |
+    v
+[Output Validator]
+  - Faithfulness NLI
+  - PII scrubber
+    |
+    v
+[Response + Citations]
+
+Observability: Phoenix traces every request
+Eval: RAGAS score computed async, alert if &lt;0.75</div>
+
+<div class="ins"><h4>&#128308; Key Design Decisions &amp; Trade-offs</h4></div>
+<table><tr><th>Decision</th><th>Choice</th><th>Alternative</th><th>Why</th></tr>
+<tr><td>Vector DB isolation</td><td>Collection per department</td><td>Shared + metadata filter</td><td>Hard security boundary, prevents data leaks</td></tr>
+<tr><td>Embedding model</td><td>nomic-embed-text (local)</td><td>text-embedding-3-large</td><td>Sensitive data can't go to OpenAI; comparable quality</td></tr>
+<tr><td>Retrieval strategy</td><td>Hybrid (dense + BM25)</td><td>Dense only</td><td>Internal docs have many exact terms (project codes, acronyms)</td></tr>
+<tr><td>Reranking</td><td>BGE reranker (local)</td><td>Cohere Rerank API</td><td>Data privacy + 20ms latency vs 150ms API call</td></tr>
+<tr><td>LLM</td><td>GPT-4o (Azure VPN)</td><td>Llama 3 70B on-prem</td><td>Quality + data never leaves Azure tenant</td></tr>
+</table>
+
+<div class="verdict v-good">&#10003; This design addresses: access control (collection isolation), data privacy (local embeddings + Azure), quality (hybrid retrieval + reranking), hallucination detection (NLI validator), and observability (Phoenix tracing).</div>
+
+<div class="mock-q"><h4>&#128276; Likely Follow-up Questions</h4>
+<p>Q: "How do you handle a user asking about a document they don't have access to?" A: "The tenant router maps user JWT to department collections. Cross-department queries return only from authorized collections. We log and alert on suspicious cross-department probing."</p>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 2: Real-time Customer Support AI Agent</h3>
+  <p>Design an AI agent for customer support at an e-commerce platform handling 100K support tickets/day. The agent must resolve tickets autonomously (order lookup, refunds, shipping queries), escalate to humans when uncertain, respond in under 2 seconds, and maintain conversation history across sessions.</p>
+</div>
+<div class="sd-body">
+
+<div class="as"><h4>Scale Estimation</h4>
+<p class="at">100K tickets/day = 1.2 QPS average, 10 QPS peak. Each ticket: ~5 turns avg = 500K LLM calls/day. At gpt-4o-mini ($0.6/1M tokens, avg 1K tokens/call) = $300/day. At 70% auto-resolution rate, saves 70K human agent hours/month.</p>
+</div>
+
+<div class="arch-diagram">Architecture:
+
+Customer Message
+    |
+[FastAPI - WebSocket for streaming]
+    |
+[Conversation Manager]
+  - Load session history (Redis, TTL=24h)
+  - Inject user context (order history, account tier)
+    |
+[LangGraph Agent: StateGraph]
+  Nodes:
+  - classify_intent (gpt-4o-mini, fast)
+  - retrieve_knowledge (RAG for FAQ/policy)
+  - lookup_order (tool: order_service API)
+  - process_refund (tool: payment_service, needs auth)
+  - escalate_human (tool: ticket_system)
+  - generate_response (gpt-4o, high quality)
+  
+  Conditional Edges:
+  - low_confidence --&gt; escalate_human
+  - tool_error --&gt; escalate_human
+  - sensitive_action --&gt; human_approval (HITL)
+    |
+[Output Validator]
+  - Toxic/harmful content check
+  - PII detection before logging
+    |
+[Response Stream (SSE)]
+    |
+[Async: Log to Phoenix, update CSAT score]</div>
+
+<div class="ins"><h4>&#128308; Key Design Decisions</h4></div>
+<table><tr><th>Decision</th><th>Rationale</th></tr>
+<tr><td>LangGraph for agent orchestration</td><td>Built-in checkpointing for session persistence, conditional edges for escalation routing</td></tr>
+<tr><td>Two-model approach (mini for classify, 4o for generate)</td><td>Mini is 10x cheaper, sufficient for intent classification; 4o quality only where needed</td></tr>
+<tr><td>Human-in-the-loop for refunds &gt;$100</td><td>Irreversible financial action; build trust incrementally</td></tr>
+<tr><td>WebSocket + SSE streaming</td><td>Perceived latency dramatically lower with streaming; customer sees response immediately</td></tr>
+<tr><td>Redis session storage, TTL=24h</td><td>Customer may return within same day; cheap to store; 24h TTL balances memory vs. continuity</td></tr>
+</table>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 3: Code Review AI Assistant</h3>
+  <p>Design an AI system that automatically reviews pull requests on GitHub, provides inline code comments, detects security vulnerabilities, suggests improvements, and learns from engineer feedback. Must handle 10K PRs/day across 50 repositories in multiple languages.</p>
+</div>
+<div class="sd-body">
+
+<div class="arch-diagram">Architecture:
+
+GitHub Webhook (PR opened/updated)
+    |
+[Event Queue - SQS/Kafka]
+    |
+[PR Processor Service]
+  - Fetch diff via GitHub API
+  - Parse: changed files, added/removed lines
+  - Extract context: related functions (AST), test files
+    |
+[AST Chunker] --&gt; [Code Embeddings (CodeBERT/text-embedding-3)]
+    |                      |
+    v                      v
+[Codebase Vector DB]  [Similar PR Cache]
+  (repo-specific         (find similar past PRs
+   collections)           and their review outcomes)
+    |
+[Review Agent: LangGraph]
+  Nodes:
+  - security_scan (semgrep tools + LLM for context)
+  - quality_review (style, complexity, naming)
+  - test_coverage_check (count test additions)
+  - performance_review (N+1 queries, algorithm complexity)
+  - generate_comments (GPT-4o with codebase context)
+    |
+[Comment Formatter]
+  - GitHub-flavored Markdown
+  - Inline comments on specific lines
+  - PR summary with severity ratings
+    |
+[GitHub API: Post Comments]
+    |
+[Feedback Loop]
+  - Engineer accepts/rejects suggestion
+  - Track acceptance rate per rule type
+  - Fine-tune prompts for low-acceptance rules</div>
+
+<div class="ins"><h4>&#128308; Critical Design Considerations</h4>
+<ul class="cl">
+  <li><strong>Async processing:</strong> Code review is not real-time. Queue-based processing handles burst (many PRs opened simultaneously at standup time).</li>
+  <li><strong>Codebase context:</strong> Review quality dramatically improves with context (what does this function call do?). Store repo embeddings, re-index on each merge.</li>
+  <li><strong>False positive rate:</strong> Engineers will ignore AI reviews if too many false positives. Track and reduce. Start with high-confidence rules only.</li>
+  <li><strong>Language support:</strong> Use language-specific AST parsers (tree-sitter). Avoid generic chunking for code.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 4: Multi-modal Document Intelligence Platform</h3>
+  <p>Design a platform that processes invoices, contracts, and financial reports (PDFs with tables, charts, signatures). Extracts structured data, answers questions, detects anomalies, and integrates with ERP systems. Processes 50K documents/day.</p>
+</div>
+<div class="sd-body">
+
+<div class="arch-diagram">Architecture:
+
+Document Upload (PDF/Word/Excel)
+    |
+[Document Processor - Async Queue]
+  Stage 1: Classification
+    - Classify doc type (invoice/contract/report) with ViT
+  Stage 2: Extraction (parallel)
+    - Text: pdfminer.six for digital text
+    - Tables: camelot/pdfplumber --&gt; Markdown + SQL schema
+    - Charts: GPT-4V description --&gt; structured summary
+    - Signatures: OpenCV detection (is it signed?)
+    - Stamps/logos: detected, flagged
+  Stage 3: Entity Extraction
+    - Vendor name, invoice number, amounts, dates
+    - Use fine-tuned NER model (LayoutLM) for structured forms
+  Stage 4: Indexing
+    - Chunk text sections + store in Qdrant
+    - Store tables in Postgres (queryable via SQL)
+    - Store extracted entities in structured DB
+    |
+[Query Interface]
+  - Natural language queries resolved to:
+    a) Vector search (for semantic Q&A)
+    b) SQL generation (for structured data queries)
+    c) Table lookup (exact amounts, dates)
+  - Hybrid answer synthesis
+    |
+[Anomaly Detection]
+  - Statistical: amounts outside norm for vendor
+  - Duplicate detection: semantic + exact matching
+  - Policy check: does contract violate standard terms?
+    |
+[ERP Integration]
+  - Webhook to SAP/Oracle when invoice approved
+  - Async reconciliation queue</div>
+
+<div class="ins"><h4>&#128308; Key Insight: Text-to-SQL for Structured Data</h4>
+<p class="at">Don't use RAG for structured data like "what is the total invoice amount for Vendor X in Q3?" Use text-to-SQL against a Postgres table of extracted invoice fields. RAG for "what does this contract say about liability?" Text-to-SQL for "show me all contracts with renewal date in the next 30 days."</p>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 5: Real-time AI Observability & Alerting System</h3>
+  <p>Design a system that monitors all AI/LLM calls across a 50-service microservice architecture in real-time. Detects quality degradation, cost anomalies, security issues (prompt injection attempts), and surfaces actionable insights. Handles 1M LLM calls/day.</p>
+</div>
+<div class="sd-body">
+
+<div class="arch-diagram">Architecture:
+
+All Services (50 microservices)
+    |
+[OpenTelemetry SDK] --auto-instrument LLM calls--&gt;
+    |
+[OTel Collector] --&gt; [Kafka Topic: ai-traces]
+    |
+    +--&gt; [Prometheus: metrics]
+    |     - latency_p95, error_rate, token_usage, cost
+    |     - Grafana dashboards
+    |
+    +--&gt; [Stream Processor: Flink/Kafka Streams]
+    |     - Anomaly detection (3-sigma cost spike)
+    |     - Security: injection pattern scan
+    |     - Quality: sampling + async RAGAS eval
+    |
+    +--&gt; [Phoenix (Arize)]
+    |     - Full trace storage
+    |     - LLM-specific spans
+    |     - Playground for prompt debugging
+    |
+    +--&gt; [Alert Engine]
+          - cost/hr &gt; threshold --&gt; PagerDuty
+          - injection_attempts &gt; 10/min --&gt; Security team
+          - faithfulness &lt; 0.70 (rolling 1h) --&gt; On-call
+          
+[Weekly Reports]
+  - Per-service cost breakdown
+  - Highest latency endpoints
+  - Most common failure patterns
+  - Model performance trends</div>
+
+<div class="ins"><h4>&#128308; Sampling Strategy for Quality Evaluation</h4>
+<p class="at">Running RAGAS on 1M calls/day = $1000+/day in LLM API calls. Solution: stratified sampling. Sample 100% of flagged/error responses, 10% of normal responses, 1% of cached responses. Run async so it doesn't affect production latency. This gives statistically significant quality signals at &lt;$50/day.</p>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 6: Personalized AI Coding Assistant</h3>
+  <p>Design a VS Code extension AI coding assistant (like GitHub Copilot) that provides autocomplete, explains code, generates tests, and learns from each developer's codebase and coding style. Serves 100K developers. Latency must be under 500ms for autocomplete.</p>
+</div>
+<div class="sd-body">
+
+<div class="arch-diagram">Architecture:
+
+VS Code Extension (client-side)
+    |
+[Local Context Manager]
+  - Current file content
+  - Cursor position + 100 lines context
+  - Recently opened files (recent edits cache)
+  - Project structure (file tree, imports)
+    |
+[Context Prioritizer] (runs client-side, fast)
+  - Rank context sources by relevance to cursor
+  - Budget: 2K tokens for FIM (fill-in-middle)
+    |
+[Request to Cloud API]
+  - Autocomplete: &lt;500ms budget, use small model
+    --&gt; Starcoder2-3B or CodeGemma-7B (quantized)
+    --&gt; Served via vLLM, batched inference
+  - Explain/Generate: 3s budget, use GPT-4o
+    |
+[Personalization Layer]
+  - Per-developer embeddings of their codebase
+  - Stored in developer-specific Qdrant namespace
+  - RAG retrieval of similar code from their history
+  - Style adaptation: naming conventions, comment style
+    |
+[Feedback Collection]
+  - Track accepted vs rejected suggestions
+  - Track edit distance after acceptance
+  - Feed back to: prompt tuning, retrieval quality
+    |
+[Privacy Controls]
+  - Code embeddings stored in customer-controlled tenant
+  - Option: fully local mode (no code leaves device)
+  - Code never used for training without explicit consent</div>
+
+<div class="ins"><h4>&#128308; The 500ms Autocomplete Challenge</h4>
+<p class="at">Budget breakdown: 50ms network, 50ms context assembly, 400ms model inference. Solution: (1) Use speculative decoding with 3B draft model + 7B verifier, (2) Prefix caching for file header (system prompt stays cached), (3) Stream first token &lt;200ms, rest of tokens stream in, (4) Abort if user keeps typing (cancellable requests).</p>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 7: AI-Powered Log Analysis System</h3>
+  <p>Design a system that ingests 10TB/day of application logs (Bluetooth stack, firmware crashes, system events), automatically clusters similar errors, provides root cause analysis, links to relevant code, and predicts failure patterns. This is relevant to your existing BT robustness test work.</p>
+</div>
+<div class="sd-body">
+
+<div class="arch-diagram">Architecture:
+
+Log Sources (devices, test infrastructure)
+    |
+[Log Ingestion] - Kafka (10TB/day = 115MB/s)
+    |
+[Log Processor - Flink Streaming]
+  Stage 1: Parsing
+    - Structured extraction: timestamp, level, module, message
+    - BT-specific: HCI commands, codec events, state transitions
+    - Normalize: different device firmware versions
+  Stage 2: Deduplication
+    - Near-duplicate detection (MinHash LSH)
+    - Group same error from 1000 devices into 1 cluster
+  Stage 3: Embedding
+    - Embed normalized error message (batch, async)
+    - Store in Qdrant: cluster_id, device_id, timestamp
+    |
+[Clustering Service]
+  - Online clustering: assign new errors to existing clusters
+  - Or create new cluster (cosine similarity &lt; 0.80)
+  - Trend detection: cluster growing fast = emerging issue
+    |
+[Root Cause Analysis Agent]
+  - Triggered when: new cluster &gt; 100 errors/hour
+  - Retrieves: similar past incidents + resolution
+  - Analyzes: timeline of events before crash
+  - Queries: code ownership (git blame on crash address)
+  - Generates: root cause hypothesis + confidence
+    |
+[Alerting]
+  - New high-volume cluster --&gt; Engineering team
+  - Pattern match known critical issues --&gt; PagerDuty
+  - Weekly: top 10 clusters, trend analysis
+    |
+[Developer Interface]
+  - RAG Q&A: "Show me all Bluetooth disconnection errors in last 24h"
+  - Text-to-SQL: "Count crashes by firmware version and device model"
+  - Similar incident lookup: paste stack trace, find historical matches</div>
+
+<div class="ins"><h4>&#128308; Connection to Your Experience</h4>
+<p class="at">In interviews, connect this to your pydbg work: "In my experience debugging Bluetooth stack crashes at Qualcomm, the hardest part was correlating HCI command sequences across 100+ devices. This system would have automatically clustered the same chip_reset events across devices and surfaced the BT-LE advertisement timing regression much faster."</p>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header">
+  <h3>Design Problem 8: Multi-Agent Research Assistant</h3>
+  <p>Design a multi-agent system that given a research question, autonomously searches the web, reads academic papers, synthesizes findings, identifies contradictions, and produces a structured report with citations. Must be accurate (cite sources), thorough (don't miss key papers), and complete in under 5 minutes.</p>
+</div>
+<div class="sd-body">
+
+<div class="arch-diagram">Architecture:
+
+Research Question Input
+    |
+[Planner Agent (GPT-4o)]
+  - Decompose into 5-10 sub-questions
+  - Identify: key entities, timeframe, scope
+  - Create research plan with parallel tracks
+    |
+    +--[Search Agent x3 (parallel)]
+    |    - Query: Google Scholar, ArXiv, Semantic Scholar
+    |    - Each handles different sub-questions
+    |    - Dedup: remove duplicate papers
+    |
+    +--[Web Search Agent x2 (parallel)]
+         - Query: Perplexity/Brave Search API
+         - For recent news, blog posts, industry reports
+    |
+    v
+[Paper Processor Pool (async)]
+  - Fetch full text (arxiv PDF, Unpaywall)
+  - Extract: abstract, methodology, results, conclusions
+  - Embed sections + store in temporary vector DB
+    |
+[Synthesis Agent (GPT-4o)]
+  - RAG over collected papers
+  - Find: agreements, contradictions, knowledge gaps
+  - Build: evidence map (claim --&gt; supporting papers)
+    |
+[Fact Checker Agent]
+  - Verify each claim has citation
+  - Flag: uncited claims, contradicting evidence
+  - Calculate: confidence score per finding
+    |
+[Report Generator]
+  - Structure: Executive Summary, Methodology, Findings, Gaps
+  - All claims with [1], [2] citations
+  - Bibliography with metadata
+    |
+[Human Review Interface]
+  - Highlight low-confidence claims
+  - Allow drill-down: "Show me the evidence for this claim"
+  - Export: Markdown, PDF, Notion</div>
+
+<div class="ins"><h4>&#128308; Managing Multi-Agent Complexity</h4>
+<p class="at">Key challenge: agents getting stuck or producing conflicting intermediate states. Solutions: (1) Max timeout per agent (60s for search agents), (2) Shared state via LangGraph with message passing, (3) Planner reviews intermediate results and adjusts plan, (4) Total token budget: 100K tokens, planner tracks usage, terminates gracefully if near limit.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- =================== REAL-TIME =================== -->
+<div class="sec" id="realtime">
+<div class="sh"><div class="si" style="background:linear-gradient(135deg,#ec4899,#db2777);">&#9889;</div><h2>Real-time AI System Design Patterns</h2></div>
+
+<div class="sd-card">
+<div class="sd-header"><h3>Pattern 1: Streaming Response Architecture</h3></div>
+<div class="sd-body">
+<pre><code># FastAPI SSE + LangGraph streaming
+from fastapi.responses import StreamingResponse
+from langgraph.graph import StateGraph
+
+async def stream_agent_response(user_input: str, session_id: str):
+    config = {"configurable": {"thread_id": session_id}}
+    async for event in app.astream_events(
+        {"messages": [{"role":"user","content":user_input}]},
+        config, version="v1"
+    ):
+        kind = event["event"]
+        if kind == "on_chat_model_stream":
+            token = event["data"]["chunk"].content
+            if token:
+                yield f'data: {{"token":"{token}"}}\n\n'
+        elif kind == "on_tool_start":
+            yield f'data: {{"tool_start":"{event["name"]}"}}\n\n'
+        elif kind == "on_tool_end":
+            yield f'data: {{"tool_end":"{event["name"]}"}}\n\n'
+    yield 'data: {"done":true}\n\n'</code></pre>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header"><h3>Pattern 2: Request Coalescing for Batch LLM Calls</h3></div>
+<div class="sd-body">
+<pre><code># Coalesce multiple embedding requests in 50ms window
+class BatchEmbedder:
+    def __init__(self, window_ms=50, max_batch=100):
+        self.pending: list = []
+        self.window_ms = window_ms
+        self.max_batch = max_batch
+        self._timer = None
+
+    async def embed(self, text: str) -> list[float]:
+        future = asyncio.get_event_loop().create_future()
+        self.pending.append((text, future))
+        if len(self.pending) >= self.max_batch:
+            await self._flush()
+        elif self._timer is None:
+            self._timer = asyncio.ensure_future(self._delayed_flush())
+        return await future
+
+    async def _delayed_flush(self):
+        await asyncio.sleep(self.window_ms / 1000)
+        await self._flush()
+
+    async def _flush(self):
+        if not self.pending: return
+        batch = self.pending[:self.max_batch]
+        self.pending = self.pending[self.max_batch:]
+        texts = [t for t,_ in batch]
+        resp = await client.embeddings.create(input=texts, model="text-embedding-3-small")
+        for (_, future), data in zip(batch, resp.data):
+            future.set_result(data.embedding)</code></pre>
+</div>
+</div>
+</div>
+
+<!-- =================== PRACTICE =================== -->
+<div class="sec" id="practice">
+<div class="sh"><div class="si" style="background:linear-gradient(135deg,#10b981,#059669);">&#127919;</div><h2>Mock Interview Exercises</h2></div>
+
+<div class="sd-card">
+<div class="sd-header"><h3>Mock Interview Exercise 1 (45 minutes)</h3><p>Practice this design problem in full. Set a timer.</p></div>
+<div class="sd-body">
+<div class="mock-q"><h4>Question: Design a personalized AI email assistant</h4>
+<p>Design an email assistant for Gmail that: (1) auto-drafts replies in the user's writing style, (2) summarizes long email threads, (3) prioritizes inbox by importance, (4) can be asked questions about past emails. Must work for 1M users with privacy guarantees.</p></div>
+
+<div class="ins"><h4>&#128308; Expected Answer Structure</h4></div>
+<div class="step"><div class="step-num">1</div><div class="step-content"><h4>Clarify (5 min)</h4><p>Ask: "Can we store email content in cloud? Or must it stay local? What's acceptable latency for draft generation? Does it access calendar/contacts?" Key constraint: privacy (emails are very sensitive). Consider on-device embedding option.</p></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><h4>Estimate Scale</h4><p>1M users x 50 emails/day = 50M email processing/day. 10% generate drafts = 5M LLM calls/day. At gpt-4o-mini: $3K/day. Consider: on-device model for draft generation (privacy + cost).</p></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><h4>Architecture</h4><p>Per-user vector DB namespace (email embeddings, TTL=90 days). Style extractor: analyze last 100 sent emails to learn writing style (formality, greeting, signature). Draft agent: RAG on thread context + style guide + calendar availability.</p></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><h4>Critical Trade-off: Privacy vs. Quality</h4><p>Cloud LLM: highest quality, emails leave device. On-device (Phi-3-mini): moderate quality, fully private. Hybrid: embeddings on-device, anonymized summaries to cloud. Lead with this trade-off - it shows senior thinking.</p></div></div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header"><h3>Mock Interview Exercise 2 (45 minutes)</h3></div>
+<div class="sd-body">
+<div class="mock-q"><h4>Question: Design a fraud detection system using LLMs</h4>
+<p>Your company processes 1M financial transactions/day. Design a system that uses AI to detect fraud, explain why it flagged a transaction, reduce false positives, and continuously improve from analyst feedback.</p></div>
+
+<div class="ins"><h4>&#128308; Key Design Considerations to Cover</h4>
+<ul class="cl">
+  <li><strong>Latency is critical:</strong> fraud detection must be under 100ms (before transaction completes). Use ML model (XGBoost) for fast detection, LLM only for async explanation generation.</li>
+  <li><strong>Explainability:</strong> LLM explains why flagged - "This transaction was flagged because: (1) unusual merchant category for user, (2) amount 3x larger than typical, (3) location differs from device GPS." Analysts need this.</li>
+  <li><strong>Feedback loop:</strong> Analyst marks false positive/true positive. Update RAG knowledge base with similar patterns. Track model drift over time.</li>
+  <li><strong>Class imbalance:</strong> 0.1% of transactions are fraud. Use anomaly detection + LLM for second opinion on ambiguous cases only (cost optimization).</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header"><h3>System Design Interview Scoring Rubric</h3><p>What interviewers score you on</p></div>
+<div class="sd-body">
+<table>
+<tr><th>Dimension</th><th>Junior (1-2)</th><th>Mid (3-4)</th><th>Senior (5)</th></tr>
+<tr><td>Requirements</td><td>Jumps to solution</td><td>Asks basic questions</td><td>Identifies hidden constraints (privacy, compliance, cost)</td></tr>
+<tr><td>Architecture</td><td>Knows basic components</td><td>Connects components correctly</td><td>Explains why each component, identifies alternatives</td></tr>
+<tr><td>Trade-offs</td><td>Picks one option</td><td>Names alternatives</td><td>Quantifies trade-offs: "2x latency for 15% quality gain"</td></tr>
+<tr><td>Scale</td><td>Vague</td><td>Can estimate QPS</td><td>Full capacity planning including cost estimation</td></tr>
+<tr><td>Failure modes</td><td>Not considered</td><td>Mentions single points</td><td>Systematic: what fails first, detection, mitigation</td></tr>
+<tr><td>Evaluation</td><td>Not mentioned</td><td>Mentions testing</td><td>RAGAS metrics, CI eval gates, production monitoring</td></tr>
+</table>
+
+<div class="ins"><h4>&#128308; The Senior Differentiator: Evaluation-First Thinking</h4>
+<p class="at">Most junior/mid candidates design the system and forget evaluation. Seniors say: "Before we finalize any component choice, how do we know the system is working? We need: (1) a golden eval dataset of 200 (question, expected_answer) pairs from day 1, (2) RAGAS faithfulness tracked in CI/CD, (3) production metrics dashboard in Phoenix, (4) A/B testing framework for model changes." This immediately signals production experience.</p>
+</div>
+</div>
+</div>
+
+<div class="sd-card">
+<div class="sd-header"><h3>30-Day Interview Prep Timeline</h3></div>
+<div class="sd-body">
+<table>
+<tr><th>Week</th><th>Focus</th><th>Daily Practice</th></tr>
+<tr><td>Week 1</td><td>LLM + Transformer fundamentals (Q1-10)</td><td>30 min: 5 Q&amp;As, explain to rubber duck</td></tr>
+<tr><td>Week 2</td><td>RAG + Vector DB (Q11-28)</td><td>Build a simple RAG system from scratch</td></tr>
+<tr><td>Week 3</td><td>FastAPI + Agents + LangGraph (Q29-44)</td><td>Mock system design: 1 problem/day, 45 min timer</td></tr>
+<tr><td>Week 4</td><td>Security + Eval + Production (Q45-62)</td><td>Full mock interview with a friend or Pramp</td></tr>
+</table>
+
+<div class="mock-q"><h4>&#127942; Final Preparation Checklist</h4>
+<p>Before your interview: (1) Review ALL 62 Q&amp;As from Ch35, (2) Practice 3 full system designs from Ch36, (3) Prepare 3 stories: a system you built, a production incident you resolved, a trade-off decision you made, (4) Write your "AI Engineering portfolio" slide: 3 projects with outcomes quantified, (5) Research the company's AI stack (check their engineering blog, job descriptions for tools they use).</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="chnav">
+  <a href="ch35_interview_prep.html">&#8592; Ch 35: Interview Preparation</a>
+  <a href="../index.html">&#127968; Return to Masterclass Home</a>
+</div>
+
+</div><!-- .wrap -->
+
+<script>
+function toggleQ(id){document.getElementById(id).classList.toggle('open');}
+</script>
+</body>
+</html>

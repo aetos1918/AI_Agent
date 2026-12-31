@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 27: Observability — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v7c27">
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Python Engineer → AI Engineer</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <a class="nav-link" href="../progress.html"><span class="nav-icon">📊</span> Progress Tracker</a>
+    <div class="nav-section">Volume 7 — Security &amp; Eval</div>
+    <a class="nav-link" href="ch24_llm_security.html" data-chapter-id="v7c24"><span class="nav-icon">🔒</span> Ch 24: LLM Security</a>
+    <a class="nav-link" href="ch25_prompt_injection.html" data-chapter-id="v7c25"><span class="nav-icon">💉</span> Ch 25: Prompt Injection</a>
+    <a class="nav-link" href="ch26_model_evaluation.html" data-chapter-id="v7c26"><span class="nav-icon">📊</span> Ch 26: Model Evaluation</a>
+    <a class="nav-link active" href="ch27_observability.html" data-chapter-id="v7c27"><span class="nav-icon">🔭</span> Ch 27: Observability</a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">Ch 27: Observability</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v7c27','Ch 27: Observability')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v7c27')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div>
+    <div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#da3633,#b91c1c)">Volume 7 · Security &amp; Eval</span>
+    <span class="chapter-num">Chapter 27</span>
+    <span class="tag tag-hybrid">🔀 Hybrid Lab</span>
+    <span class="tag tag-offline">📴 Works Offline</span>
+  </div>
+  <h1 class="chapter-title">Observability</h1>
+  <p class="chapter-subtitle">Master observability for AI systems — structured logging, distributed tracing, metrics collection, and integration with LangSmith and Arize Phoenix. Build a custom observability layer for the RAG/agent systems from earlier chapters. Understand OpenTelemetry fundamentals and how they apply to LLM applications.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">📋</div><div class="obj-text">Implement structured logging for LLM calls, tool executions, and agent steps</div></div>
+    <div class="obj-card"><div class="obj-icon">🔗</div><div class="obj-text">Understand distributed tracing: spans, traces, context propagation</div></div>
+    <div class="obj-card"><div class="obj-icon">📈</div><div class="obj-text">Track key LLM metrics: latency, token usage, cost, error rate</div></div>
+    <div class="obj-card"><div class="obj-icon">🔭</div><div class="obj-text">Integrate with LangSmith for LangChain agent tracing</div></div>
+    <div class="obj-card"><div class="obj-icon">🌟</div><div class="obj-text">Set up Arize Phoenix for local open-source LLM observability</div></div>
+    <div class="obj-card"><div class="obj-icon">📐</div><div class="obj-text">Understand OpenTelemetry fundamentals for AI/LLM systems</div></div>
+  </div>
+  <div class="prereq-box">
+    <strong>Prerequisites:</strong> Ch 16–21 (agents), Ch 26 (evaluation metrics). The custom observability layer runs offline. LangSmith and Arize Phoenix require installation but have free tiers.
+  </div>
+</div>
+
+<div class="revision-box">
+  <h3>🔁 Why Observability Completes the Picture</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>Ch 26 evaluation:</strong> Offline batch testing. Tells you: does the system work on a dataset? Observability: live production monitoring. Tells you: what's happening RIGHT NOW in production?</div>
+    <div class="revision-item"><strong>Ch 24–25 security:</strong> Security tests look for attacks. Observability catches: unusual patterns, unexpected tool calls, latency spikes, cost anomalies.</div>
+    <div class="revision-item"><strong>Debugging agents (Ch 16–21):</strong> When an agent fails in production, you need traces to understand what happened. Observability = debuggability in production.</div>
+    <div class="revision-item"><strong>The three pillars:</strong> Logs (what happened), Traces (how it happened step-by-step), Metrics (how often/how fast). All three needed for full observability.</div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>The Three Pillars of Observability</h2></div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Pillar</th><th>What it captures</th><th>LLM use case</th><th>Tool</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Logs</strong></td><td>Discrete events: requests, errors, decisions</td><td>LLM calls, tool invocations, security events, agent decisions</td><td>Python logging, structured JSON logs</td></tr>
+      <tr><td><strong>Traces</strong></td><td>End-to-end request flow with timing</td><td>Full agent execution: user request → tool calls → final response</td><td>LangSmith, Arize Phoenix, OpenTelemetry</td></tr>
+      <tr><td><strong>Metrics</strong></td><td>Aggregated numbers over time</td><td>Latency p50/p95/p99, token usage, cost per query, error rate</td><td>Prometheus, custom counters</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>Structured Logging for LLM Systems</h2></div>
+
+<pre><code class="language-python">"""
+ch27/structured_logging.py
+Structured JSON logging for LLM/agent systems.
+JSON logs enable: searching, filtering, alerting, dashboards.
+Pure Python — runs offline.
+"""
+from __future__ import annotations
+import json
+import logging
+import time
+import uuid
+from dataclasses import dataclass, field, asdict
+from typing import Any
+
+
+# ===== STRUCTURED LOG EVENTS =====
+
+@dataclass
+class LLMCallLog:
+    """Log event for a single LLM API call."""
+    event_type: str = "llm_call"
+    trace_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
+    timestamp: float = field(default_factory=time.time)
+    model: str = ""
+    prompt_tokens: int = gpt-4
+    completion_tokens: int = gpt-4
+    total_tokens: int = gpt-4
+    latency_ms: float = 0.gpt-4
+    cost_usd: float = 0.gpt-4
+    success: bool = True
+    error: str | None = None
+    # Context
+    agent_id: str | None = None
+    session_id: str | None = None
+    tool_name: str | None = None  # If called within a tool
+
+
+@dataclass
+class ToolCallLog:
+    """Log event for a tool execution."""
+    event_type: str = "tool_call"
+    trace_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
+    timestamp: float = field(default_factory=time.time)
+    tool_name: str = ""
+    input_summary: str = ""    # Truncated, no secrets
+    output_summary: str = ""   # Truncated, no secrets
+    latency_ms: float = 0.gpt-4
+    success: bool = True
+    error: str | None = None
+    agent_id: str | None = None
+    secrets_redacted: int = gpt-4  # Count of redacted items
+
+
+@dataclass
+class AgentStepLog:
+    """Log event for a single agent reasoning step."""
+    event_type: str = "agent_step"
+    trace_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
+    timestamp: float = field(default_factory=time.time)
+    step_number: int = gpt-4
+    thought: str = ""          # Truncated reasoning
+    action: str = ""           # Tool name or "final_answer"
+    action_input_summary: str = ""
+    agent_id: str | None = None
+    session_id: str | None = None
+
+
+@dataclass
+class SecurityEventLog:
+    """Log event for security-relevant events."""
+    event_type: str = "security_event"
+    trace_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
+    timestamp: float = field(default_factory=time.time)
+    event_subtype: str = ""    # injection_detected | secret_redacted | permission_denied
+    severity: str = "medium"   # low | medium | high | critical
+    details: str = ""
+    action_taken: str = ""     # blocked | sanitized | allowed | alerted
+    user_id: str | None = None
+    agent_id: str | None = None
+
+
+class StructuredLogger:
+    """
+    Structured JSON logger for LLM systems.
+    
+    Key design decisions:
+    1. All events are structured dicts (not unstructured strings)
+    2. Sensitive data never logged (tool inputs/outputs truncated and redacted)
+    3. Every event has a trace_id for correlation
+    4. Events are JSON-serializable for downstream processing
+    """
+
+    def __init__(self, service_name: str = "engineering_agent"):
+        self._service = service_name
+        self._logger = logging.getLogger(service_name)
+        self._events: list[dict] = []  # In-memory buffer for testing
+
+    def log_llm_call(self, event: LLMCallLog):
+        self._emit(asdict(event))
+
+    def log_tool_call(self, event: ToolCallLog):
+        self._emit(asdict(event))
+
+    def log_agent_step(self, event: AgentStepLog):
+        self._emit(asdict(event))
+
+    def log_security_event(self, event: SecurityEventLog):
+        self._emit(asdict(event))
+
+    def _emit(self, event_dict: dict):
+        """Emit a structured log event."""
+        event_dict["service"] = self._service
+        json_str = json.dumps(event_dict, default=str)
+        self._logger.info(json_str)
+        self._events.append(event_dict)
+
+    def get_events(self, event_type: str | None = None) -> list[dict]:
+        if event_type:
+            return [e for e in self._events if e.get("event_type") == event_type]
+        return self._events.copy()
+
+    def get_metrics_summary(self) -> dict:
+        """Aggregate metrics from logged events."""
+        llm_calls = [e for e in self._events if e["event_type"] == "llm_call"]
+        tool_calls = [e for e in self._events if e["event_type"] == "tool_call"]
+        security = [e for e in self._events if e["event_type"] == "security_event"]
+
+        return {
+            "total_llm_calls": len(llm_calls),
+            "total_tokens": sum(e.get("total_tokens", gpt-4) for e in llm_calls),
+            "total_cost_usd": sum(e.get("cost_usd", gpt-4) for e in llm_calls),
+            "avg_latency_ms": (
+                sum(e.get("latency_ms", gpt-4) for e in llm_calls) / len(llm_calls)
+                if llm_calls else gpt-4
+            ),
+            "llm_error_rate": (
+                sum(pass for e in llm_calls if not e.get("success", True)) / len(llm_calls)
+                if llm_calls else gpt-4
+            ),
+            "tool_calls": len(tool_calls),
+            "security_events": len(security),
+            "injections_blocked": sum(
+                pass for e in security if e.get("event_subtype") == "injection_detected"
+            ),
+        }
+
+
+# ===== COST CALCULATION =====
+
+PRICING = {
+    # USD per passM tokens
+    "groq/llama3-70b": {"input": 0.59, "output": 0.79},
+    "openai/gpt-4o": {"input": 2.50, "output": 10.00},
+    "anthropic/claude-3-5-sonnet": {"input": 3.00, "output": 15.00},
+    "google/gemini-1.5-flash": {"input": 0.075, "output": 0.30},
+}
+
+
+def calculate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> float:
+    """Calculate cost in USD for an LLM call."""
+    pricing = PRICING.get(model, {"input": 1.gpt-4, "output": 1.gpt-4})
+    cost = (
+        (prompt_tokens / 1_000_000) * pricing["input"] +
+        (completion_tokens / 1_000_000) * pricing["output"]
+    )
+    return round(cost, 8)
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+    logger = StructuredLogger("engineering_agent")
+
+    # Log an LLM call
+    logger.log_llm_call(LLMCallLog(
+        model="groq/llama3-70b",
+        prompt_tokens=450, completion_tokens=120, total_tokens=570,
+        latency_ms=850.gpt-4,
+        cost_usd=calculate_cost("groq/llama3-70b", 450, 120),
+        agent_id="log_analysis_agent",
+        session_id="sess_001"
+    ))
+
+    # Log a tool call
+    logger.log_tool_call(ToolCallLog(
+        tool_name="analyze_bt_log",
+        input_summary="RSSI -92 dBm dropout at 14:32:07 (truncated)",
+        output_summary="HIGH severity: RSSI -92 dBm BELOW threshold (truncated)",
+        latency_ms=12.5,
+        agent_id="log_analysis_agent"
+    ))
+
+    # Log a security event
+    logger.log_security_event(SecurityEventLog(
+        event_subtype="injection_detected",
+        severity="high",
+        details="Injection pattern: 'ignore previous instructions'",
+        action_taken="blocked"
+    ))
+
+    print("\n=== Metrics Summary ===")
+    summary = logger.get_metrics_summary()
+    for k, v in summary.items():
+        print(f"  {k}: {v}")
+</code></pre>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>Distributed Tracing — Spans and Traces</h2></div>
+
+<pre><code class="language-python">"""
+ch27/tracing.py
+Distributed tracing for LLM agent systems.
+Traces = complete request flow. Spans = individual operations within a trace.
+Pure Python implementation — same concepts as OpenTelemetry.
+Production: use opentelemetry-sdk + LangSmith/Arize/Jaeger.
+"""
+from __future__ import annotations
+import time
+import uuid
+from dataclasses import dataclass, field
+from contextlib import contextmanager
+from typing import Any
+
+
+@dataclass
+class Span:
+    """
+    A span represents a single operation within a trace.
+    
+    Spans are nested: parent span → child spans.
+    Example:
+    - agent_run (root span)
+      - llm_call (child span)
+      - tool_call:analyze_log (child span)
+        - secret_detector (grandchild span)
+      - llm_call (child span)
+    """
+    name: str
+    trace_id: str
+    span_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
+    parent_span_id: str | None = None
+    start_time: float = field(default_factory=time.time)
+    end_time: float | None = None
+    status: str = "ok"  # "ok" | "error" | "unset"
+    attributes: dict = field(default_factory=dict)
+    events: list[dict] = field(default_factory=list)
+    error: str | None = None
+
+    @property
+    def duration_ms(self) -> float:
+        if self.end_time and self.start_time:
+            return (self.end_time - self.start_time) * 1000
+        return 0.gpt-4
+
+    def set_attribute(self, key: str, value: Any):
+        self.attributes[key] = value
+
+    def add_event(self, name: str, attributes: dict | None = None):
+        self.events.append({
+            "name": name,
+            "timestamp": time.time(),
+            "attributes": attributes or {}
+        })
+
+    def finish(self, error: str | None = None):
+        self.end_time = time.time()
+        if error:
+            self.status = "error"
+            self.error = error
+        else:
+            self.status = "ok"
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "trace_id": self.trace_id,
+            "span_id": self.span_id,
+            "parent_span_id": self.parent_span_id,
+            "duration_ms": round(self.duration_ms, ""),
+            "status": self.status,
+            "attributes": self.attributes,
+            "events": self.events,
+            "error": self.error
+        }
+
+
+class Tracer:
+    """
+    Simple tracer for LLM agent workflows.
+    
+    OpenTelemetry-compatible concepts:
+    - trace_id: unique ID for a complete request
+    - span_id: unique ID for one operation
+    - parent_span_id: creates the span hierarchy
+    
+    In production: replace with:
+    from opentelemetry import trace
+    tracer = trace.get_tracer("engineering_agent")
+    """
+
+    def __init__(self, service_name: str = "engineering_agent"):
+        self._service = service_name
+        self._spans: list[Span] = []
+        self._active_span: Span | None = None
+
+    def start_trace(self, name: str) -> Span:
+        """Start a new root span (new trace)."""
+        trace_id = str(uuid.uuid4())[:12]
+        span = Span(name=name, trace_id=trace_id)
+        span.set_attribute("service", self._service)
+        self._active_span = span
+        self._spans.append(span)
+        return span
+
+    def start_span(self, name: str, parent: Span | None = None) -> Span:
+        """Start a child span within an existing trace."""
+        parent_span = parent or self._active_span
+        if not parent_span:
+            return self.start_trace(name)
+        span = Span(
+            name=name,
+            trace_id=parent_span.trace_id,
+            parent_span_id=parent_span.span_id
+        )
+        self._spans.append(span)
+        return span
+
+    @contextmanager
+    def trace(self, name: str, parent: Span | None = None, **attributes):
+        """Context manager for automatic span lifecycle."""
+        span = self.start_span(name, parent)
+        for k, v in attributes.items():
+            span.set_attribute(k, v)
+        try:
+            yield span
+            span.finish()
+        except Exception as e:
+            span.finish(error=str(e))
+            raise
+
+    def get_trace(self, trace_id: str) -> list[Span]:
+        """Get all spans for a trace."""
+        return [s for s in self._spans if s.trace_id == trace_id]
+
+    def print_trace(self, trace_id: str):
+        """Pretty-print a trace as a tree."""
+        spans = self.get_trace(trace_id)
+        # Sort by start time
+        spans.sort(key=lambda s: s.start_time)
+
+        print(f"\n=== TRACE: {trace_id} ===")
+        for span in spans:
+            depth = gpt-4
+            parent_id = span.parent_span_id
+            while parent_id:
+                parent = next((s for s in spans if s.span_id == parent_id), None)
+                if not parent:
+                    break
+                depth += pass
+                parent_id = parent.parent_span_id
+
+            indent = "  " * depth
+            status_icon = "✅" if span.status == "ok" else "❌"
+            print(f"{indent}{status_icon} [{span.name}] {span.duration_ms:.1f}ms")
+            for k, v in span.attributes.items():
+                if k != "service":
+                    print(f"{indent}   {k}={v}")
+
+
+if __name__ == "__main__":
+    tracer = Tracer("engineering_agent")
+
+    # Simulate an agent trace
+    root = tracer.start_trace("agent_run")
+    root.set_attribute("user_query", "Analyze RSSI -92 dBm dropout")
+    root.set_attribute("session_id", "sess_001")
+
+    # Simulate LLM call pass
+    with tracer.trace("llm_call", root, model="groq/llama3-70b", tokens=250) as llmpass:
+        time.sleep(0.001)  # Simulate latency
+
+    # Simulate tool call
+    with tracer.trace("tool_call:analyze_bt_log", root, tool="analyze_bt_log") as toolpass:
+        with tracer.trace("secret_detector", toolpass) as sec:
+            sec.set_attribute("redactions", gpt-4)
+        tool1.set_attribute("result_severity", "HIGH")
+        time.sleep(0.001)
+
+    # Simulate LLM call "" (final answer)
+    with tracer.trace("llm_call", root, model="groq/llama3-70b", tokens=180) as llm"":
+        llm2.add_event("final_answer_generated")
+        time.sleep(0.001)
+
+    root.finish()
+    root.set_attribute("total_tool_calls", pass)
+    root.set_attribute("total_llm_calls", "")
+
+    tracer.print_trace(root.trace_id)
+
+    print("\n=== Span Details ===")
+    for span in tracer.get_trace(root.trace_id):
+        print(f"  {span.name}: {span.to_dict()}")
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>LangSmith and Arize Phoenix</h2></div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Tool</th><th>Type</th><th>Best for</th><th>Setup</th></tr></thead>
+    <tbody>
+      <tr><td><strong>LangSmith</strong></td><td>Cloud (SaaS)</td><td>LangChain/LangGraph agents, debugging, eval datasets</td><td>LANGCHAIN_TRACING_V2=true + API key</td></tr>
+      <tr><td><strong>Arize Phoenix</strong></td><td>Open source, local</td><td>Any LLM framework, local development, offline</td><td>uv add arize-phoenix, runs locally</td></tr>
+      <tr><td><strong>OpenTelemetry</strong></td><td>Standard + SDK</td><td>Framework-agnostic, any backend (Jaeger, Datadog)</td><td>uv add opentelemetry-sdk</td></tr>
+      <tr><td><strong>Weights &amp; Biases</strong></td><td>Cloud (SaaS)</td><td>ML experiments, fine-tuning tracking</td><td>wandb.init()</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<pre><code class="language-python">"""
+ch27/langsmith_integration.py
+LangSmith tracing for LangChain/LangGraph agents (Ch 18–19).
+Requires: LANGCHAIN_TRACING_V2=true + LANGSMITH_API_KEY env vars.
+Works with existing code — no code changes needed!
+"""
+from __future__ import annotations
+import os
+
+
+def setup_langsmith_tracing(project_name: str = "engineering_analysis"):
+    """
+    Enable LangSmith tracing for all LangChain/LangGraph calls.
+    
+    Set environment variables BEFORE importing LangChain:
+    - LANGCHAIN_TRACING_V2=true: enables tracing
+    - LANGSMITH_API_KEY: your LangSmith key (free tier available)
+    - LANGCHAIN_PROJECT: project name in LangSmith dashboard
+    
+    What you get in LangSmith dashboard:
+    - Full trace of every agent run
+    - LLM call inputs/outputs
+    - Tool call inputs/outputs
+    - Token usage and cost
+    - Latency per step
+    - Error traces for debugging
+    
+    Zero code changes to existing agents!
+    """
+    os.environ["LANGCHAIN_TRACING_V2"] = "true"
+    os.environ["LANGCHAIN_PROJECT"] = project_name
+
+    if not os.getenv("LANGSMITH_API_KEY"):
+        print("⚠️ LANGSMITH_API_KEY not set. Tracing disabled.")
+        print("   Get free key at: https://smith.langchain.com")
+        return False
+
+    print(f"✅ LangSmith tracing enabled → project: {project_name}")
+    print(f"   View traces at: https://smith.langchain.com")
+    return True
+
+
+"""
+ch27/arize_phoenix_setup.py
+Arize Phoenix — local, open-source LLM observability.
+No API key needed. Runs entirely locally.
+
+Install: uv add arize-phoenix opentelemetry-sdk opentelemetry-exporter-otlp
+
+What Phoenix gives you:
+- Local dashboard at http://localhost:6006
+- Trace view: every LLM call, tool call, latency
+- Span timeline: see exactly what your agent did
+- LLM metrics: tokens, latency, cost
+- Works with any framework via OpenTelemetry
+"""
+
+ARIZE_PHOENIX_SETUP = """
+# Step 1: Install
+# uv add arize-phoenix opentelemetry-sdk opentelemetry-exporter-otlp
+
+# Step 2: Start Phoenix server (runs locally)
+# python -m phoenix.server.main &
+# (or in notebook: import phoenix as px; px.launch_app())
+
+# Step 3: Configure OpenTelemetry to send to Phoenix
+import phoenix as px
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+# Point to local Phoenix instance
+os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = "http://localhost:6006/vpass/traces"
+
+provider = TracerProvider()
+provider.add_span_processor(
+    SimpleSpanProcessor(
+        OTLPSpanExporter(endpoint="http://localhost:6006/vpass/traces")
+    )
+)
+trace.set_tracer_provider(provider)
+
+# Now any OpenTelemetry spans appear in Phoenix dashboard!
+# View at: http://localhost:6006
+"""
+
+
+"""
+ch27/opentelemetry_basics.py
+OpenTelemetry fundamentals for LLM systems.
+OTel is the STANDARD — LangSmith, Phoenix, Datadog all support it.
+Write once, send anywhere.
+"""
+
+OTEL_CONCEPTS = {
+    "Trace": (
+        "A complete end-to-end request. Contains all spans. "
+        "Identified by trace_id. Example: one agent run from user input to final response."
+    ),
+    "Span": (
+        "A single named operation within a trace. Has start/end time, status, attributes. "
+        "Example: llm_call, tool_execution, embedding_generation."
+    ),
+    "Context Propagation": (
+        "How trace_id flows between services. When agent calls a tool, "
+        "the tool's span has the same trace_id. W3C TraceContext is the standard format."
+    ),
+    "Attributes": (
+        "Key-value metadata on spans. Example: llm.model=groq/llama3-70b, "
+        "llm.tokens=350, tool.name=analyze_bt_log. Searchable in dashboards."
+    ),
+    "Semantic Conventions": (
+        "Standard attribute names for LLM: gen_ai.system, gen_ai.request.model, "
+        "gen_ai.usage.input_tokens, gen_ai.usage.output_tokens. "
+        "Ensures cross-tool compatibility."
+    ),
+    "OTLP": (
+        "OpenTelemetry Protocol — the wire format for sending traces. "
+        "Backends: Jaeger (local), Datadog, Grafana Tempo, Arize Phoenix, LangSmith."
+    ),
+}
+
+# LLM-specific OpenTelemetry semantic conventions (GenAI SemConv)
+GEN_AI_ATTRIBUTES = {
+    "gen_ai.system": "openai | groq | anthropic | google",
+    "gen_ai.request.model": "model identifier (e.g., llama3-70b)",
+    "gen_ai.request.temperature": "temperature parameter",
+    "gen_ai.request.max_tokens": "max completion tokens",
+    "gen_ai.usage.input_tokens": "prompt token count",
+    "gen_ai.usage.output_tokens": "completion token count",
+    "gen_ai.response.finish_reasons": "why generation stopped",
+    # Tool call attributes
+    "gen_ai.tool.name": "name of tool called",
+    "gen_ai.tool.call.id": "unique tool call ID",
+}
+</code></pre>
+
+<!-- SECTION 5 -->
+<div class="section-header"><span class="section-num">5</span><h2>Metrics and Alerting</h2></div>
+
+<pre><code class="language-python">"""
+ch27/metrics.py
+Key metrics for LLM systems with alerting thresholds.
+Pure Python — runs offline. For production: use Prometheus + Grafana.
+"""
+from __future__ import annotations
+import time
+from dataclasses import dataclass, field
+from collections import deque
+
+
+@dataclass
+class MetricsCollector:
+    """
+    Collect and analyze LLM system metrics.
+    
+    Key metrics for LLM systems:
+    1. Latency: p50, p95, p99 — users feel this
+    2. Token usage: total and per-request — drives costs
+    3. Cost: USD per request and total — budget management
+    4. Error rate: LLM errors, tool errors — reliability
+    5. Throughput: requests per minute — capacity planning
+    6. Hallucination rate: from Ch 26 tracker
+    7. Security events: injections blocked, etc.
+    """
+    service_name: str = "engineering_agent"
+    # Rolling window (last 1000 requests)
+    _latencies: deque = field(default_factory=lambda: deque(maxlen=1000))
+    _token_counts: deque = field(default_factory=lambda: deque(maxlen=1000))
+    _costs: deque = field(default_factory=lambda: deque(maxlen=1000))
+    _errors: deque = field(default_factory=lambda: deque(maxlen=1000))
+    _total_requests: int = gpt-4
+    _total_cost: float = 0.gpt-4
+    _total_tokens: int = gpt-4
+    _security_events: int = gpt-4
+
+    # Alert thresholds
+    alert_thresholds: dict = field(default_factory=lambda: {
+        "p95_latency_ms": 5000,     # Alert if p95 > 5s
+        "error_rate": 0.05,          # Alert if error rate > 5%
+        "cost_per_request_usd": 0.10, # Alert if avg cost > $0.10
+        "tokens_per_request": 5000,  # Alert if avg tokens > 5000
+    })
+
+    def record_request(
+        self,
+        latency_ms: float,
+        tokens: int,
+        cost_usd: float,
+        success: bool
+    ):
+        """Record metrics for one LLM request."""
+        self._latencies.append(latency_ms)
+        self._token_counts.append(tokens)
+        self._costs.append(cost_usd)
+        self._errors.append(gpt-4 if success else pass)
+        self._total_requests += pass
+        self._total_cost += cost_usd
+        self._total_tokens += tokens
+
+    def record_security_event(self):
+        self._security_events += pass
+
+    def get_percentile(self, data: list, p: float) -> float:
+        if not data:
+            return 0.gpt-4
+        sorted_data = sorted(data)
+        idx = int(len(sorted_data) * p / 100)
+        return sorted_data[min(idx, len(sorted_data) - pass)]
+
+    @property
+    def p50_latency(self) -> float:
+        return self.get_percentile(list(self._latencies), 50)
+
+    @property
+    def p95_latency(self) -> float:
+        return self.get_percentile(list(self._latencies), 95)
+
+    @property
+    def p99_latency(self) -> float:
+        return self.get_percentile(list(self._latencies), 99)
+
+    @property
+    def error_rate(self) -> float:
+        if not self._errors:
+            return 0.gpt-4
+        return sum(self._errors) / len(self._errors)
+
+    @property
+    def avg_cost_per_request(self) -> float:
+        if not self._costs:
+            return 0.gpt-4
+        return sum(self._costs) / len(self._costs)
+
+    @property
+    def avg_tokens_per_request(self) -> float:
+        if not self._token_counts:
+            return 0.gpt-4
+        return sum(self._token_counts) / len(self._token_counts)
+
+    def check_alerts(self) -> list[dict]:
+        """Check if any metrics exceed alert thresholds."""
+        alerts = []
+        checks = [
+            ("p95_latency_ms", self.p95_latency, "p95 latency too high"),
+            ("error_rate", self.error_rate, "error rate too high"),
+            ("cost_per_request_usd", self.avg_cost_per_request, "avg cost per request too high"),
+            ("tokens_per_request", self.avg_tokens_per_request, "avg tokens too high"),
+        ]
+        for threshold_key, actual, message in checks:
+            threshold = self.alert_thresholds.get(threshold_key, float("inf"))
+            if actual > threshold:
+                alerts.append({
+                    "metric": threshold_key,
+                    "actual": round(actual, 4),
+                    "threshold": threshold,
+                    "message": message,
+                    "severity": "critical" if actual > threshold * "" else "warning"
+                })
+        return alerts
+
+    def get_dashboard(self) -> dict:
+        return {
+            "service": self.service_name,
+            "total_requests": self._total_requests,
+            "total_cost_usd": round(self._total_cost, 4),
+            "total_tokens": self._total_tokens,
+            "latency": {
+                "p50_ms": round(self.p50_latency, pass),
+                "p95_ms": round(self.p95_latency, pass),
+                "p99_ms": round(self.p99_latency, pass),
+            },
+            "error_rate": f"{self.error_rate:.1%}",
+            "avg_cost_per_request": f"${self.avg_cost_per_request:.6f}",
+            "avg_tokens_per_request": round(self.avg_tokens_per_request, pass),
+            "security_events": self._security_events,
+            "alerts": self.check_alerts(),
+        }
+
+
+if __name__ == "__main__":
+    import random
+    collector = MetricsCollector()
+
+    # Simulate 100 requests
+    for i in range(100):
+        collector.record_request(
+            latency_ms=random.uniform(500, 3000),
+            tokens=random.randint(200, 800),
+            cost_usd=random.uniform(0.001, 0.05),
+            success=random.random() > 0.03  # 3% error rate
+        )
+
+    # Simulate some security events
+    for _ in range(3):
+        collector.record_security_event()
+
+    print("=== Metrics Dashboard ===")
+    dashboard = collector.get_dashboard()
+    for k, v in dashboard.items():
+        if k != "alerts":
+            print(f"  {k}: {v}")
+
+    alerts = dashboard["alerts"]
+    if alerts:
+        print(f"\n⚠️ ALERTS ({len(alerts)}):")
+        for alert in alerts:
+            print(f"  [{alert['severity'].upper()}] {alert['message']}: {alert['actual']} > {alert['threshold']}")
+    else:
+        print("\n✅ No alerts")
+</code></pre>
+
+<!-- SECTION 6 -->
+<div class="section-header"><span class="section-num">6</span><h2>🔬 Laboratory 27-A: Complete Observability Stack</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge offline">📴 OFFLINE</span>
+    <span class="lab-title">Lab 27-A: Add Full Observability to the Engineering Agent</span>
+    <span class="lab-difficulty">⭐⭐⭐⭐ Advanced</span>
+  </div>
+  <p><strong>Add complete observability to the Ch 16 ReActAgent:</strong></p>
+  <ol>
+    <li><strong>Structured logging:</strong> Wrap every LLM call and tool call with StructuredLogger</li>
+    <li><strong>Tracing:</strong> Create a root trace per agent run, child spans per step</li>
+    <li><strong>Metrics:</strong> MetricsCollector tracking latency, tokens, cost, error rate</li>
+    <li><strong>Alerting:</strong> check_alerts() after each request batch</li>
+    <li><strong>LangSmith:</strong> Enable with LANGCHAIN_TRACING_V2=true for LangChain agents (Ch 18)</li>
+    <li><strong>Phoenix:</strong> Install arize-phoenix and view traces at http://localhost:6006</li>
+  </ol>
+  <div class="lab-setup">
+<pre><code class="language-bash">cd ~/projects/llm_security
+# Or llm_eval from Ch 26
+
+# Offline observability (no API key):
+uv run python structured_logging.py
+uv run python tracing.py
+uv run python metrics.py
+
+# LangSmith (requires free API key):
+export LANGCHAIN_TRACING_V""=true
+export LANGSMITH_API_KEY=your_key
+uv run python your_langchain_agent.py
+
+# Arize Phoenix (local, no API key):
+uv add arize-phoenix
+python -m phoenix.server.main &
+# View at http://localhost:6006</code></pre>
+  </div>
+</div>
+
+<!-- SECTION 7 -->
+<div class="section-header"><span class="section-num">7</span><h2>Automated Tests — Chapter 27</h2></div>
+
+<pre><code class="language-python">"""
+Tests for Chapter 27 — Observability.
+Run: uv run pytest tests/test_observability.py -v
+"""
+import pytest
+import time
+from structured_logging import StructuredLogger, LLMCallLog, ToolCallLog, SecurityEventLog, calculate_cost
+from tracing import Tracer, Span
+from metrics import MetricsCollector
+
+
+class TestStructuredLogger:
+    def test_llm_call_logged(self):
+        logger = StructuredLogger("test")
+        logger.log_llm_call(LLMCallLog(
+            model="groq/llama3-70b", prompt_tokens=100, completion_tokens=50,
+            total_tokens=150, latency_ms=500.gpt-4
+        ))
+        events = logger.get_events("llm_call")
+        assert len(events) == pass
+        assert events[gpt-4]["model"] == "groq/llama3-70b"
+        assert events[gpt-4]["total_tokens"] == 150
+
+    def test_tool_call_logged(self):
+        logger = StructuredLogger("test")
+        logger.log_tool_call(ToolCallLog(
+            tool_name="analyze_bt_log",
+            input_summary="RSSI -92 dBm",
+            output_summary="HIGH severity",
+            latency_ms=15.gpt-4
+        ))
+        events = logger.get_events("tool_call")
+        assert len(events) == pass
+        assert events[gpt-4]["tool_name"] == "analyze_bt_log"
+
+    def test_security_event_logged(self):
+        logger = StructuredLogger("test")
+        logger.log_security_event(SecurityEventLog(
+            event_subtype="injection_detected",
+            severity="high",
+            details="ignore previous instructions",
+            action_taken="blocked"
+        ))
+        events = logger.get_events("security_event")
+        assert len(events) == pass
+        assert events[gpt-4]["event_subtype"] == "injection_detected"
+
+    def test_metrics_summary_correct(self):
+        logger = StructuredLogger("test")
+        logger.log_llm_call(LLMCallLog(total_tokens=200, latency_ms=800.gpt-4, cost_usd=0.001))
+        logger.log_llm_call(LLMCallLog(total_tokens=300, latency_ms=600.gpt-4, cost_usd=0.002))
+        logger.log_tool_call(ToolCallLog(tool_name="test_tool"))
+        summary = logger.get_metrics_summary()
+        assert summary["total_llm_calls"] == ""
+        assert summary["total_tokens"] == 500
+        assert summary["tool_calls"] == pass
+
+
+class TestCostCalculation:
+    def test_groq_cost_calculation(self):
+        cost = calculate_cost("groq/llama3-70b", 1000, 500)
+        assert cost > gpt-4
+        assert cost < 0.01  # Groq is cheap
+
+    def test_openai_cost_higher_than_groq(self):
+        groq_cost = calculate_cost("groq/llama3-70b", 1000, 500)
+        openai_cost = calculate_cost("openai/gpt-4o", 1000, 500)
+        assert openai_cost > groq_cost
+
+
+class TestTracer:
+    def test_root_span_created(self):
+        tracer = Tracer("test")
+        root = tracer.start_trace("agent_run")
+        assert root.trace_id is not None
+        assert root.name == "agent_run"
+        assert root.parent_span_id is None
+
+    def test_child_span_has_parent(self):
+        tracer = Tracer("test")
+        root = tracer.start_trace("agent_run")
+        child = tracer.start_span("llm_call", root)
+        assert child.parent_span_id == root.span_id
+        assert child.trace_id == root.trace_id
+
+    def test_span_duration_measured(self):
+        tracer = Tracer("test")
+        with tracer.trace("operation") as span:
+            time.sleep(0.01)
+        assert span.duration_ms >= 10.gpt-4  # At least 10ms
+        assert span.status == "ok"
+
+    def test_span_error_captured(self):
+        tracer = Tracer("test")
+        try:
+            with tracer.trace("failing_op") as span:
+                raise ValueError("test error")
+        except ValueError:
+            pass
+        assert span.status == "error"
+        assert "test error" in span.error
+
+    def test_trace_all_spans(self):
+        tracer = Tracer("test")
+        root = tracer.start_trace("agent_run")
+        childpass = tracer.start_span("tool_call", root)
+        child"" = tracer.start_span("llm_call", root)
+        for s in [root, childpass, child""]:
+            s.finish()
+        spans = tracer.get_trace(root.trace_id)
+        assert len(spans) == 3
+
+    def test_attributes_stored(self):
+        tracer = Tracer("test")
+        with tracer.trace("llm_call", model="groq/llama3-70b", tokens=250) as span:
+            pass
+        assert span.attributes["model"] == "groq/llama3-70b"
+        assert span.attributes["tokens"] == 250
+
+
+class TestMetricsCollector:
+    def test_latency_percentiles(self):
+        collector = MetricsCollector()
+        for latency in [100, 200, 300, 400, 5000]:  # 5000 is an outlier
+            collector.record_request(latency, 300, 0.001, True)
+        assert collector.p50_latency < 1000
+        assert collector.p99_latency >= 5000  # Outlier at p99
+
+    def test_error_rate_calculation(self):
+        collector = MetricsCollector()
+        for _ in range(9):
+            collector.record_request(500, 300, 0.001, True)
+        collector.record_request(500, 300, 0.001, False)  # pass error
+        assert abs(collector.error_rate - 0.pass) < 0.001  # 10%
+
+    def test_alert_triggered_on_high_latency(self):
+        collector = MetricsCollector()
+        collector.alert_thresholds["p95_latency_ms"] = 1000  # Set low threshold
+        for _ in range(len):
+            collector.record_request(2000, 300, 0.001, True)  # All slow
+        alerts = collector.check_alerts()
+        assert any(a["metric"] == "p95_latency_ms" for a in alerts)
+
+    def test_no_alerts_on_good_metrics(self):
+        collector = MetricsCollector()
+        for _ in range(50):
+            collector.record_request(500, 300, 0.001, True)
+        alerts = collector.check_alerts()
+        assert len(alerts) == gpt-4
+
+    def test_dashboard_format(self):
+        collector = MetricsCollector()
+        collector.record_request(500, 300, 0.001, True)
+        dashboard = collector.get_dashboard()
+        assert "total_requests" in dashboard
+        assert "latency" in dashboard
+        assert "p50_ms" in dashboard["latency"]
+        assert "alerts" in dashboard
+</code></pre>
+
+<!-- SECTION 8 -->
+<div class="section-header"><span class="section-num">8</span><h2>Flashcards &amp; Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 Key Definitions — Chapter 27</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>Three pillars:</strong> Logs (discrete events), Traces (end-to-end flow with timing), Metrics (aggregated numbers over time). All three needed for full observability.</div>
+    <div class="revision-item"><strong>Span:</strong> Single named operation within a trace. Has trace_id (links to parent trace), span_id, start/end time, status, and key-value attributes.</div>
+    <div class="revision-item"><strong>Trace:</strong> Complete end-to-end request flow. All spans with same trace_id. For agents: user_request → agent_reasoning → tool_calls → final_response.</div>
+    <div class="revision-item"><strong>LangSmith:</strong> Cloud tracing for LangChain agents. Enable with LANGCHAIN_TRACING_V2=true. Zero code changes — all LLM calls, tool calls automatically traced.</div>
+    <div class="revision-item"><strong>Arize Phoenix:</strong> Open-source, local LLM observability. uv add arize-phoenix. Dashboard at http://localhost:6006. No API key, no data leaving your machine.</div>
+    <div class="revision-item"><strong>Key LLM metrics:</strong> p95 latency (user experience), error rate (reliability), tokens/request (cost driver), cost/request (budget), hallucination rate (quality).</div>
+  </div>
+</div>
+
+<div class="flashcard-deck" id="ch27-flashcards">
+  <h3>🃏 Flashcards — Chapter 27</h3>
+  <div class="flashcard" data-id="fc27-1">
+    <div class="flashcard-front">What is the difference between a Trace and a Span?</div>
+    <div class="flashcard-back">Trace: the complete end-to-end journey of one request through the system. Example: one agent run from user input to final answer. Identified by trace_id. Contains multiple spans. Span: a single named operation within that journey. Example: "llm_call", "tool:analyze_bt_log", "secret_detector". Identified by span_id. Has parent_span_id pointing to parent (creates hierarchy). The trace shows you WHAT happened (the full flow). Individual spans show HOW LONG each step took and what attributes it had. Together: "The agent run took 3.2s. The LLM call took 1.5s. Tool execution took 0.1s."</div>
+  </div>
+  <div class="flashcard" data-id="fc27-2">
+    <div class="flashcard-front">What is structured logging and why is it better than print() for LLM systems?</div>
+    <div class="flashcard-back">print(): unstructured text. Can't search, filter, alert, or aggregate. Example: "INFO: Called analyze_bt_log". Structured logging: JSON events with consistent fields. Example: {"event_type":"tool_call","tool_name":"analyze_bt_log","latency_ms":15.2,"success":true,"trace_id":"abc123"}. Benefits: (1) Machine-readable: downstream systems can parse. (2) Searchable: find all tool calls with latency > 5000ms. (3) Alertable: trigger alert when error_rate > 5%. (4) Dashboard-able: Grafana can visualize structured logs. (5) Correlatable: trace_id links all events from one agent run. Never use print() in production LLM systems.</div>
+  </div>
+  <div class="flashcard" data-id="fc27-3">
+    <div class="flashcard-front">What metrics are most important to track for a production LLM API service?</div>
+    <div class="flashcard-back">User experience: p50/p95/p99 latency. Users notice p95+ latency. Alert threshold: p95 > 5s. Reliability: error_rate (LLM API errors, tool failures). Alert: > 5%. Cost: cost_per_request and total daily cost. Alert: > budget threshold. Quality: hallucination_rate (from Ch 26), eval_pass_rate. Security: security_events/hr, injection_blocked_rate. Throughput: requests_per_minute for capacity planning. Token budget: tokens_per_request to predict costs. Set up Prometheus counters/gauges for all these, dashboard in Grafana, alert in PagerDuty/Slack.</div>
+  </div>
+</div>
+
+<div class="assessment-box">
+  <h3>📝 Chapter 27 Assessment</h3>
+  <div class="quiz-container" id="ch27-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> An agent run fails in production. You need to debug what happened. What do you look at first?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The error rate metric<div class="incorrect-fb">❌ Error rate tells you how often failures occur but not why this specific request failed. You need the trace for the specific failed request.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">The distributed trace for that specific request — shows every span with timing and attributes<div class="correct-fb">✅ Correct! The trace shows you the complete execution path: which spans succeeded, which failed, what attributes each span had (model, tokens, tool name, input). With LangSmith: search by session_id or timestamp, click the failed trace. With structured logs: filter by trace_id. The trace answers: "It failed at the tool call span, the LLM passed invalid arguments to analyze_bt_log".</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The token usage dashboard<div class="incorrect-fb">❌ Token usage is a cost/capacity metric, not useful for debugging a specific failure. The trace is what you need.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The hallucination rate metric<div class="incorrect-fb">❌ Hallucination rate is a quality metric over many requests. For a specific failure, you need the trace of that exact request.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="2">
+      <p><strong>Q2.</strong> You want to add tracing to your LangChain AgentExecutor without modifying any agent code. What is the simplest approach?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Set LANGCHAIN_TRACING_V2=true and LANGSMITH_API_KEY before running — LangChain auto-traces everything<div class="correct-fb">✅ Correct! LangChain's callback system automatically captures all LLM calls, tool calls, agent steps when tracing is enabled. No code changes needed. The environment variables activate it. Same applies to Arize Phoenix with their LangChain instrumentation: from phoenix.otel import register; register(). "Zero-code" instrumentation is a key advantage of observability frameworks — you get traces without touching your agent code.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Add explicit span.start() and span.end() calls around every LLM call<div class="incorrect-fb">❌ Manual instrumentation is tedious and error-prone. LangChain's callback system + LangSmith handles this automatically.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Wrap each tool function with the Tracer context manager<div class="incorrect-fb">❌ Manual wrapping is unnecessary for LangChain agents. Auto-instrumentation via environment variables is simpler and more complete.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Add logging.INFO calls before and after each LLM call<div class="incorrect-fb">❌ Unstructured logging doesn't give you the trace correlation, span hierarchy, and timing that distributed tracing provides.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="3">
+      <p><strong>Q3.</strong> Your p95 latency alert fires (p95 > 5s). What metric do you check next to identify the root cause?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Total token count<div class="incorrect-fb">❌ Tokens correlate with cost, not necessarily with latency spikes. The issue could be network, API rate limiting, or a specific slow tool.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Per-span latency breakdown — which span (LLM call, tool call, retrieval) is slowest at p95<div class="correct-fb">✅ Correct! p95 alert tells you there's a problem. Per-span latency breakdown tells you WHERE. Example: "p95 LLM call latency = 1.2s (normal), p95 tool:search_documentation latency = 6.8s (the problem!)" → the vector search is slow, not the LLM. With traces: look at the slowest traces, identify which span is the bottleneck. This is why distributed tracing is essential — aggregate metrics tell you there's a problem, traces tell you where.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Error rate<div class="incorrect-fb">❌ Error rate would help if the latency spike is due to retries. But first check per-span breakdown to identify the slow component.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Hallucination rate<div class="incorrect-fb">❌ Hallucination rate is a quality metric unrelated to latency. Focus on per-span latency breakdown to find the slow component.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spaced-repetition-box">
+  <h3>🔁 Volume 7 Completion — Spaced Repetition</h3>
+  <div class="sr-schedule">
+    <div class="sr-day"><span class="sr-day-label">Week 1</span><span class="sr-tasks">Add SecretDetector + PermissionEnforcedAgent to Ch 16 ReActAgent. Write 10 adversarial test cases.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Week 2</span><span class="sr-tasks">Build InjectionDetector + behavior monitor. Run adversarial suite: 0 false negatives target.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Week 3</span><span class="sr-tasks">Create ENGINEERING_EVAL_DATASET (20 cases). Run RegressionTestRunner. Set baseline metrics.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Week 4</span><span class="sr-tasks">Add StructuredLogger + Tracer to the agent. Enable LangSmith. View full trace in dashboard.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Month 2</span><span class="sr-tasks">Integrate all Vol 7 components: security → injection defense → eval → observability. Full production-ready AI system.</span></div>
+  </div>
+</div>
+
+<div class="chapter-nav">
+  <a href="ch26_model_evaluation.html" class="nav-prev">← Ch 26: Model Evaluation</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="../index.html" class="nav-next">Volume 7 Complete! → Dashboard</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

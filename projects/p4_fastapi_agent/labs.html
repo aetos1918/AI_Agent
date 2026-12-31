@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Labs | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.lab-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:24px;}
+.lab-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.lab-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:20px;}
+.lab-title{font-size:16px;font-weight:700;color:#e6edf3;}
+.lab-meta{font-size:11px;color:#8b949e;margin-left:auto;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:12px;}
+.check-list li::before{content:"☐ ";color:#58a6ff;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item active">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🧪 Hands-On Labs: AI Engineering Agent</h1>
+<p>Eight guided labs building the complete AI Engineering Agent from a single tool to a full MCP-integrated investigation system.</p>
+
+<div class="info-box">
+  <strong>Setup:</strong> <code>cd projects/p4_fastapi_agent/app && uv venv && source .venv/bin/activate && uv pip install pydantic python-dotenv pytest</code>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 1</span><span class="lab-title">Build a Simple Tool</span><span class="lab-meta">~30 min</span></div>
+  <p>Call a single tool directly from Python and inspect its output.</p>
+  <pre>>>> import sys; sys.path.insert(0, 'src')
+>>> from agent.tools import read_test_report, analyze_failures
+>>> report = read_test_report({"report_type": "bt_disconnect"})
+>>> print(f"Pass rate: {report['pass_rate']}%")
+>>> print(f"Top failures: {[f['name'] for f in report['top_failures']]}")
+>>> analysis = analyze_failures({"failures": report["top_failures"]})
+>>> for cause in analysis["root_causes"]:
+...     print(f"- {cause['cause']} (confidence={cause['confidence']:.0%})")</pre>
+  <ul class="check-list"><li>read_test_report returns valid dict with failures</li><li>analyze_failures returns root_causes and recommendations</li><li>confidence values between 0 and 1</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 2</span><span class="lab-title">Implement Tool Calling</span><span class="lab-meta">~30 min</span></div>
+  <p>Use the execute_tool dispatcher with ToolCall objects.</p>
+  <pre>>>> from agent.models import ToolCall, ToolName
+>>> from agent.tools import execute_tool
+>>> tool_call = ToolCall(
+...     tool_name=ToolName.SEARCH_DOCUMENTATION,
+...     parameters={"query": "BT reconnection timeout", "doc_type": "bt_spec"},
+...     reasoning="Looking for BT timeout specification"
+... )
+>>> result = execute_tool(tool_call)
+>>> print(f"Success: {result.success}")
+>>> print(f"Time: {result.execution_time_ms:.0f}ms")
+>>> print(f"Results: {result.output['results_count']}")</pre>
+  <ul class="check-list"><li>ToolCall validation works</li><li>execute_tool returns ToolResult</li><li>Success field is True for valid tools</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 3</span><span class="lab-title">Create a LangGraph Workflow</span><span class="lab-meta">~45 min</span></div>
+  <p>Run the state machine manually, node by node.</p>
+  <pre>>>> from agent.models import AgentState, ExecutionTrace
+>>> from agent.workflow import node_plan, node_execute_tool, node_synthesize
+>>> from agent.llm import LLMProvider
+>>> llm = LLMProvider("mock")
+>>> state = AgentState(task="Analyze BT failures", trace=ExecutionTrace(task="Analyze BT failures"))
+>>> state = node_plan(state, llm)
+>>> print(f"Plan: {state.plan[:100]}")
+>>> print(f"Status: {state.status}")
+>>> state = node_execute_tool(state, llm)
+>>> print(f"Tools called: {len(state.tool_results)}")
+>>> state = node_synthesize(state, llm)
+>>> print(state.final_answer[:200])</pre>
+  <ul class="check-list"><li>node_plan produces a plan string</li><li>node_execute_tool adds tool results</li><li>node_synthesize produces final_answer</li><li>Trace records all steps</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 4</span><span class="lab-title">Add Conditional Routing</span><span class="lab-meta">~30 min</span></div>
+  <p>Understand the should_continue() conditional router.</p>
+  <pre>>>> from agent.workflow import should_continue
+>>> from agent.models import AgentState, AgentStatus
+>>> # Planning state → execute tool
+>>> state = AgentState(task="test", status=AgentStatus.PLANNING)
+>>> print(should_continue(state))   # → "EXECUTE_TOOL"
+>>> # Completed state → end
+>>> state = AgentState(task="test", status=AgentStatus.COMPLETED)
+>>> print(should_continue(state))   # → "END"
+>>> # Max iterations → synthesize
+>>> state = AgentState(task="test", iteration=11, max_iterations=10)
+>>> print(should_continue(state))   # → "SYNTHESIZE"</pre>
+  <ul class="check-list"><li>Router returns correct node for each state</li><li>Max iterations safety limit works</li><li>COMPLETED transitions to END</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 5</span><span class="lab-title">Implement State Persistence</span><span class="lab-meta">~30 min</span></div>
+  <p>Save and restore agent state using Pydantic serialisation.</p>
+  <pre>>>> import json
+>>> from agent.workflow import EngineeringAgent
+>>> agent = EngineeringAgent(llm_provider="mock")
+>>> response = agent.run("Read the test report and analyze failures")
+>>> # Serialise state to JSON (checkpoint)
+>>> state_dict = {
+...     "task": response.task,
+...     "tools_called": response.tools_called,
+...     "status": response.status.value,
+... }
+>>> checkpoint_json = json.dumps(state_dict, indent=2)
+>>> print(checkpoint_json)
+>>> # Deserialise (restore)
+>>> restored = json.loads(checkpoint_json)
+>>> print(f"Restored task: {restored['task']}")</pre>
+  <ul class="check-list"><li>AgentResponse serialises to JSON</li><li>Tools called and status are preserved</li><li>Checkpoint pattern demonstrated</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 6</span><span class="lab-title">Build a Custom MCP Server</span><span class="lab-meta">~45 min</span></div>
+  <p>Understand the MCP tool schema and dispatch.</p>
+  <pre>>>> from agent.mcp_server import handle_tools_list, handle_tools_call, MCP_TOOLS
+>>> # List all available tools
+>>> result = handle_tools_list()
+>>> print(f"Tools available: {len(result['tools'])}")
+>>> for tool in result['tools']:
+...     print(f"  - {tool['name']}: {tool['description'][:50]}")
+>>> # Call a tool via MCP
+>>> result = handle_tools_call("get_known_issues", {"component": "bluetooth"})
+>>> print(f"Error: {result['isError']}")
+>>> import json
+>>> data = json.loads(result['content'][0]['text'])
+>>> print(f"Issues found: {data['total_issues']}")</pre>
+  <ul class="check-list"><li>MCP tools list returns all 5 tools</li><li>handle_tools_call executes correctly</li><li>Response in MCP content format</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 7</span><span class="lab-title">Integrate MCP Tools</span><span class="lab-meta">~45 min</span></div>
+  <p>Start the MCP server and call it from Python (requires two terminals).</p>
+  <pre># Terminal 1: Start the MCP server
+python -m agent.mcp_server 8001
+
+# Terminal 2: Call via MCPToolClient
+>>> from agent.mcp_server import MCPToolClient
+>>> client = MCPToolClient("http://localhost:8001")
+>>> tools = client.list_tools()
+>>> print(f"Server has {len(tools)} tools")
+>>> result = client.call_tool("read_test_report", {"report_type": "bt_disconnect"})
+>>> print(f"Pass rate: {result.get('pass_rate')}%")</pre>
+  <ul class="check-list"><li>MCP server starts and accepts connections</li><li>MCPToolClient can list and call tools</li><li>Results match direct function calls</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 8</span><span class="lab-title">Test Agent Failure Recovery</span><span class="lab-meta">~45 min</span></div>
+  <p>Simulate tool failures and verify the agent continues.</p>
+  <pre>>>> from agent.tools import TOOL_REGISTRY, ToolName
+>>> from agent.workflow import EngineeringAgent
+>>> # Temporarily break a tool
+>>> original = TOOL_REGISTRY[ToolName.SEARCH_DOCUMENTATION]
+>>> TOOL_REGISTRY[ToolName.SEARCH_DOCUMENTATION] = lambda p: 1/0  # crash
+>>> agent = EngineeringAgent(llm_provider="mock")
+>>> response = agent.run("Analyze BT failures")
+>>> print(f"Status: {response.status}")   # Should still be COMPLETED
+>>> print(f"Tools called: {response.tools_called}")
+>>> TOOL_REGISTRY[ToolName.SEARCH_DOCUMENTATION] = original  # restore
+
+# Run the full test suite
+python -m pytest tests/ -v</pre>
+  <ul class="check-list"><li>Agent completes despite tool failure</li><li>Failed tool recorded in trace</li><li>Partial answer synthesized from successful tools</li><li>All 50+ tests pass</li></ul>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

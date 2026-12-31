@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Revision | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#d2a8ff;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+.revision-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px;margin-bottom:16px;}
+.revision-card h3{color:#58a6ff;margin:0 0 8px;}
+.flashcard{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:14px;margin-bottom:10px;}
+.flashcard-q{color:#79c0ff;font-size:13px;font-weight:600;margin-bottom:8px;}
+.flashcard-a{color:#8b949e;font-size:12px;}
+.spaced-rep{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;margin-bottom:12px;}
+.sr-title{color:#3fb950;font-size:12px;font-weight:700;margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="revision.html" class="nav-item active">🔁 Revision</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🔁 Revision Planner — P2 Document Q&A RAG</h1>
+<p>Spaced repetition schedule and key concept flashcards for the Document Q&A RAG application.</p>
+
+<h2>Spaced Repetition Schedule</h2>
+<div class="spaced-rep"><div class="sr-title">Day 1 — First Review</div><p>Re-read architecture.html. Run the pipeline demo. Explain the chunking strategy to yourself.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 3 — Second Review</div><p>Explain BM25 vs semantic search without notes. Implement a new chunker from scratch on paper.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 7 — Third Review</div><p>Answer all interview questions without looking at solutions. Write the cosine similarity formula.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 14 — Fourth Review</div><p>Explain RRF fusion to a colleague. Write a new test for the embedder without reference.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 30 — Final Review</div><p>Demo the full pipeline. Implement the capstone challenge from scratch in a new repo.</p></div>
+
+<h2>Key Concept Flashcards</h2>
+
+<div class="revision-card">
+  <h3>Chunking</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: Why do we chunk documents before indexing?</div>
+    <div class="flashcard-a">A: LLM context windows are limited. Smaller chunks produce more precise embeddings. Retrieving a 300-word chunk is more precise than a 10,000-word document. Chunk size is a hyperparameter: smaller = precise, larger = more context per hit.</div>
+  </div>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What is chunk overlap and why does it matter?</div>
+    <div class="flashcard-a">A: Overlap repeats N tokens at the boundary between chunks. This prevents important sentences from being split across chunks and "lost" — a sentence that starts at the end of chunk N also appears at the start of chunk N+1.</div>
+  </div>
+</div>
+
+<div class="revision-card">
+  <h3>Embeddings & Retrieval</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What does cosine similarity measure?</div>
+    <div class="flashcard-a">A: The angle between two vectors in high-dimensional space. cos(θ) = (A·B) / (|A||B|). Range: -1 (opposite) to 1 (identical). Two documents with the same meaning should have cos(θ) close to 1 even if they use different words.</div>
+  </div>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: When would you use BM25 instead of semantic search?</div>
+    <div class="flashcard-a">A: When exact keyword matching matters: error codes, function names, version numbers, proper nouns. Semantic search understands meaning but may miss exact matches. Hybrid search (BM25 + semantic with RRF) is best for general-purpose RAG.</div>
+  </div>
+</div>
+
+<div class="revision-card">
+  <h3>RAG Pipeline</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What is the difference between retrieval and generation in RAG?</div>
+    <div class="flashcard-a">A: Retrieval: find the most relevant chunks from the vector store for the query. Generation: use those chunks as context to prompt an LLM to generate a grounded answer. RAG makes the LLM "read" your documents before answering.</div>
+  </div>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What is a "hallucination" and how does RAG reduce it?</div>
+    <div class="flashcard-a">A: Hallucination = LLM generating plausible-sounding but false information. RAG provides retrieved evidence as context, grounding the answer in actual documents. The faithfulness metric measures this: are answer keywords found in the retrieved context?</div>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

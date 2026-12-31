@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3: Architecture | Knowledge Base API</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.module-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;margin-bottom:12px;}
+.module-name{font-family:monospace;font-size:14px;color:#58a6ff;font-weight:700;margin-bottom:4px;}
+.module-desc{font-size:13px;color:#8b949e;margin-bottom:6px;}
+.module-key{font-size:12px;color:#8b949e;}
+.module-key strong{color:#e6edf3;}
+.decision-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #d2a8ff;border-radius:8px;padding:14px;margin-bottom:12px;}
+.decision-card h4{color:#d2a8ff;margin:0 0 6px;font-size:14px;}
+.decision-card p{font-size:12px;color:#8b949e;margin:0;}
+.arch-diagram{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:20px;font-family:monospace;font-size:11px;color:#a5d6ff;line-height:1.9;overflow-x:auto;margin:16px 0;}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0;}
+th{background:#1f2937;color:#e6edf3;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;}
+td{padding:7px 12px;border-top:1px solid #21262d;color:#8b949e;}
+tr:hover td{background:#1c2128;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P3</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P3: Knowledge Base API</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item active">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🏛️ Architecture</h1>
+<p>System design, module structure, retrieval algorithms, and design decisions for the Engineering Knowledge Base API.</p>
+
+<h2>High-Level Architecture</h2>
+
+<div class="arch-diagram">
+HTTP Client (curl / browser / httpx)
+           │
+           ▼
+┌──────────────────────────────────────┐
+│          FastAPI Application         │
+│                                      │
+│  ┌────────────┐  ┌────────────────┐  │
+│  │ Middleware │  │ Exception      │  │
+│  │ (timing,  │  │ Handlers       │  │
+│  │  CORS)    │  │ (JSON errors)  │  │
+│  └────────────┘  └────────────────┘  │
+│                                      │
+│  ┌──────────────────────────────┐    │
+│  │   Route Handlers (app.py)   │    │
+│  │                              │    │
+│  │  /health  /metrics           │    │
+│  │  /api/v1/documents           │    │
+│  │  /api/v1/search              │    │
+│  │  /api/v1/ask                 │    │
+│  │  /api/v1/ask/stream (SSE)    │    │
+│  └──────────┬───────────────────┘    │
+└─────────────┼────────────────────────┘
+              │ Depends()
+              ▼
+┌─────────────────────────────────────┐
+│          AppState (shared)          │
+│                                     │
+│  ┌──────────┐  ┌──────────────────┐ │
+│  │ Embedder │  │ VectorStore      │ │
+│  │ (MOCK/   │  │ (ChromaDB or     │ │
+│  │  Gemini) │  │  in-memory mock) │ │
+│  └──────────┘  └──────────────────┘ │
+│                                     │
+│  ┌────────────────────────────────┐ │
+│  │     RetrievalEngine            │ │
+│  │   ┌──────────┐ ┌───────────┐  │ │
+│  │   │ BM25Index│ │ RRF fusion│  │ │
+│  │   │          │ │ + reranker│  │ │
+│  │   └──────────┘ └───────────┘  │ │
+│  └────────────────────────────────┘ │
+│                                     │
+│  ┌──────────┐                       │
+│  │ Metrics  │                       │
+│  │ Tracker  │                       │
+│  └──────────┘                       │
+└─────────────────────────────────────┘
+              │
+              ▼
+    ┌──────────────────┐
+    │ IngestionService │
+    │ (stateless)      │
+    └──────────────────┘
+</div>
+
+<h2>Module Structure</h2>
+
+<div class="module-card">
+  <div class="module-name">models.py</div>
+  <div class="module-desc">All Pydantic request/response models. Used by FastAPI for validation + OpenAPI schema.</div>
+  <div class="module-key"><strong>Key types:</strong> DocumentIngestRequest, SearchRequest, AskRequest, SearchResponse, AskResponse, HealthResponse, MetricsSnapshot</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">retrieval.py</div>
+  <div class="module-desc">BM25 index, RRF fusion, mock reranker, RetrievalEngine coordinator. Pure Python, no external deps.</div>
+  <div class="module-key"><strong>Key classes:</strong> BM25Index, RetrievalEngine. <strong>Key functions:</strong> reciprocal_rank_fusion(), _mock_rerank()</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">dependencies.py</div>
+  <div class="module-desc">FastAPI dependency injection. AppState (created once at startup), MetricsTracker, inline mock implementations.</div>
+  <div class="module-key"><strong>Key:</strong> AppState, get_app_state(), MetricsTracker. Fallback mock embedder/vectorstore when P2 not installed.</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">ingestion.py</div>
+  <div class="module-desc">Stateless document ingestion service. Text → chunks → embeddings → BM25 + ChromaDB.</div>
+  <div class="module-key"><strong>Key class:</strong> IngestionService. <strong>Key functions:</strong> _chunk_text(), _make_doc_id()</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">app.py</div>
+  <div class="module-desc">FastAPI application with all route handlers, middleware, exception handlers, and lifespan.</div>
+  <div class="module-key"><strong>Key:</strong> app (FastAPI), lifespan(), timing_middleware, all route handler functions</div>
+</div>
+
+<h2>BM25 Algorithm</h2>
+<p>BM25 (Best Matching 25) is the gold standard for sparse keyword retrieval used by Elasticsearch, Lucene, and Solr. Our pure-Python implementation:</p>
+<pre>score(q, d) = sum_t IDF(t) * TF_norm(t, d)
+
+Where:
+  IDF(t) = log((N - df(t) + 0.5) / (df(t) + 0.5) + 1)   Robertson-Spärck Jones
+  TF_norm(t,d) = (tf * (k1+1)) / (tf + k1 * (1 - b + b * |d| / avgdl))
+
+Parameters:
+  k1 = 1.5    (term saturation — how fast TF saturates)
+  b  = 0.75   (length normalisation — penalise long documents)
+  N  = total documents
+  df = document frequency of term t
+  tf = term frequency of t in document d
+  |d| = document length in tokens
+  avgdl = average document length</pre>
+
+<h2>Reciprocal Rank Fusion (RRF)</h2>
+<p>RRF is a standard hybrid search fusion algorithm. It does not require score normalisation across different retrieval systems:</p>
+<pre>RRF_score(doc) = w_sem * Σ 1/(k + rank_sem(doc))
+               + w_bm25 * Σ 1/(k + rank_bm25(doc))
+
+Where k=60 (standard constant), w_sem=0.6, w_bm25=0.4 (configurable)
+
+Why k=60?  It prevents top-ranked results from dominating.
+           1/(60+1) = 0.016   vs   1/(1+1) = 0.5 without k.
+           This creates a more gradual score distribution.</pre>
+
+<h2>SSE (Server-Sent Events) Design</h2>
+<p>The <code>/api/vpass/ask/stream</code> endpoint uses FastAPI's <code>StreamingResponse</code> with an async generator:</p>
+<pre>SSE Protocol:
+  Each event: "event: &lt;name&gt;\ndata: &lt;json&gt;\n\n"
+
+Event sequence:
+  1. event: sources  → JSON array of retrieved passages (sent immediately)
+  2. event: token    → one word at a time (simulates LLM token streaming)
+  3. event: done     → metadata (confidence, timing, provider)
+
+Client JavaScript:
+  const es = new EventSource('/api/v1/ask/stream');
+  es.addEventListener('sources', e =&gt; showSources(JSON.parse(e.data)));
+  es.addEventListener('token', e =&gt; appendToken(e.data));
+  es.addEventListener('done', e =&gt; showMetadata(JSON.parse(e.data)));</pre>
+
+<h2>FastAPI Dependency Injection Pattern</h2>
+<p>AppState is created once at startup and injected into route handlers via <code>Depends()</code>:</p>
+<pre># Created once in lifespan:
+app.state.app_state = AppState(persist_dir=".chroma_db_p3")
+
+# Retrieved in route handlers:
+def get_app_state(request: Request) -> AppState:
+    return request.app.state.app_state
+
+# Used in route handler:
+@app.post("/api/v1/search")
+async def search(
+    request: SearchRequest,
+    state: Annotated[AppState, Depends(get_app_state)],
+) -> SearchResponse:
+    ...</pre>
+
+<h2>Key Design Decisions</h2>
+
+<div class="decision-card">
+  <h4>1. Lifespan over @app.on_event (deprecated)</h4>
+  <p>FastAPI 0.93+ recommends the <code>@asynccontextmanager</code> lifespan pattern over <code>@app.on_event("startup")</code>. Lifespan is cleaner: startup code before <code>yield</code>, teardown after. The AppState is created exactly once and stored on <code>app.state</code>.</p>
+</div>
+
+<div class="decision-card">
+  <h4>2. BM25 as pure Python — no Elasticsearch dependency</h4>
+  <p>A production BM25 implementation is <100 lines of Python. By implementing it ourselves, we avoid Elasticsearch infrastructure requirements while teaching the algorithm. The in-memory index handles 100k+ chunks efficiently for most use cases.</p>
+</div>
+
+<div class="decision-card">
+  <h4>3. Stateless IngestionService</h4>
+  <p>The IngestionService holds no state — all state lives in AppState (embedder, vector_store, retrieval_engine). This makes the service trivially testable: pass any mock objects and it works identically. It also prevents the common FastAPI mistake of storing request-specific state on shared service objects.</p>
+</div>
+
+<div class="decision-card">
+  <h4>4. Dependency override for testing (not monkeypatching)</h4>
+  <p>Tests use <code>app.dependency_overrides[get_app_state] = lambda: mock_state</code>. This is FastAPI's official testing pattern. It replaces the dependency at the DI boundary, not at the Python module level. The route handler code is tested without modification.</p>
+</div>
+
+<div class="decision-card">
+  <h4>5. Graceful degradation for P2 components</h4>
+  <p><code>dependencies.py</code> tries to import P2's embedder and vectorstore, then falls back to inline mock implementations if not available. This means P3 works standalone or with P2 installed — no hard dependency coupling between projects.</p>
+</div>
+
+<h2>Module Interaction</h2>
+<pre>HTTP Request
+    │
+    ▼
+app.py (route handler)
+    │ Depends(get_app_state) → AppState
+    │
+    ├── POST /documents/ingest
+    │       │
+    │       ▼
+    │   ingestion.py::ingestion_service.ingest()
+    │       ├── _chunk_text() → list[str]
+    │       ├── embedder.embed_texts() → list[Vector]
+    │       ├── retrieval_engine.add_chunks() → BM25 index
+    │       └── vector_store.add_chunks() → ChromaDB
+    │
+    ├── POST /search (hybrid mode)
+    │       │
+    │       ├── embedder.embed_query() → Vector
+    │       ├── vector_store.search() → semantic results
+    │       └── retrieval_engine.search_hybrid()
+    │               ├── BM25Index.search() → bm25 results
+    │               ├── reciprocal_rank_fusion(sem, bm25)
+    │               └── _mock_rerank(fused)
+    │
+    └── POST /ask/stream
+            │
+            ├── retrieval (same as /search)
+            └── StreamingResponse(event_stream())
+                    ├── yield "event: sources\ndata: ...\n\n"
+                    ├── yield "event: token\ndata: word\n\n"  (×N)
+                    └── yield "event: done\ndata: ...\n\n"</pre>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

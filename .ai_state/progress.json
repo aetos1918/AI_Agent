@@ -1,0 +1,147 @@
+{
+  "last_updated": "2026-12-05T23:01:00",
+  "total_chapters": 36,
+  "completed_chapters": 21,
+  "completion_percentage": 58,
+  "volumes": {
+    "vol1": {
+      "title": "LLM Foundations",
+      "total": 6,
+      "completed": 6,
+      "status": "complete",
+      "chapters": {
+        "ch01_llm_fundamentals": "complete",
+        "ch02_transformer_architecture": "complete",
+        "ch03_tokenization_attention": "complete",
+        "ch04_llm_apis": "complete",
+        "ch05_prompt_engineering": "complete",
+        "ch06_structured_outputs": "complete"
+      }
+    },
+    "vol2": {
+      "title": "Embeddings & Vector Search",
+      "total": 3,
+      "completed": 3,
+      "status": "complete",
+      "chapters": {
+        "ch07_embeddings": "complete",
+        "ch08_semantic_search": "complete",
+        "ch09_vector_databases": "complete"
+      }
+    },
+    "vol3": {
+      "title": "RAG Systems",
+      "total": 3,
+      "completed": 3,
+      "status": "complete",
+      "chapters": {
+        "ch10_rag_fundamentals": "complete",
+        "ch11_advanced_rag": "complete",
+        "ch12_rag_evaluation": "complete"
+      }
+    },
+    "vol4": {
+      "title": "FastAPI & Async",
+      "total": 3,
+      "completed": 3,
+      "status": "complete",
+      "chapters": {
+        "ch13_async_python": "complete",
+        "ch14_fastapi_ai_services": "complete",
+        "ch15_streaming_sse": "complete"
+      }
+    },
+    "vol5": {
+      "title": "AI Agents",
+      "total": 6,
+      "completed": 6,
+      "status": "complete",
+      "chapters": {
+        "ch16_agent_fundamentals": "complete",
+        "ch17_tool_calling": "complete",
+        "ch18_langchain_agents": "complete",
+        "ch19_langgraph": "complete",
+        "ch20_agent_memory": "complete",
+        "ch21_multi_agent": "complete"
+      }
+    },
+    "vol6": {
+      "title": "LLM Evaluation & Observability",
+      "total": 5,
+      "completed": 0,
+      "status": "pending",
+      "chapters": {
+        "ch22_llm_evaluation": "pending",
+        "ch23_ragas": "pending",
+        "ch24_llm_as_judge": "pending",
+        "ch25_observability": "pending",
+        "ch26_ab_testing": "pending"
+      }
+    },
+    "vol7": {
+      "title": "Production Deployment",
+      "total": 3,
+      "completed": 0,
+      "status": "pending",
+      "chapters": {
+        "ch27_containerization": "pending",
+        "ch28_cicd": "pending",
+        "ch29_monitoring": "pending"
+      }
+    },
+    "vol8": {
+      "title": "Security & Guardrails",
+      "total": 3,
+      "completed": 0,
+      "status": "pending",
+      "chapters": {
+        "ch30_prompt_injection": "pending",
+        "ch31_guardrails": "pending",
+        "ch32_compliance": "pending"
+      }
+    },
+    "vol9": {
+      "title": "Fine-tuning & Optimization",
+      "total": 2,
+      "completed": 0,
+      "status": "pending",
+      "chapters": {
+        "ch33_fine_tuning": "pending",
+        "ch34_quantization": "pending"
+      }
+    },
+    "vol10": {
+      "title": "Capstone Projects",
+      "total": 2,
+      "completed": 0,
+      "status": "pending",
+      "chapters": {
+        "ch35_project_engineering_agent": "pending",
+        "ch36_project_rag_system": "pending"
+      }
+    }
+  },
+  "files_generated": [
+    "vol1/ch01_llm_fundamentals.html",
+    "vol1/ch02_transformer_architecture.html",
+    "vol1/ch03_tokenization_attention.html",
+    "vol1/ch04_llm_apis.html",
+    "vol1/ch05_prompt_engineering.html",
+    "vol1/ch06_structured_outputs.html",
+    "vol2/ch07_embeddings.html",
+    "vol2/ch08_semantic_search.html",
+    "vol2/ch09_vector_databases.html",
+    "vol3/ch10_rag_fundamentals.html",
+    "vol3/ch11_advanced_rag.html",
+    "vol3/ch12_rag_evaluation.html",
+    "vol4/ch13_async_python.html",
+    "vol4/ch14_fastapi_ai_services.html",
+    "vol4/ch15_streaming_sse.html",
+    "vol5/ch16_agent_fundamentals.html",
+    "vol5/ch17_tool_calling.html",
+    "vol5/ch18_langchain_agents.html",
+    "vol5/ch19_langgraph.html",
+    "vol5/ch20_agent_memory.html",
+    "vol5/ch21_multi_agent.html"
+  ]
+}

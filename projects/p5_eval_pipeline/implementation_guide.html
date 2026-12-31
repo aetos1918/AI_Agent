@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Implementation Guide | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.phase-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:22px;position:relative;overflow:hidden;}
+.phase-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1f6feb,#58a6ff);}
+.phase-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:11px;padding:2px 10px;border-radius:12px;display:inline-block;margin-bottom:8px;}
+.phase-card h3{color:#e6edf3;margin:0 0 8px;}
+.phase-card p{font-size:13px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item active">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>📖 Implementation Guide</h1>
+<p>12-phase walkthrough building the Production AI Engineering Platform from scratch. Each phase has clear objectives and references the actual source files.</p>
+
+<div class="info-box">All phases reference source files in <code>app/src/platform/</code>. The application is already complete — read each phase then explore the referenced module.</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 1</span>
+  <h3>Problem: What Makes an AI Application "Production-Ready"?</h3>
+  <p>A demo runs. A production system runs reliably under load, with authentication, error handling, monitoring, and deployability. P5 adds these layers to the RAG and agent patterns from P2–P4:</p>
+  <ul>
+    <li><strong>Auth</strong>: Who can call the API?</li>
+    <li><strong>Rate limiting</strong>: How many calls per minute?</li>
+    <li><strong>Observability</strong>: What is happening right now?</li>
+    <li><strong>Evaluation</strong>: Is the RAG actually working well?</li>
+    <li><strong>Docker</strong>: Can anyone deploy this in 1 command?</li>
+    <li><strong>CI</strong>: Does every change get automatically tested?</li>
+  </ul>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 2</span>
+  <h3>Configuration Management — config.py</h3>
+  <p><strong>See:</strong> <code>config.py</code></p>
+  <p>Pydantic BaseSettings reads from environment variables + .env file. All fields have defaults → platform runs offline with zero configuration. Settings are validated at startup — bad config fails fast with a clear error.</p>
+  <pre>from platform.config import get_settings
+settings = get_settings()
+print(settings.is_offline)    # True (no API keys set)
+print(settings.api_key_set)   # {'dev-key-123', 'test-key-456'}
+print(settings.rate_limit_per_minute)  # 60</pre>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 3</span>
+  <h3>Data Models — models.py</h3>
+  <p>All request/response models in one file. FastAPI uses these for: input validation (422 on failure), output serialisation, and OpenAPI schema generation (/docs).</p>
+  <p>Key pattern: separate models for requests and responses. Never expose internal types (like BM25 chunks) in API responses.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 4</span>
+  <h3>RAG Pipeline — rag.py</h3>
+  <p><strong>See:</strong> <code>rag.py</code></p>
+  <p>Self-contained RAG pipeline: chunk_text() → MockEmbedder.embed() → MockVectorStore.add() + BM25Index.add() → search() → rrf_fuse() → mock_generate(). All offline. The same pipeline is used by search, ask, and ask/stream endpoints.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 5</span>
+  <h3>Evaluation — evaluation.py</h3>
+  <p><strong>See:</strong> <code>evaluation.py</code></p>
+  <p>RAGAS-inspired 4-metric evaluation using keyword overlap proxies. No LLM calls. RAGEvaluator.evaluate_batch() runs deterministically in &lt;1ms per sample. The interface matches real RAGAS — upgrade by swapping the implementations.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 6</span>
+  <h3>Observability — observability.py</h3>
+  <p><strong>See:</strong> <code>observability.py</code></p>
+  <p>Three components: (1) MetricsCollector tracks request counts, latency, errors. (2) CostTracker tracks LLM API costs by provider. (3) StructuredLogger adds request_id to every log line using Python contextvars. The request_id is set by middleware before each request.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 7</span>
+  <h3>Security — security.py</h3>
+  <p><strong>See:</strong> <code>security.py</code></p>
+  <p>API key auth: FastAPI APIKeyHeader reads X-API-Key header. verify_api_key() compares against settings.api_key_set. Rate limiter: RateLimiter maintains a per-IP sliding window of timestamps. check_rate_limit() is a FastAPI dependency applied to rate-limited endpoints.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 8</span>
+  <h3>FastAPI Application — api.py</h3>
+  <p><strong>See:</strong> <code>api.py</code></p>
+  <p>Three cross-cutting concerns: (1) lifespan creates PlatformState (RAGPipeline + RAGEvaluator). (2) observability_middleware adds X-Request-ID and X-Response-Time-Ms to every response. (3) Exception handlers produce structured JSON errors. All endpoints use Depends(verify_api_key) for auth.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 9</span>
+  <h3>Tests — test_platform.py</h3>
+  <p><strong>See:</strong> <code>tests/test_platform.py</code></p>
+  <p>55+ tests covering: health, metrics, ingestion (CRUD), search (3 modes), ask, SSE stream, evaluation, security (401/429), RAG unit tests, evaluation metric unit tests, config validation. All offline via TestClient + dependency override.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 10</span>
+  <h3>Docker — Dockerfile + docker-compose.yml</h3>
+  <p><strong>See:</strong> <code>Dockerfile</code>, <code>docker-compose.yml</code></p>
+  <p>Multi-stage build: builder stage installs uv + deps. Runtime stage copies only venv + src. Non-root user. Health check. Docker Compose adds environment variables and optional Qdrant service. Build + run: <code>docker compose up --build</code></p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 11</span>
+  <h3>CI/CD — .github/workflows/ci.yml</h3>
+  <p><strong>See:</strong> <code>.github/workflows/ci.yml</code></p>
+  <p>Three jobs: (1) test: install deps, run pytest with PYTHONPATH=src. (2) lint: ruff check. (3) docker: build image, start container, curl /health, verify 200. All zero API keys. Runs on every push to main/develop and all PRs.</p>
+</div>
+
+<div class="phase-card">
+  <span class="phase-num">Phase 12</span>
+  <h3>Portfolio Presentation</h3>
+  <p>Key talking points for P5:</p>
+  <ul>
+    <li>"Production API: auth, rate limiting, structured error responses, request tracing"</li>
+    <li>"RAGAS-proxy evaluation: 4 metrics, fully offline, deterministic"</li>
+    <li>"Multi-stage Docker with non-root user and health check"</li>
+    <li>"GitHub Actions CI: test + lint + docker build, zero API keys"</li>
+    <li>"Pydantic Settings — same code runs in dev/staging/production via env vars"</li>
+  </ul>
+  <p><strong>Demo:</strong> <code>uvicorn platform.api:app --reload</code> → open /docs → show auth, ingest, ask, evaluate.</p>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Testing Strategy | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.test-table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0;}
+.test-table th{background:#1f2937;color:#e6edf3;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
+.test-table td{padding:7px 12px;border-top:1px solid #21262d;color:#8b949e;}
+.test-table tr:hover td{background:#1c2128;}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;}
+.b-unit{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.b-int{background:rgba(88,166,255,.15);color:#58a6ff;border:1px solid rgba(88,166,255,.3);}
+.b-offline{background:rgba(210,168,255,.15);color:#d2a8ff;border:1px solid rgba(210,168,255,.3);}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+.principle-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #58a6ff;border-radius:8px;padding:14px;margin-bottom:12px;}
+.principle-card h4{color:#e6edf3;font-size:14px;margin:0 0 6px;}
+.principle-card p{color:#8b949e;font-size:12px;margin:0;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item active">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🔬 Testing Strategy</h1>
+<p>How to test a RAG pipeline that depends on ChromaDB, embeddings, and LLMs — without real API calls, without leftover state, and with fast deterministic tests.</p>
+
+<div class="info-box">
+  <strong>Run the tests:</strong>
+  <pre style="margin:6px 0 0;background:transparent;border:none;padding:0">cd projects/p2_semantic_search/app
+uv pip install chromadb pytest
+python -m pytest tests/ -v --tb=short</pre>
+</div>
+
+<h2>Test Architecture Principles</h2>
+
+<div class="principle-card">
+  <h4>1. No Real API Calls</h4>
+  <p>All tests use <code>EmbeddingProvider.MOCK</code> and <code>LLMProvider.MOCK</code>. Zero network calls, zero API costs. The same tests that run on a developer laptop also pass in CI without secrets.</p>
+</div>
+<div class="principle-card" style="border-left-color:#ffa657">
+  <h4>2. No Persistent State</h4>
+  <p>Every test that uses ChromaDB gets a unique temporary directory via pytest's <code>tmp_path</code> fixture. Tests never share state. After the test session, all temp files are cleaned up automatically.</p>
+</div>
+<div class="principle-card" style="border-left-color:#3fb950">
+  <h4>3. Deterministic</h4>
+  <p>The MOCK embedding provider produces the same vectors from the same text, every time. Tests assert exact vector properties (dimension=384, magnitude≈1.0) and behavioural properties (similar texts score higher than unrelated texts).</p>
+</div>
+<div class="principle-card" style="border-left-color:#d2a8ff">
+  <h4>4. Layered Fixtures</h4>
+  <p><code>conftest.py</code> defines a dependency hierarchy. Each fixture builds on the previous, keeping test code concise. The <code>indexed_pipeline</code> fixture — a fully ready pipeline with documents indexed — is reused across 20+ tests without code duplication.</p>
+</div>
+
+<h2>Test File Summary</h2>
+
+<table class="test-table">
+  <thead>
+    <tr><th>File</th><th>Class</th><th>Tests</th><th>What It Tests</th><th>Type</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>test_loader.py</code></td><td>TestTxtLoader</td><td>9</td><td>TXT file loading, metadata, doc_id determinism</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_loader.py</code></td><td>TestHtmlLoader</td><td>6</td><td>HTML loading, tag stripping, title extraction</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_loader.py</code></td><td>TestLoadDocumentDispatch</td><td>3</td><td>Extension dispatch, FileNotFoundError, ValueError</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_loader.py</code></td><td>TestLoadDocuments</td><td>3</td><td>Batch loading, error skipping</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_chunker.py</code></td><td>TestFixedSplitter</td><td>5</td><td>Fixed-size chunking properties</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_chunker.py</code></td><td>TestSentenceSplitter</td><td>3</td><td>Sentence boundary splitting</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_chunker.py</code></td><td>TestParagraphSplitter</td><td>3</td><td>Paragraph splitting, oversized fallback</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_chunker.py</code></td><td>TestRecursiveSplitter</td><td>3</td><td>Recursive splitting, content preservation</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_chunker.py</code></td><td>TestChunkDocument</td><td>14</td><td>Full chunk_document: metadata, IDs, strategies, determinism</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_chunker.py</code></td><td>TestChunkDocuments</td><td>2</td><td>Multi-document chunking</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_embedder_pipeline.py</code></td><td>TestMockEmbedder</td><td>8</td><td>MOCK embedder: dimension, normalisation, determinism, similarity</td><td><span class="badge b-offline">Offline</span></td></tr>
+    <tr><td><code>test_embedder_pipeline.py</code></td><td>TestCosineSimilarity</td><td>4</td><td>cosine_similarity utility: identity, orthogonal, bounds</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td><code>test_embedder_pipeline.py</code></td><td>TestPipelineIndexing</td><td>10</td><td>index(), index_many(), reindex, skip duplicate, list sources</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td><code>test_embedder_pipeline.py</code></td><td>TestPipelineQuerying</td><td>11</td><td>ask(), source passages, confidence, diagnostics, display()</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td><code>test_embedder_pipeline.py</code></td><td>TestPipelineRetrieval</td><td>6</td><td>retrieve(), top_k, ranking, diagnostics</td><td><span class="badge b-int">Integration</span></td></tr>
+  </tbody>
+</table>
+
+<p><strong>Total: ~86 tests</strong> — all offline, all deterministic, all clean up after themselves.</p>
+
+<h2>Key Testing Patterns</h2>
+
+<h3>Pattern 1: Mock Embedding Provider</h3>
+<p>The core pattern that enables offline testing. All tests use <code>EmbeddingProvider.MOCK</code> so there are no network calls:</p>
+<pre>@pytest.fixture()
+def mock_embedder() -> Embedder:
+    return Embedder(provider=EmbeddingProvider.MOCK)
+
+def test_embedding_dimension_is_384(self):
+    embedder = Embedder(EmbeddingProvider.MOCK)
+    vec = embedder.embed_query("test")
+    assert len(vec) == 384  # Always 384 for MOCK provider
+
+def test_same_text_same_vector(self):
+    embedder = Embedder(EmbeddingProvider.MOCK)
+    vec1 = embedder.embed_query("deterministic embedding")
+    vec2 = embedder.embed_query("deterministic embedding")
+    assert vec1 == vec2  # Must be deterministic</pre>
+
+<h3>Pattern 2: ChromaDB Isolation with tmp_path</h3>
+<p>Every test that touches ChromaDB uses a unique temporary directory. This prevents test pollution and ensures each test starts with a clean state:</p>
+<pre>@pytest.fixture()
+def tmp_vector_store(tmp_path) -> VectorStore:
+    # tmp_path is a pytest built-in: unique temp dir per test
+    return VectorStore(
+        persist_dir=str(tmp_path / "chroma"),
+        collection_name="test_collection",
+    )
+
+@pytest.fixture()
+def mock_pipeline(tmp_path) -> RAGPipeline:
+    return RAGPipeline(
+        embedding_provider=EmbeddingProvider.MOCK,
+        llm_provider=LLMProvider.MOCK,
+        persist_dir=str(tmp_path / "pipeline_chroma"),
+    )</pre>
+
+<h3>Pattern 3: Fixture Hierarchy</h3>
+<p>Fixtures build on each other. The <code>indexed_pipeline</code> fixture uses <code>mock_pipeline</code> and <code>tmp_txt_file</code>:</p>
+<pre>@pytest.fixture()
+def indexed_pipeline(mock_pipeline, tmp_txt_file) -> RAGPipeline:
+    """RAGPipeline with the sample TXT already indexed."""
+    mock_pipeline.index(tmp_txt_file)
+    return mock_pipeline
+
+# Tests that need a pre-indexed pipeline just request it:
+def test_ask_returns_qa_result(self, indexed_pipeline):
+    result = indexed_pipeline.ask("What is RAG?")
+    assert result.question == "What is RAG?"
+    # No setup needed — indexing was done in the fixture</pre>
+
+<h3>Pattern 4: Testing Error Handling</h3>
+<p>Test that errors are raised correctly and that graceful degradation works:</p>
+<pre>def test_empty_txt_raises_value_error(self, tmp_path):
+    empty = tmp_path / "empty.txt"
+    empty.write_text("   \n  ", encoding="utf-8")
+    with pytest.raises(ValueError, match="empty"):
+        load_document(empty)
+
+def test_index_missing_file_records_error(self, mock_pipeline, tmp_path):
+    stats = mock_pipeline.index(tmp_path / "nonexistent.txt")
+    # Should NOT raise — should record the error in stats
+    assert len(stats.errors) > 0
+    assert stats.documents_indexed == 0</pre>
+
+<h3>Pattern 5: Testing Retrieval Rankings</h3>
+<p>Assert ordering properties without asserting specific score values (which would be brittle):</p>
+<pre>def test_results_ranked_by_score(self, indexed_pipeline):
+    results, _ = indexed_pipeline.retrieve("What is RAG?")
+    # Assert ordering, not exact scores
+    for i in range(len(results) - 1):
+        assert results[i].score >= results[i + 1].score</pre>
+
+<h2>Running Tests</h2>
+
+<pre># From projects/p2_semantic_search/app directory:
+
+# Run all tests
+python -m pytest tests/ -v
+
+# Run with coverage report
+python -m pytest tests/ --cov=doc_qa --cov-report=term-missing
+
+# Run only fast unit tests (no ChromaDB)
+python -m pytest tests/test_loader.py tests/test_chunker.py -v
+
+# Run only integration tests (require ChromaDB)
+python -m pytest tests/test_embedder_pipeline.py -v
+
+# Run a specific test class
+python -m pytest tests/test_embedder_pipeline.py::TestPipelineQuerying -v
+
+# Run tests matching a name pattern
+python -m pytest tests/ -k "test_index" -v
+
+# Run with verbose output on failures only
+python -m pytest tests/ --tb=short -q</pre>
+
+<h2>What Is NOT Tested (and Why)</h2>
+
+<table class="test-table">
+  <thead>
+    <tr><th>Not Tested</th><th>Reason</th><th>How to Test Manually</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Gemini embedding quality</td>
+      <td>Requires API key — not in CI</td>
+      <td>See Lab 3, use <code>--provider gemini</code></td>
+    </tr>
+    <tr>
+      <td>Groq/OpenAI answer quality</td>
+      <td>Requires API keys + costs money</td>
+      <td>Use <code>--provider groq</code> CLI flag</td>
+    </tr>
+    <tr>
+      <td>PDF loading</td>
+      <td>Requires optional dependency (pymupdf)</td>
+      <td><code>uv pip install pymupdf</code> then test with a real PDF</td>
+    </tr>
+    <tr>
+      <td>ChromaDB at scale (10k+ chunks)</td>
+      <td>Would slow CI significantly</td>
+      <td>Run Lab 8 chunk size experiment manually</td>
+    </tr>
+    <tr>
+      <td>Retrieval quality (MRR, Hit Rate)</td>
+      <td>Requires a golden dataset</td>
+      <td>Implement evaluate_retrieval() from Q20 in interview_questions.html</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Adding New Tests</h2>
+
+<p>When adding a new feature, add tests in this order:</p>
+<ol>
+  <li><strong>Unit test the pure functions</strong>: If you add a new chunking strategy, add tests in <code>test_chunker.py</code>.</li>
+  <li><strong>Add fixture if needed</strong>: If multiple tests will need the same setup, add a fixture to <code>conftest.py</code>.</li>
+  <li><strong>Integration test through the pipeline</strong>: Verify the feature works end-to-end via <code>RAGPipeline</code>.</li>
+  <li><strong>Test error cases</strong>: What happens when the input is malformed? What is the expected error?</li>
+</ol>
+
+<pre># Template for a new test class:
+class TestMyNewFeature:
+    def test_basic_case(self, mock_pipeline):
+        # Test the happy path
+        ...
+
+    def test_edge_case(self, ...):
+        # Test boundary conditions
+        ...
+
+    def test_error_case(self, ...):
+        with pytest.raises(SomeError):
+            ...
+
+    def test_deterministic(self, ...):
+        # Verify same input → same output
+        result1 = ...
+        result2 = ...
+        assert result1 == result2</pre>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: AI Engineering Agent | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.project-hero{background:linear-gradient(135deg,#0d1117 0%,#1a1f2e 100%);border:1px solid #30363d;border-radius:12px;padding:40px;margin-bottom:32px;}
+.project-hero h1{font-size:30px;}
+.project-meta{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;}
+.meta-badge{background:#161b22;border:1px solid #30363d;border-radius:20px;padding:4px 14px;font-size:12px;color:#8b949e;}
+.meta-badge span{color:#58a6ff;font-weight:600;}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:20px 0;}
+.feature-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #58a6ff;border-radius:8px;padding:14px;}
+.feature-card h4{color:#58a6ff;font-size:14px;margin:0 0 6px;}
+.feature-card p{color:#8b949e;font-size:12px;line-height:1.5;margin:0;}
+.stat-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;}
+.stat-item{text-align:center;min-width:80px;}
+.stat-num{font-size:28px;font-weight:900;color:#58a6ff;}
+.stat-label{font-size:11px;color:#8b949e;text-transform:uppercase;}
+.tech-stack{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.tech-tag{background:#1f2937;border:1px solid #374151;border-radius:4px;padding:3px 10px;font-size:12px;color:#9ca3af;}
+.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:20px 0;}
+.nav-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:18px;text-decoration:none;transition:border-color .2s,transform .2s;display:block;}
+.nav-card:hover{border-color:#58a6ff;transform:translateY(-2px);}
+.nav-card-icon{font-size:22px;margin-bottom:8px;}
+.nav-card-title{color:#e6edf3;font-weight:600;font-size:14px;margin-bottom:4px;}
+.nav-card-desc{color:#8b949e;font-size:12px;}
+.workflow-box{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:16px;font-family:monospace;font-size:12px;color:#a5d6ff;line-height:2;margin:16px 0;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item active">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../projects/p3_rag_pipeline/README.html" class="nav-item">← P3: Knowledge Base API</a>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+  <div class="project-hero">
+    <div style="font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
+      PORTFOLIO PROJECT P4 · VOLUMES 5–6 · CH 16–23
+    </div>
+    <h1>AI Engineering Agent</h1>
+    <p style="color:#8b949e;font-size:16px;margin-bottom:16px">
+      Build a tool-using AI Engineering Agent that investigates automation test failures.
+      Uses a LangGraph-style stateful workflow with iterative tool calling, human-in-the-loop
+      approval, execution traces, and an MCP-compatible local tool server.
+      Works fully offline with deterministic MOCK LLM responses.
+    </p>
+    <div class="project-meta">
+      <div class="meta-badge">Level: <span>Advanced</span></div>
+      <div class="meta-badge">Duration: <span>14–18 hours</span></div>
+      <div class="meta-badge">Labs: <span>8</span></div>
+      <div class="meta-badge">Tests: <span>50+</span></div>
+      <div class="meta-badge">Offline: <span>Yes (fully)</span></div>
+      <div class="meta-badge">Pattern: <span>LangGraph</span></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Source Files</div></div>
+      <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Tests</div></div>
+      <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">Agent Tools</div></div>
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Workflow Nodes</div></div>
+      <div class="stat-item"><div class="stat-num">MCP</div><div class="stat-label">Tool Server</div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>🚀 This project builds on P2 and P3.</strong> P4 wraps investigation tools in an
+    agent workflow. The same tools from P2 (retrieval) and P3 (knowledge base) can be
+    plugged in as agent tools. The agent introduces: iterative tool calling, state machines,
+    execution traces, and MCP tool server integration.
+  </div>
+
+  <h2>Quick Start (Offline — No API Key)</h2>
+  <pre># Navigate to the app directory
+cd projects/p4_fastapi_agent/app
+
+# Create virtual environment
+uv venv && source .venv/bin/activate   # Linux/WSL2
+
+# Install core dependencies (no API key needed)
+uv pip install pydantic python-dotenv pytest
+
+# Run the offline demo
+python -m agent.cli --demo
+
+# Ask a specific question
+python -m agent.cli --task "Analyze the latest BT disconnect failures and identify root causes"
+
+# Show execution trace
+python -m agent.cli --task "What BT issues are known?" --trace
+
+# Run all tests
+python -m pytest tests/ -v</pre>
+
+  <h2>Agent Workflow</h2>
+  <div class="workflow-box">
+User Task: "Analyze BT disconnect failures"
+       │
+       ▼
+  ┌─────────┐
+  │  PLAN   │  LLM generates investigation plan
+  └────┬────┘
+       │
+       ▼
+  ┌──────────────┐
+  │ EXECUTE_TOOL │◄──────────────┐
+  │              │               │
+  │  1. read_test_report         │
+  │  2. analyze_failures         │ (loop until all tools called)
+  │  3. search_documentation     │
+  │  4. get_known_issues     ────┘
+  │  5. generate_report
+  └──────┬───────┘
+         │ (approval? → CHECK_APPROVAL)
+         ▼
+  ┌───────────┐
+  │ SYNTHESIZE│  LLM synthesizes final answer from results
+  └───────────┘
+       │
+       ▼
+  ┌──────┐
+  │ END  │  AgentResponse with answer + trace + citations
+  └──────┘
+  </div>
+
+  <h2>What You Will Build</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h4>🧠 Stateful Workflow</h4>
+      <p>LangGraph-style state machine: PLAN → EXECUTE_TOOL → SYNTHESIZE → END. State is immutable between nodes — each node returns a delta update.</p>
+    </div>
+    <div class="feature-card">
+      <h4>🔧 6 Engineering Tools</h4>
+      <p>read_test_report, analyze_failures, search_documentation, query_test_results, get_known_issues, generate_report. All work offline with synthetic data.</p>
+    </div>
+    <div class="feature-card">
+      <h4>🤖 MOCK + Real LLM</h4>
+      <p>Deterministic MOCK LLM for offline use. Optional Gemini integration for real tool selection and answer synthesis. Falls back gracefully.</p>
+    </div>
+    <div class="feature-card">
+      <h4>👤 Human-in-the-Loop</h4>
+      <p>Tools marked requires_approval=True pause the workflow for human review. Auto-approve mode for offline testing. Interactive mode for demos.</p>
+    </div>
+    <div class="feature-card">
+      <h4>🔌 MCP Tool Server</h4>
+      <p>MCP-compatible HTTP server exposing all tools as JSON-RPC. Claude Desktop can connect and use engineering investigation tools directly.</p>
+    </div>
+    <div class="feature-card">
+      <h4>📊 Execution Traces</h4>
+      <p>Every step recorded in ExecutionTrace: node, action, tool call, result, timing. Full audit trail for debugging and portfolio demonstration.</p>
+    </div>
+  </div>
+
+  <h2>Source Structure</h2>
+  <pre>app/
+├── src/agent/
+│   ├── __init__.py    # Package exports
+│   ├── models.py      # AgentState, ToolCall, ToolResult, ExecutionTrace
+│   ├── tools.py       # 6 engineering tools + execute_tool dispatcher
+│   ├── llm.py         # MOCK + Gemini LLM provider
+│   ├── workflow.py    # State machine nodes + EngineeringAgent
+│   ├── cli.py         # Command-line interface
+│   └── mcp_server.py  # MCP-compatible local tool server
+├── tests/
+│   └── test_agent.py  # 50+ tests: tools, workflow, agent, MCP
+├── data/
+│   └── test_report_bt_disconnect.json
+├── pyproject.toml
+└── .env.example</pre>
+
+  <h2>Technology Stack</h2>
+  <div class="tech-stack">
+    <span class="tech-tag">Python 3.11+</span>
+    <span class="tech-tag">Pydantic v2</span>
+    <span class="tech-tag">LangGraph concepts</span>
+    <span class="tech-tag">State machine pattern</span>
+    <span class="tech-tag">MCP protocol</span>
+    <span class="tech-tag">pytest</span>
+    <span class="tech-tag">Gemini API (optional)</span>
+    <span class="tech-tag">Synthetic datasets</span>
+    <span class="tech-tag">Deterministic MOCK LLM</span>
+  </div>
+
+  <h2>Workbook Navigation</h2>
+  <div class="nav-cards">
+    <a href="architecture.html" class="nav-card">
+      <div class="nav-card-icon">🏛️</div>
+      <div class="nav-card-title">Architecture</div>
+      <div class="nav-card-desc">State machine design, tool schemas, MCP protocol</div>
+    </a>
+    <a href="implementation_guide.html" class="nav-card">
+      <div class="nav-card-icon">📖</div>
+      <div class="nav-card-title">Implementation Guide</div>
+      <div class="nav-card-desc">12-stage walkthrough from tool to full agent</div>
+    </a>
+    <a href="labs.html" class="nav-card">
+      <div class="nav-card-icon">🧪</div>
+      <div class="nav-card-title">Labs (1–8)</div>
+      <div class="nav-card-desc">Guided labs: tool → workflow → MCP → test recovery</div>
+    </a>
+    <a href="exercises.html" class="nav-card">
+      <div class="nav-card-icon">✏️</div>
+      <div class="nav-card-title">Exercises</div>
+      <div class="nav-card-desc">3 levels: guided, partial, independent challenge</div>
+    </a>
+    <a href="solutions.html" class="nav-card">
+      <div class="nav-card-icon">✅</div>
+      <div class="nav-card-title">Solutions</div>
+      <div class="nav-card-desc">Complete solutions with implementation notes</div>
+    </a>
+    <a href="debugging.html" class="nav-card">
+      <div class="nav-card-icon">🐛</div>
+      <div class="nav-card-title">Debugging Guide</div>
+      <div class="nav-card-desc">Agent loops, tool failures, state corruption</div>
+    </a>
+    <a href="testing.html" class="nav-card">
+      <div class="nav-card-icon">🔬</div>
+      <div class="nav-card-title">Testing Strategy</div>
+      <div class="nav-card-desc">Testing state machines, tools, and MCP servers</div>
+    </a>
+    <a href="interview_questions.html" class="nav-card">
+      <div class="nav-card-icon">🎯</div>
+      <div class="nav-card-title">Interview Questions</div>
+      <div class="nav-card-desc">25 Q&As: agents, LangGraph, MCP, tool calling</div>
+    </a>
+  </div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Synthetic PANIC and COREDUMP Log
+# Scenario: Firmware crash during SCO voice call setup
+# DO NOT USE WITH REAL DEVICE DATA
+
+2024-01-15 11:00:00.001  I  bt_hci     : HCI connection established, handle=0x0030
+2024-01-15 11:00:00.100  I  bt_hfp     : HFP connected, profile=HFP v1.8
+2024-01-15 11:00:01.000  I  bt_hfp     : Incoming call, initiating SCO setup
+2024-01-15 11:00:01.100  I  bt_sco     : Sending HCI_Setup_Synchronous_Connection, air_mode=mSBC
+2024-01-15 11:00:01.200  E  bt_sco     : SCO setup rejected by remote, reason=0x1F (Unspecified Error)
+2024-01-15 11:00:01.300  I  bt_sco     : Fallback: retrying SCO with air_mode=CVSD
+2024-01-15 11:00:01.400  E  bt_sco     : SCO connection failed — CVSD also rejected
+2024-01-15 11:00:01.500  E  bt_sco     : eSCO negotiation failed after 2 attempts
+2024-01-15 11:00:01.600  E  bt_hfp     : HFP audio connection failed, no SCO established
+2024-01-15 11:00:01.700  W  bt_stack   : Unexpected state: HFP in ACTIVE but SCO not connected
+2024-01-15 11:00:01.800  E  bt_stack   : ASSERTION FAILED: sco_handle != INVALID_HANDLE at hfp_audio.c:287
+2024-01-15 11:00:01.900  E  firmware   : PANIC: null pointer dereference in hfp_audio_route_to_speaker
+2024-01-15 11:00:01.901  E  firmware   : PANIC at PC=0x08004ABC LR=0x08003DEF SP=0x20001F00
+2024-01-15 11:00:01.902  E  firmware   : Fault registers: CFSR=0x00000002 HFSR=0x40000000
+2024-01-15 11:00:01.903  E  firmware   : Stack trace: 0x08004ABC 0x08003DEF 0x08002100 0x08001234
+2024-01-15 11:00:01.950  E  firmware   : COREDUMP: writing 48KB memory dump to flash sector 7
+2024-01-15 11:00:02.100  E  firmware   : COREDUMP complete: coredump_20240115_110002.bin
+2024-01-15 11:00:02.200  I  bt_stack   : System reset initiated after PANIC

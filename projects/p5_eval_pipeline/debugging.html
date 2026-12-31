@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Debugging | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#f85149;margin:0 0 8px;}
+p{color:#8b949e;margin:0 0 10px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.bug-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #f85149;border-radius:8px;padding:18px;margin-bottom:18px;}
+.fix-box{background:#0a1a0a;border:1px solid #238636;border-left:3px solid #3fb950;border-radius:0 6px 6px 0;padding:12px 16px;margin-top:10px;}
+.fix-label{font-size:10px;color:#3fb950;font-weight:700;text-transform:uppercase;margin-bottom:6px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item active">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🐛 Debugging Guide</h1>
+<p>Common failures for the Production AI Engineering Platform, organised by component.</p>
+
+<div class="info-box"><strong>First step:</strong> <code>uvicorn platform.api:app --reload --log-level debug</code></div>
+
+<h2>Installation</h2>
+
+<div class="bug-card">
+  <h3>ImportError: No module named 'pydantic_settings'</h3>
+  <p>pydantic-settings is a separate package from pydantic v2.</p>
+  <div class="fix-box"><div class="fix-label">Fix</div><pre>uv pip install pydantic-settings</pre></div>
+</div>
+
+<div class="bug-card">
+  <h3>ModuleNotFoundError: No module named 'platform.api'</h3>
+  <p>Python finds the stdlib <code>platform</code> module instead of the project's platform package.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Run from app/ with PYTHONPATH</div>
+    <pre>cd projects/p5_eval_pipeline/app
+PYTHONPATH=src uvicorn platform.api:app --reload</pre>
+  </div>
+</div>
+
+<h2>Authentication Issues</h2>
+
+<div class="bug-card">
+  <h3>All requests return 401 even with correct API key</h3>
+  <p>The API key in the request doesn't match any key in settings.api_key_set.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>from platform.config import get_settings
+get_settings.cache_clear()
+s = get_settings()
+print(s.api_key_set)   # check what keys are loaded
+print(s.auth_enabled)  # True/False</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>429 Too Many Requests in tests</h3>
+  <p>Rate limiting is enabled and the test makes too many requests.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Disable rate limiting in test settings</div>
+    <pre>s = Settings(rate_limit_enabled=False, api_keys="test-key")
+# Or set env var: RATE_LIMIT_ENABLED=false</pre>
+  </div>
+</div>
+
+<h2>Docker Issues</h2>
+
+<div class="bug-card">
+  <h3>Docker build fails: "No such file or directory: pyproject.toml"</h3>
+  <p>The Dockerfile must be built from the app/ directory.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix</div>
+    <pre>cd projects/p5_eval_pipeline/app
+docker build -t ai-platform .</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Container starts but health check fails</h3>
+  <p>uvicorn takes a few seconds to start. The health check start_period is 10s — wait longer.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>docker logs ai-platform --tail=20
+# Look for: "Application startup complete"
+# Check: http://localhost:8000/health manually</pre>
+  </div>
+</div>
+
+<h2>Test Failures</h2>
+
+<div class="bug-card">
+  <h3>Tests fail with "platform module has no attribute 'api'"</h3>
+  <p>Python resolves <code>platform</code> to the stdlib module instead of <code>src/platform/</code>.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Run pytest with PYTHONPATH</div>
+    <pre>cd projects/p5_eval_pipeline/app
+PYTHONPATH=src python -m pytest tests/ -v
+# Or use: pytest.ini [tool.pytest.ini_options] pythonpath = ["src"]</pre>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+Introduction to Artificial Intelligence and Machine Learning
+
+Artificial Intelligence (AI) is the simulation of human intelligence processes by computer systems. These processes include learning, reasoning, problem-solving, perception, and language understanding. AI systems are built to perform tasks that typically require human intelligence.
+
+Machine Learning (ML) is a subset of artificial intelligence that provides systems the ability to automatically learn and improve from experience without being explicitly programmed. ML focuses on developing programs that can access data and use it to learn for themselves.
+
+Deep Learning and Neural Networks
+
+Deep learning is a subfield of machine learning that uses artificial neural networks with multiple layers to progressively extract higher-level features from raw data. For example, in image processing, lower layers may identify edges, while higher layers may identify faces.
+
+Neural networks are computing systems vaguely inspired by the biological neural networks that constitute animal brains. A neural network consists of layers of interconnected nodes or neurons that process information using connectionist approaches to computation.
+
+Transformers and Large Language Models
+
+The Transformer architecture, introduced in the paper "Attention Is All You Need" (2017), revolutionized natural language processing. Transformers use self-attention mechanisms to process sequences of data in parallel, making them highly efficient for training on large datasets.
+
+Large Language Models (LLMs) are neural networks trained on massive text corpora to understand and generate human language. Models like GPT-4, Claude, and Gemini have billions of parameters and demonstrate remarkable capabilities in text generation, translation, summarization, and reasoning.
+
+Tokens are the basic units that LLMs process. Text is split into tokens, which can be words, parts of words, or punctuation. The tokenizer converts text to token IDs before feeding them to the model.
+
+Retrieval-Augmented Generation
+
+Retrieval-Augmented Generation (RAG) is an AI framework that enhances language model outputs by retrieving relevant information from external knowledge sources. Instead of relying solely on what was learned during training, a RAG system retrieves relevant documents at inference time and uses them as context.
+
+RAG works in two main phases. The indexing phase processes documents: text is extracted, split into chunks, converted to embeddings, and stored in a vector database. The retrieval phase handles queries: the question is embedded, similar chunks are retrieved, and the LLM generates an answer using the retrieved context.
+
+The key advantage of RAG is that it grounds answers in source documents, reducing hallucinations and enabling citation of sources. This makes RAG particularly valuable for enterprise applications where accuracy and traceability are critical.
+
+Embeddings and Vector Databases
+
+Embeddings are dense numerical vectors that represent the semantic meaning of text. Words, sentences, or documents with similar meanings are mapped to nearby points in the embedding space. The distance between vectors correlates with semantic similarity.
+
+Cosine similarity is the most common metric for comparing embedding vectors. It measures the cosine of the angle between two vectors. A cosine similarity of 1.0 means the vectors are identical; 0.0 means orthogonal (unrelated); -1.0 means opposite.
+
+Vector databases are specialized storage systems optimized for similarity search over high-dimensional vectors. Examples include ChromaDB, Faiss, Qdrant, Pinecone, and Weaviate. They use approximate nearest neighbor (ANN) algorithms like HNSW to perform fast similarity searches.
+
+ChromaDB is an open-source, embedded vector database that can run in-process without a separate server. It supports persistent storage, metadata filtering, and multiple distance metrics including cosine similarity.
+
+Text Chunking Strategies
+
+Chunking is the process of dividing documents into smaller text segments for embedding. The choice of chunk size is a critical hyperparameter in RAG systems.
+
+Fixed-size chunking divides text into equal-length segments with a configurable overlap. It is simple and predictable but may cut sentences mid-way.
+
+Sentence-based chunking splits on sentence boundaries, preserving linguistic coherence. It produces variable-length chunks but ensures each chunk contains complete sentences.
+
+Recursive character splitting, used by LangChain, tries multiple separators in order (paragraph breaks, newlines, sentences, spaces) to create chunks that respect document structure as much as possible.
+
+Overlap between chunks ensures that information near chunk boundaries is not lost. A typical overlap is 10-20% of the chunk size.
+
+Prompt Engineering
+
+Prompt engineering is the practice of designing and optimizing input prompts to get better outputs from language models. Good prompts are clear, specific, and provide sufficient context.
+
+Few-shot prompting provides the model with example input-output pairs to guide its behavior. Zero-shot prompting relies on the model's pre-trained knowledge without examples.
+
+Chain-of-thought prompting encourages models to show their reasoning step by step, which improves accuracy on complex tasks. This technique is particularly effective for mathematical and logical reasoning.
+
+Evaluation Metrics for AI Systems
+
+RAGAS (Retrieval-Augmented Generation Assessment) is a framework for evaluating RAG pipelines. Key metrics include faithfulness (is the answer supported by the context?), answer relevance (does the answer address the question?), and context recall (does the retrieved context contain the needed information?).
+
+Hallucination refers to AI-generated content that is factually incorrect or not grounded in the provided context. Reducing hallucination is a key challenge in deploying LLM-based systems.
+
+Latency and cost are important practical metrics. Embedding generation, vector search, and LLM inference each contribute to total query latency. Smaller models and cached embeddings can reduce both cost and latency.
+
+Python for AI Engineering
+
+Python is the dominant language for AI and ML engineering. Key libraries include:
+- PyTorch and TensorFlow for deep learning
+- Hugging Face Transformers for pre-trained models
+- LangChain and LlamaIndex for LLM application frameworks
+- ChromaDB, Qdrant, and Faiss for vector databases
+- FastAPI for building AI-powered REST APIs
+- Pydantic for data validation and schema definition
+- pytest for testing AI applications
+
+Type hints in Python improve code readability and enable static analysis. Modern AI engineering projects use comprehensive type annotations, Pydantic models for data validation, and pytest with fixtures for reproducible tests.
+
+The uv package manager provides fast, reliable Python environment management. It replaces pip and venv with a single tool that handles dependency resolution, virtual environment creation, and package installation significantly faster than traditional tools.

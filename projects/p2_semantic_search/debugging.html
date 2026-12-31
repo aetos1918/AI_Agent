@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Debugging Guide | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.bug-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #f85149;border-radius:8px;padding:20px;margin-bottom:20px;}
+.bug-card h3{color:#f85149;margin:0 0 8px;}
+.fix-box{background:#0a1a0a;border:1px solid #238636;border-left:3px solid #3fb950;border-radius:0 6px 6px 0;padding:12px 16px;margin-top:12px;}
+.fix-box .fix-label{font-size:10px;color:#3fb950;font-weight:700;text-transform:uppercase;margin-bottom:6px;}
+.warning-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:8px;padding:12px 16px;margin:12px 0;color:#e3b341;font-size:13px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+.diag-steps{counter-reset:step;}
+.diag-step{counter-increment:step;padding:10px 10px 10px 40px;position:relative;border-left:2px solid #30363d;margin-left:10px;margin-bottom:4px;}
+.diag-step::before{content:counter(step);position:absolute;left:-12px;top:8px;background:#1f6feb;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item active">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🐛 Debugging Guide</h1>
+<p>Common failures, root causes, and fixes for the Document Q&A RAG pipeline. Organised by pipeline stage.</p>
+
+<div class="info-box">
+  <strong>First step for any RAG issue:</strong> Enable verbose logging and inspect retrieval diagnostics.
+  <pre style="margin:6px 0 0;background:transparent;border:none;padding:0">python -m doc_qa.cli --file your_doc.txt --question "..." --verbose --diagnostics</pre>
+</div>
+
+<h2>Installation Issues</h2>
+
+<div class="bug-card">
+  <h3>ImportError: No module named 'chromadb'</h3>
+  <p>ChromaDB is not installed in the active virtual environment.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix</div>
+    <pre>uv pip install chromadb
+# Or for all dependencies:
+uv pip install pydantic python-dotenv chromadb pytest</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>ImportError: No module named 'doc_qa'</h3>
+  <p>Python cannot find the <code>doc_qa</code> package. The package is in <code>src/doc_qa/</code> which is not on the Python path.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Option 1: Run from app directory using -m</div>
+    <pre>cd projects/p2_semantic_search/app
+python -m doc_qa.cli --demo</pre>
+    <div class="fix-label" style="margin-top:10px">Fix — Option 2: Set PYTHONPATH</div>
+    <pre>export PYTHONPATH=src   # Linux/WSL
+# or: $env:PYTHONPATH="src"  # Windows PowerShell</pre>
+    <div class="fix-label" style="margin-top:10px">Fix — Option 3: Install as editable package</div>
+    <pre>uv pip install -e .   # From app/ directory</pre>
+  </div>
+</div>
+
+<h2>Document Loading Issues</h2>
+
+<div class="bug-card">
+  <h3>ValueError: PDF yielded no text (may be scanned/image-only)</h3>
+  <p>The PDF contains scanned images rather than selectable text. PDF extractors cannot read image content.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Use OCR (requires additional library)</div>
+    <pre># Install: pip install pytesseract pillow
+# Then convert PDF pages to images and run OCR
+# This is not implemented in the current loader — it is a known limitation.
+# For scanned PDFs, use a document AI service (Google Document AI, AWS Textract)
+# or pre-process with pdf2image + pytesseract before indexing.</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>UnicodeDecodeError when loading TXT file</h3>
+  <p>The file uses a non-UTF-8 encoding (e.g., Windows-1252, Latin-1).</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — The loader uses errors='replace' so this should not crash</div>
+    <pre># If you see garbled characters in the loaded content:
+# Option 1: Convert the file to UTF-8 first
+# iconv -f windows-1252 -t utf-8 input.txt > output.txt
+#
+# Option 2: Detect encoding automatically
+pip install chardet
+# Then in a custom loader: chardet.detect(raw_bytes)['encoding']</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>HTML document loads but content is empty</h3>
+  <p>The HTML file has content only in <code>&lt;script&gt;</code> or <code>&lt;style&gt;</code> tags, or is a JavaScript-rendered SPA with no static text.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>from doc_qa.loader import load_html
+from pathlib import Path
+doc = load_html(Path('your_file.html'))
+print(repr(doc.content[:500]))   # Look for actual text</pre>
+    <div class="fix-label" style="margin-top:10px">Fix — For SPAs, use a headless browser to render first</div>
+    <pre># Save the rendered HTML from your browser:
+# Chrome DevTools → Ctrl+U → Save As → HTML only
+# Then load the saved file through load_html()</pre>
+  </div>
+</div>
+
+<h2>Chunking Issues</h2>
+
+<div class="bug-card">
+  <h3>All chunks are almost identical (overlap too large)</h3>
+  <p>chunk_overlap is set too close to chunk_size, causing chunks to be nearly duplicates of each other.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>from doc_qa.chunker import chunk_document
+from doc_qa.models import ChunkingConfig
+chunks = chunk_document(doc, ChunkingConfig(chunk_size=200, chunk_overlap=180))
+# Check: are consecutive chunks nearly identical?
+for i in range(3):
+    print(f"Chunk {i}: {chunks[i].text[:60]}")</pre>
+    <div class="fix-label" style="margin-top:10px">Fix — Keep overlap at 10–20% of chunk_size</div>
+    <pre>config = ChunkingConfig(
+    chunk_size=512,
+    chunk_overlap=64,  # 12.5% of chunk_size — good default
+)</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Only 1 chunk produced for a large document</h3>
+  <p>chunk_size is larger than the document, so no splitting occurs.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>print(f"Doc length: {len(doc.content)} chars")
+print(f"Chunk size: {config.chunk_size}")
+# If doc length < chunk_size → only 1 chunk</pre>
+    <div class="fix-label" style="margin-top:10px">Fix — Reduce chunk_size</div>
+    <pre>config = ChunkingConfig(chunk_size=256, chunk_overlap=32)
+chunks = chunk_document(doc, config)
+print(f"Chunks: {len(chunks)}")  # Should be > 1</pre>
+  </div>
+</div>
+
+<h2>Embedding Issues</h2>
+
+<div class="bug-card">
+  <h3>GEMINI_API_KEY not set / EnvironmentError</h3>
+  <p>You are using <code>--provider gemini</code> but the API key is not configured.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Set the environment variable</div>
+    <pre># In your .env file (copy from .env.example):
+GEMINI_API_KEY=your_actual_key_here
+
+# In your shell:
+export GEMINI_API_KEY=AIza...     # Linux/WSL
+set GEMINI_API_KEY=AIza...        # Windows CMD
+
+# Or use --provider mock to run offline (no key needed)</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>All retrieval scores are very low (&lt; 0.1)</h3>
+  <p>This usually indicates an embedding provider mismatch: indexed with one provider, querying with another. The vectors exist in different spaces → cosine similarity is essentially random.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>python -m doc_qa.cli --file data/sample_ai.txt \
+  --question "What is RAG?" --diagnostics
+
+# Look for: "Max score: 0.0XX" — very low scores indicate mismatch</pre>
+    <div class="fix-label" style="margin-top:10px">Fix — Clear the index and re-index with consistent provider</div>
+    <pre># Clear the entire index
+python -m doc_qa.cli --clear-index
+
+# Re-index with explicit provider
+python -m doc_qa.cli --file data/sample_ai.txt --provider mock
+# Now query with the same provider
+python -m doc_qa.cli --question "What is RAG?" --provider mock</pre>
+  </div>
+</div>
+
+<h2>ChromaDB / Vector Store Issues</h2>
+
+<div class="bug-card">
+  <h3>InvalidDimensionException: Collection dimensionality mismatch</h3>
+  <p>The ChromaDB collection was created with vectors of one dimension (e.g., 384 from MOCK), but you are now trying to add vectors of a different dimension (e.g., 768 from Gemini).</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Clear and re-index with the new provider</div>
+    <pre>python -m doc_qa.cli --clear-index
+python -m doc_qa.cli --file data/sample_ai.txt --provider gemini
+python -m doc_qa.cli --question "What is RAG?" --provider gemini</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>ChromaDB error: n_results cannot be greater than collection size</h3>
+  <p>You requested top_k=5 but the collection has fewer than 5 chunks.</p>
+  <div class="fix-box">
+    <div class="fix-label">The VectorStore handles this automatically with:</div>
+    <pre>effective_k = min(top_k, total_in_index)
+# But if you see this error in your own code:</pre>
+    <div class="fix-label" style="margin-top:8px">Manual fix</div>
+    <pre>count = store.count()
+safe_k = min(desired_k, count)
+results, diag = store.search(query_vec, top_k=safe_k)</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>ChromaDB collection not found after restart</h3>
+  <p>The collection persist_dir was not set, so ChromaDB stored data in a temporary location that was deleted.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Always specify persist_dir</div>
+    <pre># Use a named directory, not the default temp location
+pipeline = RAGPipeline(persist_dir=".chroma_db")
+# Or via CLI:
+python -m doc_qa.cli --db-dir ./my_index --file doc.txt</pre>
+  </div>
+</div>
+
+<h2>Retrieval Quality Issues</h2>
+
+<div class="bug-card">
+  <h3>Retrieving irrelevant chunks (low precision)</h3>
+  <p>The top-k results contain chunks unrelated to the question.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnostic steps</div>
+    <div class="diag-steps">
+      <div class="diag-step">Enable diagnostics: <code>--diagnostics</code>. Check the max_score. If &lt; 0.3, retrieval is poor.</div>
+      <div class="diag-step">Inspect which chunks were retrieved. Do they contain keywords from the question?</div>
+      <div class="diag-step">Try smaller chunk_size (256 or 128). Smaller chunks represent more specific topics → higher precision.</div>
+      <div class="diag-step">Try a real embedding model: <code>--provider gemini</code>. The MOCK provider has lower precision than real models.</div>
+      <div class="diag-step">Inspect document content — is the answer actually in the document?</div>
+    </div>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Missing relevant chunks (low recall)</h3>
+  <p>The correct passage exists in the document but is not retrieved.</p>
+  <div class="fix-box">
+    <div class="fix-label">Causes and fixes</div>
+    <ul>
+      <li><strong>Chunk boundary</strong>: The relevant text was split across two chunks. Increase chunk_overlap.</li>
+      <li><strong>top_k too low</strong>: Increase <code>--top-k 10</code> and check if the correct chunk appears lower in the ranking.</li>
+      <li><strong>Vocabulary mismatch</strong>: Question uses different words than the document. With MOCK embeddings, synonyms are not matched. Use Gemini or sentence-transformers for semantic matching.</li>
+      <li><strong>Document not indexed</strong>: Run <code>--list-docs</code> to verify the document was indexed.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Answer Generation Issues</h2>
+
+<div class="bug-card">
+  <h3>[OFFLINE MOCK] answer appears even with --provider gemini</h3>
+  <p>The generator is still using the MOCK provider. Provider mapping in CLI or pipeline construction is incorrect.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre># Check what provider the result reports
+result = pipeline.ask("test")
+print(result.llm_provider)   # Should be 'gemini', not 'mock'</pre>
+    <div class="fix-label" style="margin-top:8px">Fix — Verify provider is passed to both embedder AND generator</div>
+    <pre># In RAGPipeline, both must use the same provider:
+pipeline = RAGPipeline(
+    embedding_provider=EmbeddingProvider.GEMINI,  # For indexing+querying
+    llm_provider=LLMProvider.GEMINI,               # For generation
+)</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Answer says "I cannot find relevant information" for valid questions</h3>
+  <p>The retrieval scores are below the NO_ANSWER_THRESHOLD (0.15 by default), so the generator treats it as unanswerable.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis — Check actual scores</div>
+    <pre>python -m doc_qa.cli --file data/sample_ai.txt \
+  --question "Your question here" --diagnostics
+# Look at max_score in diagnostics</pre>
+    <div class="fix-label" style="margin-top:8px">Fix</div>
+    <ul>
+      <li>If max_score is 0: check that the document is indexed. Run <code>--list-docs</code>.</li>
+      <li>If max_score is 0.05–0.14: the document may not contain the answer, or the MOCK provider lacks vocabulary overlap. Try a real embedding model.</li>
+      <li>If max_score is 0.3+: lower the threshold in <code>Generator(no_answer_threshold=0.1)</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Test Failures</h2>
+
+<div class="bug-card">
+  <h3>Tests fail with "chromadb not installed"</h3>
+  <p>The test environment does not have ChromaDB installed.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix</div>
+    <pre>cd projects/p2_semantic_search/app
+uv pip install chromadb pytest
+python -m pytest tests/ -v</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Tests fail with "tmp_path" not found</h3>
+  <p>Some tests use <code>tmp_path</code> which is a pytest built-in fixture. It is only available when running via pytest, not via <code>python -c</code>.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Always run tests via pytest</div>
+    <pre>python -m pytest tests/ -v              # Run all
+python -m pytest tests/test_loader.py -v  # Run specific file
+python -m pytest tests/ -k "test_index"   # Run by name pattern</pre>
+  </div>
+</div>
+
+<h2>Using Retrieval Diagnostics for Debugging</h2>
+
+<p>The <code>RetrievalDiagnostics</code> object is your primary debugging tool. Here is how to interpret it:</p>
+
+<pre>Diagnostics from result.diagnostics.summary():
+
+Query: 'What is RAG?'
+  Results: 5/5          ← Retrieved 5 of 5 requested
+  Scores: max=0.721 mean=0.512 min=0.321  ← Good: high scores
+  Index size: 23 chunks  ← 23 chunks indexed
+  Time: 12ms            ← Fast retrieval
+
+DIAGNOSIS: Healthy retrieval. Max score > 0.5 means strong match found.
+
+---
+
+Query: 'Capital of France'
+  Results: 5/5
+  Scores: max=0.112 mean=0.087 min=0.061  ← Problem: very low scores
+  Index size: 23 chunks
+  Time: 10ms
+
+DIAGNOSIS: Document does not contain answer. All scores near 0 means
+no semantic overlap between query and any chunk. This is correct
+behaviour for out-of-domain questions.
+
+---
+
+Query: 'What is an embedding?'
+  Results: 0/5          ← Problem: no results returned
+  Index size: 0 chunks  ← Problem: empty index!
+
+DIAGNOSIS: Document was not indexed. Run:
+  python -m doc_qa.cli --file data/sample_ai.txt
+  Then retry the question.</pre>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

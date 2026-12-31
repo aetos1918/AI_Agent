@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Implementation Guide | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.stage-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:24px;position:relative;overflow:hidden;}
+.stage-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1f6feb,#58a6ff);}
+.stage-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:11px;padding:2px 10px;border-radius:12px;display:inline-block;margin-bottom:8px;}
+.stage-card h3{color:#e6edf3;margin:0 0 8px;}
+.stage-card p{font-size:13px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:12px;}
+.check-list li::before{content:"✓ ";color:#3fb950;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item active">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>📖 Implementation Guide</h1>
+<p>12-stage walkthrough from problem analysis to production patterns. Each stage explains WHY before HOW.</p>
+
+<div class="info-box">
+  <strong>All stages use existing source code.</strong> This guide explains the design decisions in each file. Read each stage, then open the referenced source file to see it in action.
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 1</span>
+  <h3>Problem Analysis — What Does "Document Q&A" Mean?</h3>
+  <p>The core problem: a user has documents (PDFs, notes, manuals) and wants to ask questions in natural language and get answers that are accurate and traceable.</p>
+  <p>The key constraint: LLMs hallucinate when asked questions outside their training data. We need a system that only answers from actual document content and shows the user exactly which passage it used.</p>
+  <p>Three sub-problems: (1) How do we efficiently search large documents? (2) How do we match questions to relevant passages? (3) How do we generate answers that stay grounded in the text?</p>
+  <p>RAG solves all three: semantic search finds relevant passages, the LLM synthesises them into an answer, and we display the source passages so users can verify.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 2</span>
+  <h3>Requirements Analysis — Functional vs Non-Functional</h3>
+  <p><strong>Functional:</strong> Load PDF/TXT/HTML → chunk text → embed chunks → store in vector DB → semantic search → generate cited answer.</p>
+  <p><strong>Non-functional:</strong></p>
+  <ul>
+    <li>Offline first: works without network/API keys (MOCK providers)</li>
+    <li>Deterministic: same input always produces same output (testable)</li>
+    <li>Modular: each stage is independently testable and swappable</li>
+    <li>Traceable: every answer links to exact source passages</li>
+    <li>Honest: mock answers are labelled, low-confidence queries return "not found"</li>
+  </ul>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 3</span>
+  <h3>Data Models — Design models.py Before Any Code</h3>
+  <p>The most important step: define Pydantic models first. This forces you to clarify what data flows between stages before writing any business logic.</p>
+  <p>Key model hierarchy:</p>
+  <pre>DocumentMetadata → Document → ChunkMetadata → Chunk
+                                    ↓
+                               SearchResult(chunk, score, rank)
+                                    ↓
+                              SourcePassage(citation, passage, score)
+                                    ↓
+                               QAResult(answer, source_passages, confidence)</pre>
+  <p>Notice: <code>QAResult</code> contains <code>SourcePassage</code> which contains only the fields needed for display (citation, passage, score) — not the full Chunk. This is information hiding: the UI layer doesn't need to know about chunk indices.</p>
+  <p><strong>See:</strong> <code>src/doc_qa/models.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 4</span>
+  <h3>Document Loading — loader.py</h3>
+  <p>Design decision: dispatch by file extension. <code>load_document(path)</code> looks at the suffix and calls <code>load_txt()</code>, <code>load_html()</code>, or <code>load_pdf()</code>. Adding a new format = one new function + one line in the dispatch dict.</p>
+  <p>SHA-256 doc_id: <code>_make_doc_id(raw_bytes)</code> hashes the file content. Identical files get identical IDs. This enables idempotent indexing — the same file indexed twice just skips the second time.</p>
+  <p>HTML stripping uses only <code>html.parser</code> (stdlib). No external dependencies for the most common document types.</p>
+  <p><strong>See:</strong> <code>src/doc_qa/loader.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 5</span>
+  <h3>Text Chunking — chunker.py</h3>
+  <p>The most tunable part of the pipeline. Chunk size is the primary RAG hyperparameter. The module implements four strategies in order of sophistication:</p>
+  <ol>
+    <li><strong>FIXED</strong>: simple, predictable, may cut sentences mid-way</li>
+    <li><strong>SENTENCE</strong>: preserves sentence boundaries</li>
+    <li><strong>PARAGRAPH</strong>: respects document structure</li>
+    <li><strong>RECURSIVE</strong>: tries multiple separators in order (most robust)</li>
+  </ol>
+  <p>All strategies produce <code>Chunk</code> objects with <code>ChunkMetadata</code> linking back to the source document. The <code>citation()</code> method on <code>Chunk</code> produces the human-readable citation string.</p>
+  <p><strong>Key pattern:</strong> Pure functions (<code>_split_fixed(text, size, overlap) → list[str]</code>) + orchestration function (<code>chunk_document(doc, config) → list[Chunk]</code>). The pure functions are easy to unit test without constructing Document objects.</p>
+  <p><strong>See:</strong> <code>src/doc_qa/chunker.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 6</span>
+  <h3>Embedding Generation — embedder.py</h3>
+  <p>The <code>Embedder</code> class is a Strategy pattern. The <code>provider</code> parameter at construction selects which backend to use. The public interface (<code>embed_query()</code>, <code>embed_chunks()</code>) is identical regardless of provider.</p>
+  <p>The MOCK embedding algorithm uses two signals: (1) an MD5 hash of the text for uniqueness, (2) TF-weighted term scattering — each word gets a deterministic slot in the 384-dim vector proportional to its frequency. This produces meaningful cosine similarity: texts with shared vocabulary cluster together.</p>
+  <p>Gemini's <code>embed_content</code> API supports two task types: <code>retrieval_document</code> and <code>retrieval_query</code>. Using the correct type is important for quality. Our <code>embed_query()</code> uses <code>retrieval_query</code>; <code>embed_chunks()</code> uses <code>retrieval_document</code>.</p>
+  <p><strong>See:</strong> <code>src/doc_qa/embedder.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 7</span>
+  <h3>Vector Storage — vectorstore.py</h3>
+  <p>ChromaDB requires flat metadata (str/int/float/bool only). Our <code>_chunk_meta_to_chroma()</code> function serialises complex fields (like the <code>extra</code> dict) to JSON strings. <code>_chroma_to_chunk()</code> reverses this reconstruction.</p>
+  <p>Key edge case: <code>n_results</code> must not exceed collection size. Our <code>effective_k = min(top_k, total_in_index)</code> guard prevents ChromaDB from raising an error on small test datasets.</p>
+  <p>ChromaDB returns cosine <strong>distance</strong> (0=identical, 1=orthogonal). We convert to <strong>score</strong> (1=identical, 0=orthogonal) with <code>score = 1.0 - distance</code> for more intuitive semantics.</p>
+  <p><strong>Lazy initialisation:</strong> <code>_ensure_init()</code> is called at first use, not at construction. This means creating a <code>VectorStore</code> object doesn't require chromadb to be installed — the ImportError only surfaces when you actually try to use it.</p>
+  <p><strong>See:</strong> <code>src/doc_qa/vectorstore.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 8</span>
+  <h3>Answer Generation — generator.py</h3>
+  <p>The generator receives retrieved <code>SearchResult</code> objects, formats them into a numbered context block, and builds a prompt that instructs the LLM to cite sources and admit ignorance.</p>
+  <p>The MOCK generator uses keyword extraction: it splits the question into non-stopword tokens, then finds sentences in the top-3 chunks that contain ≥2 of those keywords. This produces surprisingly useful answers for simple factual questions without any LLM.</p>
+  <p>The <code>NO_ANSWER_THRESHOLD = 0.15</code> constant controls when we declare "not found". Below this score, we assume the document doesn't contain relevant information and return a "cannot answer" message rather than hallucinating.</p>
+  <p><strong>Prompt design principles applied here:</strong> explicit instructions, numbered source passages, citation requirement, acknowledgement of ignorance instruction. These are the same patterns from Ch 5 (Prompt Engineering).</p>
+  <p><strong>See:</strong> <code>src/doc_qa/generator.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 9</span>
+  <h3>Pipeline Orchestration — pipeline.py</h3>
+  <p>The <code>RAGPipeline</code> class is the Facade pattern: it exposes a simple interface (<code>index()</code>, <code>ask()</code>, <code>retrieve()</code>) while hiding the complexity of the 5-module pipeline behind it.</p>
+  <p>The pipeline handles several subtle cases:</p>
+  <ul>
+    <li><strong>Duplicate indexing</strong>: <code>document_exists(doc_id)</code> check before indexing</li>
+    <li><strong>Reindexing</strong>: <code>reindex=True</code> deletes existing chunks first</li>
+    <li><strong>Error isolation</strong>: indexing failures are caught and recorded in <code>IndexingStats.errors</code>, not raised</li>
+    <li><strong>Diagnostics</strong>: <code>return_diagnostics=True</code> attaches a <code>RetrievalDiagnostics</code> object to the result</li>
+  </ul>
+  <p><strong>See:</strong> <code>src/doc_qa/pipeline.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 10</span>
+  <h3>CLI Interface — cli.py</h3>
+  <p>The CLI uses argparse with mutually exclusive action groups: <code>--demo</code>, <code>--interactive</code>, <code>--list-docs</code>, <code>--clear-index</code>. Only one action runs per invocation.</p>
+  <p>The demo mode creates a temporary file with synthetic AI content, runs 5 questions against it, then cleans up. This makes <code>python -m doc_qa.cli --demo</code> a zero-dependency showcase that runs in 5 seconds.</p>
+  <p>The interactive mode reads questions in a loop from stdin, making it suitable for piping: <code>echo "What is RAG?" | python -m doc_qa.cli --file doc.txt --interactive</code>.</p>
+  <p><strong>See:</strong> <code>src/doc_qa/cli.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 11</span>
+  <h3>Testing — 86 Tests, Fully Offline</h3>
+  <p>Three test files covering the full pipeline:</p>
+  <ul>
+    <li><code>test_loader.py</code>: 22 tests. Pure unit tests — no external dependencies.</li>
+    <li><code>test_chunker.py</code>: 29 tests. Pure unit tests for all 4 strategies + metadata.</li>
+    <li><code>test_embedder_pipeline.py</code>: 35 tests. MOCK embedder + full pipeline integration tests using ChromaDB with tmp_path isolation.</li>
+  </ul>
+  <p>The key pattern: <code>conftest.py</code> defines a fixture hierarchy where each fixture builds on the previous. The <code>indexed_pipeline</code> fixture — a fully ready pipeline with documents indexed — is reused across 20+ tests without code duplication.</p>
+  <p><strong>Run:</strong> <code>python -m pytest tests/ -v</code> from the app/ directory.</p>
+  <p><strong>See:</strong> <code>tests/conftest.py</code>, <code>tests/test_*.py</code></p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 12</span>
+  <h3>GitHub Documentation and Portfolio Preparation</h3>
+  <p>This project is designed to be a compelling portfolio piece. When presenting it:</p>
+  <p><strong>README.md should highlight:</strong></p>
+  <ul>
+    <li>The offline-first design (runs without API keys)</li>
+    <li>86 tests, all deterministic, no network calls</li>
+    <li>Four chunking strategies with configurable parameters</li>
+    <li>Four LLM providers: MOCK, Gemini (free), Groq (free), OpenAI</li>
+    <li>Retrieval diagnostics for debugging</li>
+  </ul>
+  <p><strong>Demo command for README:</strong></p>
+  <pre>git clone &lt;your-repo&gt;
+cd projects/p2_semantic_search/app
+uv venv && source .venv/bin/activate
+uv pip install pydantic python-dotenv chromadb
+python -m doc_qa.cli --demo</pre>
+  <p><strong>Add a GIF</strong> of the demo output to the README. Interviewers click demos more than they read code.</p>
+  <p><strong>GitHub Actions CI</strong>: add a workflow that runs <code>python -m pytest tests/ -v</code> on push. Badge in README shows CI passing.</p>
+  <p><strong>See:</strong> <code>app/README.md</code> for the application README template.</p>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

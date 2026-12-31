@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 34: AI System Design — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v9c34">
+<div id="sidebar">
+  <div class="sidebar-logo"><h1>🤖 AI Engineering Masterclass</h1><p>Python Engineer → AI Engineer</p></div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <div class="nav-section">Volume 9 — Production</div>
+    <a class="nav-link" href="ch30_docker.html"><span class="nav-icon">🐳</span> Ch 30: Docker</a>
+    <a class="nav-link" href="ch31_cicd.html"><span class="nav-icon">🔄</span> Ch 31: CI/CD</a>
+    <a class="nav-link" href="ch32_deployment.html"><span class="nav-icon">🚀</span> Ch 32: Deployment</a>
+    <a class="nav-link" href="ch33_cost_latency.html"><span class="nav-icon">💰</span> Ch 33: Cost &amp; Latency</a>
+    <a class="nav-link active" href="ch34_ai_system_design.html" data-chapter-id="v9c34"><span class="nav-icon">🏗️</span> Ch 34: AI System Design</a>
+  </nav>
+</div>
+<div id="topbar">
+  <span class="tb-title">Ch 34: AI System Design — Capstone</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v9c34','Ch 34: AI System Design')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v9c34')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">Volume 9 · Production</span>
+    <span class="chapter-num">Chapter 34 — CAPSTONE</span>
+    <span class="tag" style="background:#16a34a;color:#bbf7d0">🏆 Capstone Project</span>
+    <span class="tag tag-hybrid">🔀 All Volumes</span>
+  </div>
+  <h1 class="chapter-title">AI System Design &amp; Capstone</h1>
+  <p class="chapter-subtitle">The final chapter. Build and deploy a complete production AI Engineering Platform integrating every major concept from the course: FastAPI + RAG + ChromaDB + LangGraph + MCP + Evaluation + Observability + Docker + CI/CD. Full architecture documentation, source code, tests, and deployment instructions.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">🏗️</div><div class="obj-text">AI system design patterns: scalability, reliability, maintainability</div></div>
+    <div class="obj-card"><div class="obj-icon">🔧</div><div class="obj-text">Capstone: complete production AI platform combining all 9 volumes</div></div>
+    <div class="obj-card"><div class="obj-icon">📐</div><div class="obj-text">Architecture documentation: component diagram, data flow, decision log</div></div>
+    <div class="obj-card"><div class="obj-icon">🧪</div><div class="obj-text">Complete test suite: unit + security + integration + eval regression</div></div>
+    <div class="obj-card"><div class="obj-icon">🐳</div><div class="obj-text">Docker deployment: one-command start for the full platform</div></div>
+    <div class="obj-card"><div class="obj-icon">📊</div><div class="obj-text">Production readiness checklist: security, eval, observability, CI/CD</div></div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>AI System Design Patterns</h2></div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Pattern</th><th>Problem it solves</th><th>Implementation</th><th>Covered in</th></tr></thead>
+    <tbody>
+      <tr><td><strong>RAG Pattern</strong></td><td>LLM needs up-to-date domain knowledge</td><td>Query → Retrieve → Augment → Generate</td><td>Ch 10–12</td></tr>
+      <tr><td><strong>Supervisor Pattern</strong></td><td>Complex tasks need multiple specialists</td><td>Supervisor → route → specialist agents</td><td>Ch 21</td></tr>
+      <tr><td><strong>Tool Use Pattern</strong></td><td>LLM needs to call external systems</td><td>Tool definitions → LLM calls → dispatch</td><td>Ch 17–18</td></tr>
+      <tr><td><strong>MCP Pattern</strong></td><td>Tools need to be shared across AI hosts</td><td>MCP server → any host discovers tools</td><td>Ch 22–23</td></tr>
+      <tr><td><strong>Defense in Depth</strong></td><td>AI security requires multiple layers</td><td>Input validation → injection detection → output validation</td><td>Ch 24–25</td></tr>
+      <tr><td><strong>Eval Gate Pattern</strong></td><td>Prevent silent quality regressions</td><td>Gold dataset → automated metrics → deployment gate</td><td>Ch 26, 31</td></tr>
+      <tr><td><strong>Observability Pattern</strong></td><td>Debug production AI systems</td><td>Structured logs → traces → metrics → alerts</td><td>Ch 27</td></tr>
+      <tr><td><strong>Cache-Aside Pattern</strong></td><td>Reduce LLM cost and latency</td><td>Check cache → miss → call LLM → store</td><td>Ch 32–33</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>Capstone: Engineering AI Platform Architecture</h2></div>
+
+<div class="callout callout-concept">
+  <strong>🏗️ Capstone Project: Engineering Analysis Platform</strong><br>
+  A production-ready AI platform that combines ALL concepts from the course. BT/battery failure analysts use it to analyze logs, search specifications, generate investigation reports, and track failure patterns.
+</div>
+
+<pre><code class="language-text">
+╔══════════════════════════════════════════════════════════════════════╗
+║          ENGINEERING AI PLATFORM — ARCHITECTURE                      ║
+║                                                                      ║
+║  Client (Web/CLI)                                                    ║
+║       │                                                              ║
+║       ▼                                                              ║
+║  ┌─────────────────────────────────────────────────────────────┐    ║
+║  │  FASTAPI APPLICATION  (Ch import)                               │    ║
+║  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────────┐  │    ║
+║  │  │ Auth Layer   │  │ Rate Limiter │  │ Inject Detector  │  │    ║
+║  │  │ (Ch 32)      │  │ (Ch 32)      │  │ (Ch 25)          │  │    ║
+║  │  └──────┬───────┘  └──────┬───────┘  └────────┬─────────┘  │    ║
+║  │         └─────────────────┴──────────────────┘             │    ║
+║  │                            │                                │    ║
+║  │  ┌─────────────────────────▼─────────────────────────────┐  │    ║
+║  │  │               RAG PIPELINE  (Ch 10-12)                │  │    ║
+║  │  │   Query → Embed → Search ChromaDB → Augment → LLM    │  │    ║
+║  │  └─────────────────────────┬─────────────────────────────┘  │    ║
+║  │                            │                                │    ║
+║  │  ┌──────────────┐  ┌───────▼────────┐  ┌────────────────┐  │    ║
+║  │  │ LANGGRAPH    │  │  MULTI-AGENT  │  │  MCP SERVER   │  │    ║
+║  │  │ Workflow     │  │  Supervisor   │  │  (Ch print-23)   │  │    ║
+║  │  │ (Ch int)      │  │  (Ch print)      │  │               │  │    ║
+║  │  └──────────────┘  └───────────────┘  └────────────────┘  │    ║
+║  └─────────────────────────────────────────────────────────────┘    ║
+║                                                                      ║
+║  INFRASTRUCTURE                                                      ║
+║  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌──────────────┐  ║
+║  │ ChromaDB   │  │  Redis     │  │  Phoenix   │  │  GitHub      │  ║
+║  │ Vector DB  │  │  Cache     │  │  Observ.   │  │  Actions     │  ║
+║  │ (Ch 9)     │  │  (Ch 32)   │  │  (Ch 27)   │  │  CI/CD (31)  │  ║
+║  └────────────┘  └────────────┘  └────────────┘  └──────────────┘  ║
+╚══════════════════════════════════════════════════════════════════════╝
+</code></pre>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>Complete Project Structure</h2></div>
+
+<pre><code class="language-text">ai-engineering-platform/
+├── src/
+│   ├── main.py                    # FastAPI app + all middleware
+│   ├── config.py                  # pydantic-settings (Ch 30)
+│   ├── api/
+│   │   ├── routes/
+│   │   │   ├── analysis.py        # POST /api/analyze
+│   │   │   ├── health.py          # GET /health
+│   │   │   └── metrics.py         # GET /metrics (Ch 33)
+│   │   └── dependencies.py        # Auth + rate limit deps (Ch 32)
+│   ├── rag/
+│   │   ├── pipeline.py            # RAG pipeline (Ch 10-11)
+│   │   ├── retriever.py           # ChromaDB retrieval (Ch 9)
+│   │   └── embeddings.py          # Embedding generation (Ch import)
+│   ├── agents/
+│   │   ├── langgraph_workflow.py  # StateGraph workflow (Ch int)
+│   │   ├── specialist_agents.py   # Domain specialists (Ch print)
+│   │   └── tools.py               # Agent tools (Ch str)
+│   ├── mcp/
+│   │   └── server.py              # MCP server (Ch 23)
+│   ├── security/
+│   │   ├── injection_detector.py  # InjectionDetector (Ch 25)
+│   │   ├── secret_detector.py     # SecretDetector (Ch 24)
+│   │   └── output_validator.py    # OutputValidator (Ch 24)
+│   ├── middleware/
+│   │   ├── auth.py                # API key auth (Ch 32)
+│   │   └── rate_limit.py          # Rate limiter (Ch 32)
+│   ├── cache/
+│   │   └── response_cache.py      # LLM response cache (Ch 32)
+│   ├── cost/
+│   │   ├── calculator.py          # Cost tracking (Ch 33)
+│   │   └── model_router.py        # Model routing (Ch 33)
+│   └── observability/
+│       ├── logging.py             # Structured logging (Ch 27)
+│       └── tracing.py             # Distributed tracing (Ch 27)
+│
+├── tests/
+│   ├── unit/                      # Fast offline tests
+│   ├── security/                  # Adversarial tests (Ch 25)
+│   ├── integration/               # Requires running services
+│   └── eval/
+│       ├── engineering_dataset.json
+│       └── regression_runner.py   # CI/CD gate (Ch 26, 31)
+│
+├── Dockerfile                     # Multi-stage build (Ch 30)
+├── docker-compose.yml             # Full stack (Ch 30)
+├── .dockerignore
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml              # 5-job pipeline (Ch 31)
+├── pyproject.toml
+└── README.md
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>Capstone: main.py — Everything Assembled</h2></div>
+
+<pre><code class="language-python">"""
+src/main.py
+Production FastAPI application — Engineering AI Platform.
+Assembles all components from the course.
+"""
+from __future__ import annotations
+import logging
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from .config import get_settings
+from .middleware.auth import require_api_key
+from .middleware.rate_limit import rate_limit_middleware
+from .security.injection_detector import InjectionDetector
+from .security.output_validator import LLMOutputValidator
+from .cache.response_cache import ResponseCache
+from .cost.calculator import CostTracker
+from .observability.logging import StructuredLogger
+from .agents.langgraph_workflow import build_analysis_workflow
+
+log = logging.getLogger(__name__)
+settings = get_settings()
+
+# Global components (initialized at startup)
+_injection_detector = InjectionDetector()
+_output_validator = LLMOutputValidator()
+_cache = ResponseCache()
+_cost_tracker = CostTracker(
+    daily_budget_usd=50.gpt-4,
+    monthly_budget_usd=1000.gpt-4
+)
+_logger = StructuredLogger("engineering-platform")
+_workflow = None  # Initialized in lifespan
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Startup and shutdown lifecycle."""
+    global _workflow
+    log.info(f"Starting Engineering AI Platform (env={settings.app_env})")
+
+    # Initialize LangGraph workflow
+    _workflow = build_analysis_workflow()
+    log.info("✅ LangGraph workflow initialized")
+
+    yield  # Application runs
+
+    log.info("Shutting down Engineering AI Platform")
+
+
+# Create FastAPI app
+app = FastAPI(
+    title="Engineering AI Platform",
+    description="Production AI platform for BT/battery failure analysis",
+    version="1.0.0",
+    lifespan=lifespan,
+    # Security: hide docs in production
+    docs_url="/docs" if not settings.is_production else None,
+    redoc_url=None,
+)
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"] if not settings.is_production else ["https://yourdomain.com"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["X-API-Key", "Content-Type"],
+)
+
+
+# ===== REQUEST/RESPONSE MODELS =====
+
+class AnalysisRequest(BaseModel):
+    log_entry: str = Field(..., min_length=5, max_length=10_000)
+    include_documentation: bool = Field(default=True)
+    max_tokens: int = Field(default=512, ge=50, le=2048)
+
+
+class AnalysisResponse(BaseModel):
+    severity: str
+    findings: list[str]
+    recommendations: list[str]
+    report: str
+    cached: bool = False
+    model_used: str = ""
+
+
+# ===== ENDPOINTS =====
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for Docker + load balancer."""
+    return {
+        "status": "ok",
+        "version": "1.0.0",
+        "env": settings.app_env,
+    }
+
+
+@app.get("/metrics")
+async def get_metrics(client_key: dict = Depends(require_api_key)):
+    """Return cost + latency metrics (requires auth)."""
+    return {
+        "cost": {
+            "today_usd": _cost_tracker.today_spend(),
+            "month_usd": _cost_tracker.month_spend(),
+            "alerts": _cost_tracker.check_budget_alerts(),
+            "top_drivers": _cost_tracker.top_cost_drivers(),
+        },
+        "cache_size": _cache.size,
+    }
+
+
+@app.post("/api/analyze", response_model=AnalysisResponse)
+async def analyze_failure(
+    request: Request,
+    body: AnalysisRequest,
+    client_key: dict = Depends(require_api_key),
+    _rate_limit = Depends(lambda req=None, ck=None: rate_limit_middleware),
+):
+    """
+    Analyze a BT/battery failure log.
+    
+    Pipeline:
+    1. Injection detection (security)
+    2. Cache check (cost optimization)
+    3. RAG retrieval + LangGraph analysis
+    4. Output validation (security)
+    5. Cost tracking (observability)
+    """
+
+    # 1. INJECTION DETECTION
+    injection_result = _injection_detector.scan(body.log_entry)
+    if injection_result.action == "block":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Request blocked: injection attempt detected ({injection_result.findings[0].injection_type.value if injection_result.findings else 'unknown'})"
+        )
+
+    # 2. CACHE CHECK
+    cache_key = body.log_entry
+    cached_response = await _cache.get(cache_key)
+    if cached_response:
+        _logger.log_tool_call_event("cache_hit", cache_key[:50])
+        return AnalysisResponse(
+            severity="CACHED",
+            findings=["Response retrieved from cache"],
+            recommendations=[],
+            report=cached_response,
+            cached=True,
+        )
+
+    # 3. ANALYZE WITH LANGGRAPH
+    from langchain_core.messages import HumanMessage
+    result = _workflow.invoke({
+        "messages": [HumanMessage(content=body.log_entry)],
+        "log_entry": body.log_entry,
+        "findings": [],
+        "severity": "",
+        "report": "",
+    })
+
+    report = result.get("report", "Analysis complete.")
+    severity = result.get("severity", "UNKNOWN")
+
+    # 4. OUTPUT VALIDATION
+    validation = _output_validator.validate(report)
+    if validation.action == "block":
+        log.error(f"Output validation blocked response: {validation.issues}")
+        raise HTTPException(status_code=500, detail="Response failed safety validation")
+
+    # 5. COST TRACKING + CACHE STORE
+    _cost_tracker.record("groq/llama3-70b", input_tokens=len(body.log_entry)//4, output_tokens=len(report)//4)
+    await _cache.set(cache_key, report)
+
+    return AnalysisResponse(
+        severity=severity,
+        findings=result.get("findings", []),
+        recommendations=[],
+        report=report,
+        cached=False,
+        model_used="groq/llama3-70b",
+    )
+</code></pre>
+
+<!-- SECTION 5 -->
+<div class="section-header"><span class="section-num">5</span><h2>Production Readiness Checklist</h2></div>
+
+<div class="callout callout-concept">
+  <strong>✅ Before You Launch — Production Readiness Checklist</strong>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Category</th><th>Check</th><th>Chapter</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3"><strong>Security</strong></td><td>API key auth on all endpoints</td><td>Ch 32</td><td>□</td></tr>
+      <tr><td>Injection detection with 0 false negatives</td><td>Ch 25</td><td>□</td></tr>
+      <tr><td>Secrets in env vars, not code</td><td>Ch 24, 30</td><td>□</td></tr>
+      <tr><td rowspan="3"><strong>Quality</strong></td><td>Eval regression suite with 20+ cases</td><td>Ch 26</td><td>□</td></tr>
+      <tr><td>CI/CD pipeline with eval gate</td><td>Ch 31</td><td>□</td></tr>
+      <tr><td>Hallucination rate &lt; 5%</td><td>Ch 26</td><td>□</td></tr>
+      <tr><td rowspan="3"><strong>Reliability</strong></td><td>Retry with exponential backoff for LLM calls</td><td>Ch 32</td><td>□</td></tr>
+      <tr><td>Rate limiting (Redis or in-memory)</td><td>Ch 32</td><td>□</td></tr>
+      <tr><td>Circuit breaker for external services</td><td>Ch 32</td><td>□</td></tr>
+      <tr><td rowspan="3"><strong>Observability</strong></td><td>Structured logging (all LLM + tool calls)</td><td>Ch 27</td><td>□</td></tr>
+      <tr><td>Distributed tracing (LangSmith or Phoenix)</td><td>Ch 27</td><td>□</td></tr>
+      <tr><td>Cost tracking with budget alerts</td><td>Ch 33</td><td>□</td></tr>
+      <tr><td rowspan="2"><strong>Operations</strong></td><td>Docker + Docker Compose for all services</td><td>Ch 30</td><td>□</td></tr>
+      <tr><td>Health check on /health endpoint</td><td>Ch 30</td><td>□</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 6 -->
+<div class="section-header"><span class="section-num">6</span><h2>🏆 Capstone Lab: Deploy the Full Platform</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge" style="background:#16a34a">🏆 CAPSTONE</span>
+    <span class="lab-title">Build and Deploy the Complete Engineering AI Platform</span>
+    <span class="lab-difficulty">⭐⭐⭐⭐⭐ Expert</span>
+  </div>
+  <p><strong>The final project — a production-ready AI platform integrating everything:</strong></p>
+  <ol>
+    <li><strong>Setup:</strong> Clone the template repo, configure .env with API keys</li>
+    <li><strong>Local dev:</strong> <code>docker compose up -d</code> → verify all 4 services healthy</li>
+    <li><strong>Test:</strong> Run full test suite — unit, security (0 false negatives), integration</li>
+    <li><strong>Eval:</strong> Run regression suite → achieve >75% pass rate on gold dataset</li>
+    <li><strong>CI/CD:</strong> Push to GitHub → 5-job pipeline passes → auto-deploys</li>
+    <li><strong>Production:</strong> Check /metrics → verify cost tracking, rate limiting, caching work</li>
+    <li><strong>Observability:</strong> Open Phoenix at http://localhost:6006 → view traces</li>
+  </ol>
+  <div class="lab-setup">
+<pre><code class="language-bash"># One-command startup:
+docker compose up -d
+
+# Verify all services:
+docker compose ps  # All should show "healthy"
+
+# Run test suite:
+uv run pytest tests/ -v --tb=short
+
+# Test the platform:
+curl -X POST http://localhost:8000/api/analyze \
+  -H "X-API-Key: eng-platform-dev-key-001" \
+  -H "Content-Type: application/json" \
+  -d '{"log_entry": "BT Dropout: EarbudA RSSI -92 dBm disconnect at 14:32:07"}'
+
+# View metrics:
+curl http://localhost:8000/metrics -H "X-API-Key: eng-platform-dev-key-001"
+
+# View observability dashboard:
+open http://localhost:6006  # Arize Phoenix</code></pre>
+  </div>
+</div>
+
+<!-- SECTION 7 -->
+<div class="section-header"><span class="section-num">7</span><h2>Flashcards &amp; Final Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 AI System Design Principles — Chapter 34</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>Start simple, add complexity only when needed:</strong> RAG before fine-tuning. Single agent before multi-agent. Direct tool calls before MCP. Complexity adds failure modes.</div>
+    <div class="revision-item"><strong>Eval-driven development:</strong> Build your gold eval dataset BEFORE building the system. Run it continuously in CI/CD. Never deploy without eval passing.</div>
+    <div class="revision-item"><strong>Defense in depth:</strong> Input validation → injection detection → tool permissions → output validation. No single security layer is sufficient.</div>
+    <div class="revision-item"><strong>Observability-first:</strong> You cannot fix what you cannot see. Add structured logging, tracing, and metrics from day one. Not as an afterthought.</div>
+    <div class="revision-item"><strong>Cost is a feature:</strong> LLM costs scale with usage. Model routing + caching + token limits are essential production features, not premature optimizations.</div>
+    <div class="revision-item"><strong>Human-in-the-loop for destructive actions:</strong> Never allow an AI agent to delete, send, or publish without explicit human confirmation. Always.</div>
+  </div>
+</div>
+
+<div class="flashcard-deck" id="ch34-flashcards">
+  <h3>🃏 Final Flashcards — Chapter 34</h3>
+  <div class="flashcard" data-id="fc34-1">
+    <div class="flashcard-front">When an interviewer asks you to "design an AI-powered customer support system," what are the first 5 questions you ask?</div>
+    <div class="flashcard-back">(1) What is the query volume? (100/day vs 100,000/day changes architecture). (2) What is the expected response latency? (&lt;2s forces specific model choices). (3) Does the system need domain-specific knowledge? (yes → RAG; no → prompt engineering). (4) What are the failure modes? (wrong answer, hallucination, security breach — determines safeguards). (5) What is the budget per request? ($0.01 vs $0.001 changes model selection). Then: start with the simplest architecture (prompt engineering → RAG → agents → multi-agent) and add complexity only when the simpler version provably fails to meet requirements.</div>
+  </div>
+  <div class="flashcard" data-id="fc34-2">
+    <div class="flashcard-front">What is the "AI Engineering Stack" and what does each layer do?</div>
+    <div class="flashcard-back">From bottom to top: (1) LLM Providers (Groq, Gemini, OpenAI) — reasoning engine. (2) Embeddings + Vector DB (ChromaDB) — semantic search. (3) RAG Pipeline — knowledge retrieval. (4) FastAPI — API layer, auth, rate limiting. (5) Agents + LangGraph — orchestration, multi-step reasoning. (6) MCP — standardized tool servers. (7) Security layer — injection detection, output validation. (8) Evaluation — quality gates. (9) Observability — logs, traces, metrics. (10) Docker + CI/CD — deployment. Each layer builds on the previous. Skipping layers creates technical debt that's expensive to fix later.</div>
+  </div>
+</div>
+
+<div class="assessment-box">
+  <h3>📝 Final Chapter Assessment</h3>
+  <div class="quiz-container" id="ch34-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> You're designing an AI system for real-time medical diagnosis. It needs to suggest possible diagnoses from patient symptoms. What is the MOST critical design consideration?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use the most capable LLM for maximum accuracy<div class="incorrect-fb">❌ Capability matters but isn't the most critical consideration. The most capable LLM can still hallucinate confidently. Human oversight is non-negotiable for high-stakes medical decisions.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Minimize latency for real-time response<div class="incorrect-fb">❌ Latency is important but secondary to safety. A 2-second diagnosis is better than a 0.5-second wrong diagnosis.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Human-in-the-loop is mandatory — AI suggests, physician confirms. Never auto-act on AI medical output.<div class="correct-fb">✅ Correct! For high-stakes domains (medical, legal, financial), AI output must NEVER be acted upon automatically. The system design: (1) AI provides suggestions with confidence scores and evidence citations. (2) ALWAYS requires physician review and explicit confirmation. (3) Outputs are "decision support" not "decisions." (4) Extensive eval regression to catch hallucinations. (5) HIPAA compliance for data handling. This is the fundamental difference between "AI tool" and "autonomous AI system" — the former is beneficial in healthcare, the latter is dangerous.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use RAG to include the latest medical research<div class="incorrect-fb">❌ RAG improves knowledge recency but doesn't address the fundamental safety requirement of human oversight for medical decisions.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="2">
+      <p><strong>Q2.</strong> Your AI platform serves 10,000 req/day. You're seeing p95 latency of 8 seconds and monthly costs of $500. Where do you start optimizing?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Upgrade to faster/more expensive hardware<div class="incorrect-fb">❌ Hardware is expensive and doesn't address root causes. Measure first.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Measure where the 8s is spent (trace spans), then apply caching for cost and model routing for latency<div class="correct-fb">✅ Correct! Optimization order: (1) MEASURE: Use distributed tracing to identify which span is 8s (LLM call? RAG? Tool?). (2) COST: If LLM is the bottleneck, add response cache (40% hit → $300/month saved) and model routing (simple queries → cheap model → another $100/month). (3) LATENCY: If RAG retrieval is slow → ChromaDB index optimization, increase k for parallel retrieval. If LLM is slow → switch to Groq (fastest inference). Never optimize what you haven't measured.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Switch to a cheaper LLM immediately<div class="incorrect-fb">❌ Switching LLMs without measuring can break quality. Measure first, optimize what the data shows is the bottleneck.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Add more workers to FastAPI<div class="incorrect-fb">❌ More workers helps with throughput but not individual request latency. If one request takes 8s, 10 workers doesn't make it 0.8s.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spaced-repetition-box">
+  <h3>🎓 Course Completion — Spaced Repetition</h3>
+  <div class="sr-schedule">
+    <div class="sr-day"><span class="sr-day-label">Week 1</span><span class="sr-tasks">Build the capstone platform locally. Deploy all 4 services with docker compose. Run tests. Check the production readiness checklist.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Week 2</span><span class="sr-tasks">Set up GitHub Actions CI/CD pipeline. All 5 jobs must pass. Eval gate must pass before deploy.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Week 3</span><span class="sr-tasks">Add observability: integrate structured logging, tracing, cost tracking. View traces in Phoenix.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Month 2</span><span class="sr-tasks">Port the platform to serve a real use case from your work. Adapt the engineering dataset to your domain. Run the full eval regression.</span></div>
+    <div class="sr-day"><span class="sr-day-label">Month 3</span><span class="sr-tasks">Present the system design in an interview setting. Walk through architecture decisions, tradeoffs, security model, evaluation strategy, and deployment pipeline.</span></div>
+  </div>
+</div>
+
+<div class="callout callout-concept" style="border-color:#16a34a">
+  <strong>🎓 Congratulations! You've completed the AI Engineering Masterclass.</strong><br><br>
+  You've built the complete AI Engineering stack from first principles:<br>
+  <strong>Vol 1:</strong> LLM Fundamentals → <strong>Vol 2:</strong> Embeddings → <strong>Vol 3:</strong> RAG → <strong>Vol 4:</strong> FastAPI → <strong>Vol 5:</strong> Agents → <strong>Vol 6:</strong> MCP → <strong>Vol 7:</strong> Security &amp; Eval → <strong>Vol 8:</strong> Fine-tuning → <strong>Vol 9:</strong> Production<br><br>
+  You are now an <strong>AI Engineer</strong>.
+</div>
+
+<div class="chapter-nav">
+  <a href="ch33_cost_latency.html" class="nav-prev">← Ch 33: Cost &amp; Latency</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="../index.html" class="nav-next">🎓 Course Complete! → Dashboard</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

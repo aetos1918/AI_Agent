@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Questions | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+
+<style>
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.5}
+.card{background:#161b22;border:1px solid #30363d;border-left:3px solid #58a6ff;border-radius:8px;padding:16px;margin:12px 0}
+.warn{background:#1c1a0f;border:1px solid #bb8009;border-radius:6px;padding:12px 16px;margin:12px 0;font-size:13px;color:#e3b341}
+.ok{background:#0f1f0f;border:1px solid #238636;border-radius:6px;padding:12px 16px;margin:12px 0;font-size:13px;color:#3fb950}
+.qa{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;margin:20px 0}
+.qa h4{color:#58a6ff;margin-bottom:10px;font-size:15px}
+.qa p{color:#8b949e;font-size:13px;line-height:1.7}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+th{background:#161b22;color:#8b949e;text-transform:uppercase;font-size:11px;padding:10px 12px;border-bottom:1px solid #30363d;text-align:left}
+td{padding:9px 12px;border-bottom:1px solid #21262d;color:#e6edf3}
+</style>
+
+<style id="p1-layout">
+/* Self-contained sidebar + main layout */
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+/* Sidebar */
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color 0.15s,background 0.15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+/* Main content area — offset by sidebar width */
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+/* Typography */
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:5px 0;}
+.text-muted{color:#8b949e;font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Projects</div>
+    <a href="README.html" class="nav-item">P1: Log Analyzer</a>
+    <a href="architecture.html" class="nav-item">Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">Implementation Guide</a>
+    <a href="labs.html" class="nav-item">Labs (1-6)</a>
+    <a href="exercises.html" class="nav-item">Exercises</a>
+    <a href="solutions.html" class="nav-item">Solutions</a>
+    <a href="debugging.html" class="nav-item">Debugging Guide</a>
+    <a href="testing.html" class="nav-item">Testing</a>
+    <a href="interview_questions.html" class="nav-item active">Interview Questions</a>
+    <div class="nav-section-title">Volumes</div>
+    <a href="../../index.html" class="nav-item">Back to Masterclass</a>
+  </nav>
+</div>
+<div class="main-content">
+  <div class="content-wrapper">
+
+    <h1>Interview Questions</h1>
+    <p class="text-muted">20 questions drawn from this project's design decisions. Expect these in senior AI engineering interviews.</p>
+
+    <div class="qa">
+      <h4>Q1: Why is the offline analysis engine separate from the LLM layer?</h4>
+      <p>Separation of concerns + graceful degradation. The offline engine produces deterministic, testable, factual findings. The LLM layer is a "nice to have" that adds hypotheses but cannot be guaranteed (network outage, API limits, missing credentials). Combining them would make core functionality contingent on LLM availability — unacceptable in a production engineering tool.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q2: How does the classifier use the Open/Closed Principle?</h4>
+      <p>Each rule is an independent function (ClassifierRule = Callable[[LogLine], FailureEvent | None]). The CLASSIFIER_RULES list is the extension point. Adding a new rule requires: 1) Write a function, 2) Append to the list. No existing code is modified. This means new rules cannot introduce bugs in existing rules, and each rule is independently unit testable.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q3: Why use Pydantic v2 for data models instead of plain dataclasses?</h4>
+      <p>Three reasons: 1) Automatic validation — if a field is wrong type, Pydantic raises immediately with clear error. 2) Serialization — model.model_dump(mode="json") produces clean JSON including Optional fields and datetime objects with no boilerplate. 3) Type safety in editors — Pylance understands Pydantic models and provides autocomplete and type checking.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q4: How do you distinguish between observed facts and LLM hypotheses in the report?</h4>
+      <p>The AnalysisSource enum has three values: OBSERVED (direct log quote), RULE_BASED (pattern match inference), LLM_HYPOTHESIS (AI suggestion). Every FailureEvent carries its AnalysisSource. The LLMAnalysis model has a mandatory hypothesis_disclaimer field. The reporter clearly labels the LLM section. This makes the distinction explicit in both code and output.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q5: What happens when the LLM returns invalid JSON?</h4>
+      <p>The _clean_llm_json() function strips markdown code fences and finds JSON boundaries. If JSON parsing still fails, the exception is caught in enrich_with_llm(), a warning is logged, and the original summary is returned unchanged. The LLM failure is never propagated to the caller — graceful degradation ensures the offline analysis is always returned.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q6: Why does the grouper cluster by event type first, then by time?</h4>
+      <p>Grouping mixed event types together would be misleading. 3 BT_DISCONNECTs followed by 2 SCO_FAILs are two separate problems, not one. By clustering same-type events first, we can tell the engineer: "You have a disconnection storm AND a separate SCO negotiation failure." Time clustering within same-type events identifies "storms" vs isolated incidents.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q7: How would you extend this to analyze 10GB log files?</h4>
+      <p>Use parse_lines_generator() (already implemented) to stream lines without loading all into memory. Process events in chunks. For the grouper, use a sliding window approach — events older than the time_window + 60s can be flushed to output. For classification, the rules are stateless (each line is independent) so streaming works naturally. Add a --max-lines flag for sampling large files.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q8: What is the purpose of exit code 1 when critical events are found?</h4>
+      <p>CI/CD integration. Many CI pipelines (Jenkins, GitHub Actions) interpret exit code 0 as success and non-zero as failure. If you run <code>log-analyzer --file test_run.log</code> as a post-test step, it will fail the build when PANIC/COREDUMP events are found. This prevents "green build despite firmware crash" situations in automated testing pipelines.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q9: How do you ensure the LLM prompt stays within the token budget?</h4>
+      <p>The prompt builder caps at 20 events (<code>summary.events[:20]</code>) and 5 groups. The rule-based summary provides a compressed textual overview. For large logs, the most important events (sorted by severity) are shown. This keeps the prompt under 2000 tokens, well within context windows for Gemini Flash or Llama 8B.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q10: Describe the temperature=0.0 (or 0.1) design decision for LLM calls.</h4>
+      <p>Low temperature = more deterministic, less creative. For root cause analysis, we want consistent answers to the same log patterns. High temperature would produce different hypotheses each run, making debugging harder. Temperature 0.1 (not 0.0) allows slight variation so the model doesn't get stuck in degenerate patterns, but still stays focused on the evidence.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q11: How would you add a Slack alert for CRITICAL events?</h4>
+      <p>Add a <code>send_slack_alert(summary, webhook_url)</code> function to reporter.py. Call it in cli.py after analysis if summary.has_critical and --slack-webhook is provided. The function posts a JSON payload with the critical event count, affected components, and a link to the HTML report. This requires no changes to the analysis pipeline.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q12: Why are the timestamp patterns ordered the way they are?</h4>
+      <p>More specific patterns first, more general patterns last. Android logcat format (YYYY-MM-DD HH:MM:SS.ms + single letter level) is tried first because it is most specific. The bare "ERROR: message" pattern is last because it would match too aggressively if placed first. The fallback (no match) is last — catches everything that did not match any pattern.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q13: What would you use instead of regex for a production classifier?</h4>
+      <p>For a production system handling 1M+ events/day, consider: 1) Compiled regex patterns (already done via re.compile). 2) DFA-based pattern matching for performance-critical paths. 3) A small fine-tuned embedding model for semantic matching (catches paraphrases). 4) A rules DSL with hot-reload capability so ops team can update rules without code deploys.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q14: How do you prevent LLM prompt injection in this system?</h4>
+      <p>Log content goes in the user prompt, not the system prompt. The system prompt is hardcoded and never includes user-controlled data. The response is parsed as JSON — any injected instructions would need to be valid JSON to affect output, which is very constrained. Additionally, the LLM analysis is clearly labelled as hypothesis and requires human validation before action — so even a successful injection would only affect unvalidated suggestions.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q15: What metrics would you add to monitor this tool in production?</h4>
+      <p>1) Analysis latency (p50, p99 per file size bucket). 2) Events detected per run (trend — sudden spike = new firmware issue). 3) LLM failure rate (track graceful degradation frequency). 4) False positive rate (via engineer feedback loop). 5) Rule hit frequency (identify overactive rules). 6) PANIC/COREDUMP frequency over time (reliability trend for firmware team).</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q16: Why is the IncidentSummary a Pydantic BaseModel instead of a dataclass?</h4>
+      <p>BaseModel enables: 1) model_dump(mode="json") for clean JSON serialization. 2) Automatic datetime serialization. 3) Optional field handling (None values included as null). 4) Computed properties (@property has_critical) work alongside Pydantic fields. 5) Easy schema generation for API documentation if this becomes a FastAPI endpoint.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q17: How would you add support for Ollama (local LLM) as a provider?</h4>
+      <p>Add a <code>_call_ollama(prompt, model="llama3")</code> function to llm_analyzer.py that uses the Ollama REST API (localhost:11434). Add "ollama" to the provider dispatch in enrich_with_llm(). Add "ollama" to the CLI choices. Document the offline capability (Ollama runs fully locally — no internet required). This follows the existing pattern exactly.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q18: What is the purpose of the context_window parameter in classify_lines?</h4>
+      <p>Each FailureEvent captures the ±5 surrounding log lines (context_lines field). This is critical for root cause analysis — a PANIC event in isolation tells you little. Seeing the 5 lines before and after shows: what was happening before the crash (BT disconnects, SCO failures) and what happened after (system reset, coredump written). This context is what an engineer would manually look for in a text editor.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q19: How would you make the tool work in a CI/CD pipeline?</h4>
+      <pre>
+# In GitHub Actions / Jenkins:
+- name: Analyze test run logs
+  run: |
+    python -m log_analyzer.cli --file test_artifacts/bt_test.log
+    # Exit code 1 if CRITICAL events = build fails
+    # Exit code 0 = clean run = build passes</pre>
+      <p>Add artifact upload for the HTML report. Add a threshold: fail only if critical_count exceeds N (avoid flaky failures). Store reports as job artifacts for post-mortem analysis.</p>
+    </div>
+
+    <div class="qa">
+      <h4>Q20: Describe a scenario where the LLM hypothesis was completely wrong. How should the tool handle this?</h4>
+      <p>Scenario: LLM hypothesizes "RF interference" for a disconnection pattern that is actually caused by a firmware bug in the reconnection state machine. How the tool handles this correctly: 1) The hypothesis has a mandatory disclaimer. 2) Investigation steps say "validate or refute" — not "fix". 3) Rule-based immediate actions (collect HCI logs, check reason codes) are independent of the LLM and are always correct. 4) The engineer validates the hypothesis against the evidence before acting. The tool's design acknowledges LLM limitations explicitly.</p>
+    </div>
+
+  </div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

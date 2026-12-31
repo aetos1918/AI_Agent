@@ -1,0 +1,102 @@
+========================= test session starts ==========================
+platform linux -- Python 3.11.9, pytest-8.3.2, pluggy-1.5.0
+rootdir: /home/user/ai-engineering-lab
+configfile: pyproject.toml
+collected 15 items
+
+tests/test_bt_connection.py::test_initial_connection PASSED            [  6%]
+tests/test_bt_connection.py::test_reconnect_after_drop PASSED         [ 13%]
+tests/test_bt_connection.py::test_multi_device_connect FAILED         [ 20%]
+tests/test_bt_pairing.py::test_pair_new_device FAILED                 [ 26%]
+tests/test_bt_pairing.py::test_pair_known_device PASSED               [ 33%]
+tests/test_bt_audio.py::test_a2dp_streaming PASSED                    [ 40%]
+tests/test_bt_audio.py::test_hfp_call_quality FAILED                  [ 46%]
+tests/test_bt_audio.py::test_codec_negotiation FAILED                 [ 53%]
+tests/test_bt_state.py::test_state_transitions PASSED                 [ 60%]
+tests/test_bt_state.py::test_error_recovery PASSED                    [ 66%]
+tests/test_integration.py::test_full_connect_stream_disconnect FAILED [ 73%]
+tests/test_integration.py::test_concurrent_profiles PASSED            [ 80%]
+tests/test_integration.py::test_power_cycle_recovery PASSED           [ 86%]
+tests/test_integration.py::test_range_boundary PASSED                 [ 93%]
+tests/test_integration.py::test_latency_under_load FAILED             [100%]
+
+================================ FAILURES =================================
+________ test_multi_device_connect ________
+
+tests/test_bt_connection.py:85: in test_multi_device_connect
+    assert len(manager.connected_devices) == 2, \
+           f"Expected 2 devices, got {len(manager.connected_devices)}"
+E   AssertionError: Expected 2 devices, got 1
+
+Traceback (most recent call last):
+  File "tests/test_bt_connection.py", line 85, in test_multi_device_connect
+    assert len(manager.connected_devices) == 2, f"Expected 2 devices, got {len(manager.connected_devices)}"
+AssertionError: Expected 2 devices, got 1
+
+________ test_pair_new_device ________
+
+tests/test_bt_pairing.py:42: in test_pair_new_device
+    result = bt_manager.pair(device_id="AA:BB:CC:DD:EE:FF", timeout=10)
+E   TimeoutError: Pairing attempt to AA:BB:CC:DD:EE:FF timed out after 10 seconds. Device may be out of range or in non-discoverable mode.
+
+Traceback (most recent call last):
+  File "tests/test_bt_pairing.py", line 42, in test_pair_new_device
+    result = bt_manager.pair(device_id="AA:BB:CC:DD:EE:FF", timeout=10)
+  File "src/bluetooth/manager.py", line 234, in pair
+    raise TimeoutError(f"Pairing attempt to {device_id} timed out after {timeout} seconds. Device may be out of range or in non-discoverable mode.")
+TimeoutError: Pairing attempt to AA:BB:CC:DD:EE:FF timed out after 10 seconds. Device may be out of range or in non-discoverable mode.
+
+________ test_hfp_call_quality ________
+
+tests/test_bt_audio.py:156: in test_hfp_call_quality
+    assert audio_metrics["jitter_ms"] < 20, \
+           f"HFP jitter too high: {audio_metrics['jitter_ms']}ms (threshold: 20ms)"
+E   AssertionError: HFP jitter too high: 47ms (threshold: 20ms)
+
+Traceback (most recent call last):
+  File "tests/test_bt_audio.py", line 156, in test_hfp_call_quality
+    assert audio_metrics["jitter_ms"] < 20, f"HFP jitter too high: {audio_metrics['jitter_ms']}ms (threshold: 20ms)"
+AssertionError: HFP jitter too high: 47ms (threshold: 20ms)
+
+________ test_codec_negotiation ________
+
+CRITICAL ERROR in codec_negotiation_handler:
+RuntimeError: Codec SBC negotiation failed. Remote device rejected all supported codecs.
+Supported: ['SBC', 'AAC', 'aptX']
+Rejected: ['SBC', 'AAC', 'aptX']
+Device capabilities: UNKNOWN (capability exchange packet lost)
+
+Traceback (most recent call last):
+  File "tests/test_bt_audio.py", line 203, in test_codec_negotiation
+    codec = negotiator.negotiate(device, priority=["aptX", "AAC", "SBC"])
+  File "src/bluetooth/codec_negotiator.py", line 89, in negotiate
+    raise RuntimeError(f"Codec {codec} negotiation failed. Remote device rejected all supported codecs.")
+RuntimeError: Codec SBC negotiation failed. Remote device rejected all supported codecs.
+
+________ test_full_connect_stream_disconnect ________
+
+tests/test_integration.py:312: in test_full_connect_stream_disconnect
+    bt_session.stream_audio(source="test_tone_1khz.wav", duration=5.0)
+E   ConnectionError: Audio stream interrupted after 2.3s. RFCOMM channel closed unexpectedly.
+E   Last known state: STREAMING
+E   Error code: 0x2004 (Remote device terminated connection)
+
+Traceback (most recent call last):
+  File "tests/test_integration.py", line 312, in test_full_connect_stream_disconnect
+    bt_session.stream_audio(source="test_tone_1khz.wav", duration=5.0)
+  File "src/bluetooth/session.py", line 445, in stream_audio
+    raise ConnectionError(f"Audio stream interrupted after {elapsed:.1f}s. RFCOMM channel closed unexpectedly.")
+ConnectionError: Audio stream interrupted after 2.3s. RFCOMM channel closed unexpectedly.
+
+________ test_latency_under_load ________
+
+tests/test_integration.py:398: in test_latency_under_load
+    assert avg_latency_ms < 50, f"Average latency {avg_latency_ms}ms exceeds 50ms threshold"
+E   AssertionError: Average latency 78.4ms exceeds 50ms threshold
+
+Traceback (most recent call last):
+  File "tests/test_integration.py", line 398, in test_latency_under_load
+    assert avg_latency_ms < 50, f"Average latency {avg_latency_ms}ms exceeds 50ms threshold"
+AssertionError: Average latency 78.4ms exceeds 50ms threshold
+
+========================== 6 failed, 9 passed in 47.3s =========================

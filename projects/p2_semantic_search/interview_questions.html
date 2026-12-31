@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Interview Questions | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.qa-card{background:#161b22;border:1px solid #30363d;border-radius:10px;margin-bottom:20px;overflow:hidden;}
+.qa-question{padding:16px 20px;background:#1a2030;cursor:pointer;display:flex;align-items:flex-start;gap:12px;}
+.qa-q-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:12px;flex-shrink:0;margin-top:1px;}
+.qa-q-text{color:#e6edf3;font-size:14px;font-weight:600;flex:1;}
+.qa-difficulty{font-size:10px;padding:2px 8px;border-radius:10px;flex-shrink:0;}
+.diff-core{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.diff-mid{background:rgba(255,166,87,.15);color:#ffa657;border:1px solid rgba(255,166,87,.3);}
+.diff-hard{background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);}
+.qa-answer{padding:16px 20px;border-top:1px solid #30363d;}
+.qa-answer p{margin:0 0 10px;font-size:13px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:16px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item active">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🎯 RAG Interview Questions</h1>
+<p>25 senior AI engineering interview questions on RAG, embeddings, and vector databases. These cover the concepts implemented in this project and are representative of real senior AI engineer interviews.</p>
+
+<div class="info-box">
+  <strong>How to use this page:</strong> Read each question and formulate your answer before reading the model answer. For the most effective practice, answer out loud as if in an interview. Focus on the WHY behind each design decision.
+</div>
+
+<h2>Section 1 — RAG Fundamentals</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q1</span>
+    <span class="qa-q-text">What is RAG and why is it preferred over fine-tuning for domain-specific Q&A?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>RAG (Retrieval-Augmented Generation) combines a retrieval system with an LLM to answer questions from documents. At query time, relevant passages are retrieved from a vector database and injected into the LLM's context window.</p>
+    <p><strong>Why prefer RAG over fine-tuning?</strong></p>
+    <ul>
+      <li><strong>Up-to-date knowledge</strong>: Fine-tuning bakes knowledge into weights. RAG can answer about new documents immediately after indexing.</li>
+      <li><strong>Source citations</strong>: RAG can show which passage supported each answer. Fine-tuned models cannot attribute sources.</li>
+      <li><strong>Cost</strong>: Fine-tuning requires GPU compute and re-training. RAG indexing is fast and cheap.</li>
+      <li><strong>Hallucination control</strong>: RAG can be instructed to only answer from retrieved context. Fine-tuned models still hallucinate.</li>
+      <li><strong>Debuggability</strong>: If RAG answers incorrectly, you can inspect the retrieved passages to find the problem. Fine-tuning failures are opaque.</li>
+    </ul>
+    <p><strong>When to prefer fine-tuning</strong>: When you need to change the model's output format or style, teach a new language/domain vocabulary, or improve reasoning on specific task types.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q2</span>
+    <span class="qa-q-text">Walk me through each stage of a RAG pipeline and what can go wrong at each stage.</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p><strong>Stage 1 — Document Loading:</strong> Extracts text from PDF/TXT/HTML. Failure modes: encoding errors, scanned PDFs (image-only, no text), excessive whitespace, lost metadata.</p>
+    <p><strong>Stage 2 — Chunking:</strong> Splits text into overlapping segments. Failure modes: chunk size too small (insufficient context), too large (retrieval score diluted), zero overlap (boundary information lost), mid-sentence cuts.</p>
+    <p><strong>Stage 3 — Embedding:</strong> Converts text to vectors. Failure modes: embedding model mismatch between indexing and querying, out-of-distribution text, API rate limiting, stale embeddings when document changes.</p>
+    <p><strong>Stage 4 — Storage:</strong> Writes vectors to ChromaDB. Failure modes: duplicate indexing, metadata serialisation errors, disk space exhaustion, collection corruption.</p>
+    <p><strong>Stage 5 — Retrieval:</strong> Embeds query and finds top-k chunks. Failure modes: low retrieval scores (wrong model, bad chunks), irrelevant results, missing relevant content (poor embedding quality or chunk boundaries).</p>
+    <p><strong>Stage 6 — Generation:</strong> LLM answers from retrieved context. Failure modes: LLM ignores context (hallucination), context window overflow, citations not grounded in retrieved passages.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q3</span>
+    <span class="qa-q-text">Why is chunk size the most important RAG hyperparameter? What is the tradeoff?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Chunk size controls the granularity of the retrieval index. The core tradeoff:</p>
+    <ul>
+      <li><strong>Small chunks (128–256 chars)</strong>: Precise retrieval (each vector represents a specific fact), but insufficient context for the LLM to generate a complete answer. Citations are more specific.</li>
+      <li><strong>Large chunks (1024–2048 chars)</strong>: More context per retrieved chunk, but the vector represents a mixture of topics. Retrieval scores are diluted by irrelevant content within the chunk.</li>
+    </ul>
+    <p><strong>Practical starting point</strong>: 512 characters with 10% overlap. Then run retrieval evaluation with known question-answer pairs to measure hit rate at different chunk sizes.</p>
+    <p><strong>Advanced technique</strong>: "Parent-child chunking" — embed small chunks for precision retrieval, but return their parent (larger) chunk to the LLM for context.</p>
+  </div>
+</div>
+
+<h2>Section 2 — Embeddings</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q4</span>
+    <span class="qa-q-text">Explain cosine similarity. Why do we normalise vectors before computing it?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Cosine similarity measures the angle between two vectors: <code>cos(θ) = (A·B) / (|A| × |B|)</code>. It ranges from -1 (opposite) to 0 (orthogonal) to 1 (identical).</p>
+    <p><strong>Why use it over Euclidean distance?</strong> Cosine similarity is magnitude-independent. A short text and a long text about the same topic should be similar, even if their raw vectors have very different magnitudes. Cosine normalises this away.</p>
+    <p><strong>Why pre-normalise?</strong> When both vectors are pre-normalised to unit length (magnitude = 1), <code>cos(θ) = A·B</code> (simple dot product). This makes similarity search significantly faster — ChromaDB exploits this with HNSW. It also ensures the similarity score is in a predictable [0, 1] range for cosine-distance collections.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q5</span>
+    <span class="qa-q-text">Why should you use the same embedding model for indexing and querying?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Different embedding models produce vectors in different high-dimensional spaces. There is no guaranteed relationship between vectors from different models. If you index with <code>text-embedding-3-small</code> and query with <code>text-embedding-3-large</code>, the cosine similarity between the query vector and stored chunk vectors will be meaningless — essentially random.</p>
+    <p><strong>Practical implication</strong>: If you upgrade your embedding model, you must re-index all documents. This is why tracking the embedding model version alongside the collection is critical for production systems.</p>
+    <p><strong>In this project</strong>: The RAGPipeline constructor takes a single <code>embedding_provider</code> and uses it for both indexing (embed_chunks) and querying (embed_query). This is enforced at the architecture level.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q6</span>
+    <span class="qa-q-text">What is the difference between embedding a document and embedding a query? Why does Gemini have separate task types?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>Documents and queries have different characteristics. Documents are factual passages; queries are often short, incomplete questions. Modern embedding models can be fine-tuned to produce asymmetric embeddings: document vectors capture what a passage says, query vectors capture what a question is looking for.</p>
+    <p>Google's <code>text-embedding-004</code> supports task types <code>retrieval_document</code> and <code>retrieval_query</code>. Using the correct task type improves retrieval quality because the model optimises the embedding space for the asymmetric retrieval task.</p>
+    <p>In this project, our <code>Embedder.embed_query()</code> uses <code>retrieval_query</code> for Gemini, while <code>embed_chunks()</code> uses <code>retrieval_document</code>. The mock provider uses the same function for both since it has no semantic task-type awareness.</p>
+  </div>
+</div>
+
+<h2>Section 3 — Vector Databases</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q7</span>
+    <span class="qa-q-text">How does ChromaDB's HNSW index work, and what is the tradeoff between speed and recall?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>HNSW (Hierarchical Navigable Small World) is an Approximate Nearest Neighbor (ANN) algorithm. It builds a multi-layer graph where each node connects to its nearest neighbours. Search traverses the graph from coarse layers (long-range connections) to fine layers (local connections), converging to approximate nearest neighbours quickly.</p>
+    <p><strong>Tradeoff</strong>: HNSW is approximate — it may not return the true nearest neighbour in every query. The key parameters are:</p>
+    <ul>
+      <li><code>ef_construction</code>: Higher = better index quality, slower to build.</li>
+      <li><code>ef_search</code>: Higher = better recall at query time, slower search.</li>
+      <li><code>M</code>: Connections per node. Higher = better connectivity, more memory.</li>
+    </ul>
+    <p><strong>In practice</strong>: For most RAG use cases (&lt;100k chunks), ChromaDB's defaults provide near-perfect recall. At millions of chunks, tuning these parameters becomes important.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q8</span>
+    <span class="qa-q-text">When would you use Qdrant or Pinecone instead of ChromaDB?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p><strong>ChromaDB</strong>: Best for local development, embedded use cases (&lt;10M vectors), and situations where you don't want to manage a separate server. Included in this project because it has zero infrastructure requirements.</p>
+    <p><strong>Qdrant</strong>: Production self-hosted vector DB with better performance at scale, payload filtering, sparse vector support, and built-in quantisation. Good choice for &gt;10M vectors or when you need rich filtering (e.g., filter by user_id before similarity search).</p>
+    <p><strong>Pinecone</strong>: Fully managed cloud vector DB. No infrastructure to manage, auto-scaling, enterprise SLAs. Best when you want to avoid DevOps overhead at the cost of vendor lock-in and usage fees.</p>
+    <p><strong>Decision framework</strong>: ChromaDB for prototyping, Qdrant for production self-hosted, Pinecone for serverless production.</p>
+  </div>
+</div>
+
+<h2>Section 4 — System Design</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q9</span>
+    <span class="qa-q-text">How would you design a multi-tenant RAG system where each user's documents are private?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p>Three main approaches:</p>
+    <p><strong>Option 1 — Separate collections</strong>: One ChromaDB/Qdrant collection per user. Complete isolation, no cross-user leakage. Expensive at scale (many small collections).</p>
+    <p><strong>Option 2 — Metadata filtering</strong>: Single collection with <code>user_id</code> as metadata. At query time, add a <code>where={"user_id": current_user}</code> filter to ChromaDB. VectorStore's <code>search()</code> method accepts <code>where_filter</code> for this purpose. Efficient, but requires careful filter enforcement at every query layer.</p>
+    <p><strong>Option 3 — Namespace/partition</strong>: Qdrant and Pinecone support namespaces that partition a collection without separate collections. This is typically the best production approach.</p>
+    <p><strong>Security consideration</strong>: Never trust the user to provide their own filter. The filter must be injected server-side from the authenticated session. Add a test that verifies user A cannot see user B's documents.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q10</span>
+    <span class="qa-q-text">How would you handle a document that is updated? What are the tradeoffs of different reindexing strategies?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>Three strategies:</p>
+    <p><strong>1. Full reindex on change</strong>: Delete all chunks for the document, rechunk, re-embed, re-store. Accurate but expensive for large documents. This is what our <code>pipeline.index(reindex=True)</code> does. Appropriate for documents that rarely change.</p>
+    <p><strong>2. Content hash detection</strong>: Store the document's SHA-256 hash. At indexing time, compare new hash to stored hash. Only reindex if content changed. This is why our doc_id is a hash — same content = same ID, so <code>document_exists()</code> returns True and we skip.</p>
+    <p><strong>3. Incremental chunk diffing</strong>: Identify which chunks changed (by hashing each chunk independently), delete and re-embed only the changed chunks. Most efficient for large documents with small edits. Complex to implement correctly.</p>
+    <p>For most applications, strategy 2 is the right balance of simplicity and efficiency.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q11</span>
+    <span class="qa-q-text">What is hybrid search and when is it better than pure semantic search?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p>Hybrid search combines dense vector similarity (semantic) with sparse BM25/TF-IDF (keyword) retrieval. The scores are combined, typically with Reciprocal Rank Fusion (RRF).</p>
+    <p><strong>When semantic-only fails</strong>:</p>
+    <ul>
+      <li>Exact term queries: "what is the RFC 7231 status code for 'Too Many Requests'"</li>
+      <li>Proper nouns: "summarise the ACME Corp contract"</li>
+      <li>Short factual queries where BM25 gives better precision</li>
+    </ul>
+    <p><strong>When hybrid wins</strong>: Technical documentation with both conceptual (semantic) and exact-match (keyword) information needs. The 2023 BEIR benchmark shows hybrid outperforms pure dense by 5–15% across domains.</p>
+    <p><strong>Implementation</strong>: Qdrant and Weaviate support hybrid search natively. ChromaDB (v0.5+) supports sparse vectors for hybrid. LangChain's <code>EnsembleRetriever</code> can combine BM25 and dense retrievers.</p>
+  </div>
+</div>
+
+<h2>Section 5 — Implementation and Testing</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q12</span>
+    <span class="qa-q-text">How do you unit test a RAG pipeline without making real API calls or persisting data?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>Three key techniques used in this project:</p>
+    <p><strong>1. Mock embedding provider</strong>: The MOCK EmbeddingProvider produces deterministic pseudo-embeddings from text hashes without any network calls. Same input always produces the same vector, making tests reproducible and fast.</p>
+    <p><strong>2. pytest tmp_path fixture</strong>: ChromaDB persists to disk. Using <code>tmp_path</code> (a pytest built-in fixture providing a unique temp directory per test) ensures each test gets a clean, isolated vector store that is automatically cleaned up.</p>
+    <p><strong>3. Layered fixtures</strong>: <code>conftest.py</code> defines a fixture hierarchy: <code>sample_text</code> → <code>sample_document</code> → <code>sample_chunks</code> → <code>mock_vectors</code> → <code>indexed_store</code> → <code>indexed_pipeline</code>. Each fixture depends on the previous, so test code stays concise.</p>
+    <p>Result: 86 tests run in &lt;30 seconds, no network, no API keys, no leftover files.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q13</span>
+    <span class="qa-q-text">How do you evaluate whether your RAG pipeline is actually answering correctly?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p>Three levels of evaluation:</p>
+    <p><strong>Level 1 — Retrieval evaluation</strong>: Create a golden dataset of question → expected_chunk_ids pairs. Measure Hit Rate@k (did the correct chunk appear in top-k results?) and Mean Reciprocal Rank (MRR). This is fully offline.</p>
+    <p><strong>Level 2 — RAGAS metrics</strong>: Faithfulness (is the answer supported by the context?), Answer Relevance (does the answer address the question?), Context Precision (is retrieved context relevant?), Context Recall (did we retrieve all needed information?). RAGAS uses an LLM-as-judge, so requires API access.</p>
+    <p><strong>Level 3 — Human evaluation</strong>: Thumbs up/down or 1-5 star ratings from real users. Ground truth for the other metrics.</p>
+    <p><strong>Practical starting point</strong>: Build a retrieval evaluation set by manually curating 20-50 question-answer pairs from your documents. Run it after every configuration change to detect regressions.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q14</span>
+    <span class="qa-q-text">Why does this project use Pydantic models throughout the pipeline instead of plain dicts?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Three reasons:</p>
+    <p><strong>1. Validation at boundaries</strong>: Pydantic validates data when objects are created. If a chunk has empty text, <code>text_not_empty</code> validator raises immediately — not buried in business logic. Bugs surface at the entry point, not in the retrieval results.</p>
+    <p><strong>2. Self-documenting contracts</strong>: <code>QAResult</code> with typed fields is a clear interface contract. Any consumer of the pipeline knows exactly what fields to expect, with types. Plain dicts have no such contract.</p>
+    <p><strong>3. Serialisation</strong>: Pydantic models provide <code>.model_dump()</code> and <code>.model_copy()</code> for free. The RetrievalDiagnostics update (<code>diag.model_copy(update={"query": question})</code>) creates a new immutable instance with one field changed — a clean pattern.</p>
+    <p><strong>Tradeoff</strong>: Pydantic adds ~5-10% overhead for validation. For a RAG pipeline where the bottleneck is embedding or LLM calls, this is negligible.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q15</span>
+    <span class="qa-q-text">How would you add streaming answers to this RAG pipeline?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p>Streaming answer generation requires the LLM to yield tokens incrementally rather than waiting for the complete response.</p>
+    <p><strong>Implementation approach</strong>:</p>
+    <pre>def stream_answer(self, question, results):
+    context = _format_context(results)
+    prompt = _build_rag_prompt(question, context)
+    
+    # Gemini streaming
+    for chunk in model.generate_content(prompt, stream=True):
+        yield chunk.text
+    
+    # Groq streaming
+    for event in client.chat.completions.create(
+        ..., stream=True
+    ):
+        yield event.choices[0].delta.content or ""</pre>
+    <p><strong>Interface change</strong>: Instead of <code>ask() → QAResult</code>, add <code>stream() → Iterator[str]</code>. Source passages can be emitted first (they don't depend on generation), then the streamed answer, then timing metadata.</p>
+    <p><strong>Frontend</strong>: Use Server-Sent Events (SSE) over FastAPI or Streamlit's <code>st.write_stream()</code> for real-time display. The retrieval stage is fast (&lt;100ms); only generation needs streaming.</p>
+  </div>
+</div>
+
+<h2>Section 6 — Advanced Topics</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q16</span>
+    <span class="qa-q-text">What is HyDE (Hypothetical Document Embeddings) and when would you use it?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p>HyDE addresses the asymmetry between short queries and long document chunks. Standard RAG embeds the query directly. HyDE generates a hypothetical answer to the query first (using the LLM), then embeds that hypothetical answer for retrieval. The idea: a hypothetical answer to "What is RAG?" will embed more similarly to actual RAG explanations than the short question itself.</p>
+    <p><strong>Implementation</strong>:</p>
+    <pre>def hyde_retrieve(self, question):
+    # Step 1: Generate hypothetical answer
+    hyp_answer = llm.generate(f"Answer this in one paragraph: {question}")
+    # Step 2: Embed the hypothetical answer, not the question
+    hyp_vector = embedder.embed_query(hyp_answer)
+    # Step 3: Search with the hypothetical embedding
+    return store.search(hyp_vector, top_k=5)</pre>
+    <p><strong>When to use</strong>: When questions are very short (1-3 words) or use different terminology than the documents. HyDE typically improves recall by 5-20% at the cost of one extra LLM call per query.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q17</span>
+    <span class="qa-q-text">How do you prevent the LLM from hallucinating when using retrieved context?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p>Five techniques, used together:</p>
+    <ul>
+      <li><strong>Explicit grounding instructions</strong>: The system prompt says "Answer ONLY from the provided source passages." This project's <code>_build_rag_prompt()</code> does this.</li>
+      <li><strong>Not-found handling</strong>: When no relevant context is retrieved (score &lt; threshold), return a "cannot answer" response rather than hallucinating. Our <code>NO_ANSWER_THRESHOLD = 0.15</code> implements this.</li>
+      <li><strong>Citation verification</strong>: Require the LLM to cite [1], [2] etc. and show users the source passages. Users self-verify the LLM's claims.</li>
+      <li><strong>Temperature = 0</strong>: Use deterministic generation (temperature=0) to reduce creative elaboration beyond what the context supports.</li>
+      <li><strong>Faithfulness evaluation</strong>: Use RAGAS faithfulness metric to automatically detect answers that are not supported by the retrieved context. Alert when faithfulness drops below 0.8.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q18</span>
+    <span class="qa-q-text">What is "context window stuffing" and how do you prevent it?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>Context window stuffing occurs when you retrieve top-k chunks and pass all of them to the LLM — even when most are irrelevant to the query. This wastes context window tokens (expensive), can confuse the LLM, and may exceed the context limit for large documents.</p>
+    <p><strong>Prevention strategies</strong>:</p>
+    <ul>
+      <li><strong>Score threshold filtering</strong>: Only pass chunks with score &gt; 0.3 to the LLM, regardless of k. If only 2 of 5 retrieved chunks are relevant, only send 2.</li>
+      <li><strong>Reranking</strong>: Use a cross-encoder (Cohere Rerank, sentence-transformers/cross-encoder) to re-score the top-k chunks. Cross-encoders process query and chunk together, giving much more accurate relevance scores than bi-encoders.</li>
+      <li><strong>Max context characters</strong>: Our <code>_format_context()</code> has <code>max_chars=4000</code> to prevent overflow.</li>
+      <li><strong>Minimum viable context</strong>: Retrieve top-k=10 but send only top-3 to the LLM after reranking.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q19</span>
+    <span class="qa-q-text">How would you add observability to this RAG pipeline in production?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p><strong>Metrics to track</strong>:</p>
+    <ul>
+      <li>Retrieval latency (p50, p95, p99)</li>
+      <li>LLM generation latency</li>
+      <li>Top-k retrieval score distribution</li>
+      <li>Answer confidence distribution</li>
+      <li>Not-found rate (questions we couldn't answer)</li>
+      <li>Token usage and cost per query</li>
+    </ul>
+    <p><strong>Tools</strong>: LangSmith traces every LLM call with inputs, outputs, and latency. Arize Phoenix provides local observability with evaluation dashboards. Both integrate via callbacks/wrappers.</p>
+    <p><strong>Implementation in this project</strong>: The <code>RetrievalDiagnostics</code> model already captures retrieval latency, score distribution, and index size. These can be emitted to a metrics backend (Prometheus, DataDog, or logged to a file) by adding a middleware layer to the RAGPipeline.</p>
+    <p><strong>Alerting</strong>: Alert when: not-found rate &gt; 20% (documents may need reindexing), mean retrieval score &lt; 0.3 (possible embedding model mismatch), p99 latency &gt; 5s (performance regression).</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q20</span>
+    <span class="qa-q-text">Code question: Implement a function that evaluates retrieval quality for a list of question-chunk_id pairs.</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <pre>from dataclasses import dataclass
+
+@dataclass
+class RetrievalEvalResult:
+    hit_rate_at_1: float
+    hit_rate_at_3: float
+    hit_rate_at_5: float
+    mean_reciprocal_rank: float
+
+def evaluate_retrieval(
+    pipeline: RAGPipeline,
+    golden_set: list[tuple[str, str]],  # (question, expected_chunk_id)
+    top_k: int = 5,
+) -> RetrievalEvalResult:
+    """Evaluate retrieval quality against a golden dataset.
+    
+    Args:
+        pipeline: Indexed RAGPipeline
+        golden_set: List of (question, expected_chunk_id) pairs
+        top_k: Number of chunks to retrieve
+    """
+    hits_at_1 = hits_at_3 = hits_at_5 = 0
+    reciprocal_ranks = []
+    
+    for question, expected_id in golden_set:
+        results, _ = pipeline.retrieve(question, top_k=top_k)
+        retrieved_ids = [r.chunk.chunk_id for r in results]
+        
+        # Check hit at each k
+        if expected_id in retrieved_ids[:1]:
+            hits_at_1 += 1
+        if expected_id in retrieved_ids[:3]:
+            hits_at_3 += 1
+        if expected_id in retrieved_ids[:5]:
+            hits_at_5 += 1
+        
+        # Reciprocal rank
+        try:
+            rank = retrieved_ids.index(expected_id) + 1
+            reciprocal_ranks.append(1.0 / rank)
+        except ValueError:
+            reciprocal_ranks.append(0.0)
+    
+    n = len(golden_set)
+    return RetrievalEvalResult(
+        hit_rate_at_1=hits_at_1 / n,
+        hit_rate_at_3=hits_at_3 / n,
+        hit_rate_at_5=hits_at_5 / n,
+        mean_reciprocal_rank=sum(reciprocal_ranks) / n,
+    )</pre>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q21</span>
+    <span class="qa-q-text">How does ChromaDB handle the case where you query with more results than the index contains?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>ChromaDB raises an error if <code>n_results</code> exceeds the number of items in the collection. This is a common failure mode when indexing small test documents.</p>
+    <p>In this project, the VectorStore handles this with:</p>
+    <pre>effective_k = min(top_k, total_in_index)
+if effective_k == 0:
+    return [], empty_diagnostics</pre>
+    <p>This guards against the error and returns empty results when the index has no chunks, rather than raising an exception at the caller.</p>
+    <p><strong>Interview follow-up</strong>: "What other ChromaDB edge cases do you handle?" — Also: metadata filter returns 0 results (empty list, not error), duplicate chunk IDs (upsert silently overwrites), collection not found (get_or_create handles this).</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q22</span>
+    <span class="qa-q-text">How would you scale this RAG pipeline to handle 10 million document chunks?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p><strong>At 10M chunks, ChromaDB embedded mode becomes a bottleneck</strong>. Migration path:</p>
+    <p><strong>Vector store</strong>: Move to Qdrant (self-hosted) or Pinecone. Configure HNSW with m=32, ef=200 for high recall. Consider scalar quantisation (4x compression, 10% recall loss).</p>
+    <p><strong>Indexing</strong>: Parallelise document processing with multiprocessing or Celery workers. Batch embeddings (OpenAI allows 2048 texts per API call). Write to vector DB in batches of 1000.</p>
+    <p><strong>Embedding caching</strong>: Cache embeddings by doc_id + chunk_index. If a document is re-indexed unchanged, skip the embedding API call and restore from cache.</p>
+    <p><strong>Query latency</strong>: HNSW search at 10M vectors takes ~20-50ms. Add Redis caching for frequent queries. The bottleneck shifts to LLM generation (~500-2000ms).</p>
+    <p><strong>Cost</strong>: At 10M chunks × 512 chars × ~128 tokens: 1.28B tokens to embed. At $0.02/1M tokens (OpenAI small), indexing costs ~$25.6. Retrieval cost per query: 1 query × ~$0.00002 = negligible.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q23</span>
+    <span class="qa-q-text">Why does the MOCK embedding provider still produce meaningful similarity scores?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>The mock embedder uses two components:</p>
+    <ol>
+      <li><strong>Hash-based baseline</strong>: SHA-256 hash of the text gives each text a unique stable component. This ensures different texts have different vectors.</li>
+      <li><strong>TF-weighted term scattering</strong>: Each word gets a deterministic slot in the 384-dim vector (via <code>hash(word) % 384</code>). The word's TF (term frequency) is added to that slot. If two texts share vocabulary, they will have positive values in overlapping slots → higher cosine similarity.</li>
+    </ol>
+    <p>So "retrieval augmented generation" and "retrieval RAG augmented documents" share words "retrieval" and "augmented" → overlapping positive slots → cosine similarity &gt; 0. "pizza cooking recipe" shares no words → different slots → lower similarity.</p>
+    <p>This is a TF-based bag-of-words similarity, not semantic similarity. It fails on synonyms ("happy" vs "joyful") but is correct for exact vocabulary matches, which is sufficient for offline testing.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q24</span>
+    <span class="qa-q-text">What is the difference between reranking and retrieval? When do you use a reranker?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p><strong>Retrieval (bi-encoder)</strong>: Embeds query and document independently, computes cosine similarity. Fast because vectors are pre-computed. The limitation: each vector represents the text independently, without knowledge of the query.</p>
+    <p><strong>Reranking (cross-encoder)</strong>: Takes the query and each candidate document together, processes them jointly through a transformer. Produces a more accurate relevance score but cannot be pre-computed — requires inference at query time for each pair.</p>
+    <p><strong>Standard pipeline</strong>: Retrieve top-50 with bi-encoder (fast), rerank top-50 with cross-encoder, return top-5 to LLM. The 50→5 compression improves precision while the fast retrieval handles the full index.</p>
+    <p><strong>Tools</strong>: Cohere Rerank API (online), <code>cross-encoder/ms-marco-MiniLM-L-6-v2</code> (local via sentence-transformers), BGE reranker (open source).</p>
+    <p><strong>When necessary</strong>: When retrieval recall is high but precision is low (many irrelevant chunks in top-k). Measure with RAGAS Context Precision metric — if &lt; 0.7, consider adding a reranker.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q25</span>
+    <span class="qa-q-text">How do you present this project in a portfolio interview to a senior AI engineering role?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Structure your presentation around <strong>design decisions</strong>, not just features:</p>
+    <ol>
+      <li><strong>Problem statement</strong>: "I built a document Q&A system that works offline using a full RAG pipeline — no API key required for core functionality."</li>
+      <li><strong>Architecture decision</strong>: "I chose a layered architecture where each stage (loader, chunker, embedder, vectorstore, generator) is independently testable. The pipeline orchestrates them without knowing their internals — Strategy pattern."</li>
+      <li><strong>Key technical decision</strong>: "I implemented a deterministic mock embedding provider using TF-weighted term scattering. This means 86 tests run in 30 seconds with zero API calls, while still testing meaningful similarity behaviour."</li>
+      <li><strong>Offline-first principle</strong>: "Every component has an offline mode. Mock answers are labelled [OFFLINE MOCK] to maintain epistemic honesty. The system degrades gracefully when API keys are missing."</li>
+      <li><strong>What I would add next</strong>: "Hybrid search, a reranker, RAGAS evaluation, and streaming answers via FastAPI SSE."</li>
+    </ol>
+    <p>Have the demo ready: <code>python -m doc_qa.cli --demo</code> takes 5 seconds and runs entirely offline — perfect for showing in an interview screen-share.</p>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

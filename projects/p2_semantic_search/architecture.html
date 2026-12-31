@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Architecture | Document Q&A RAG</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.module-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px;margin-bottom:14px;}
+.module-name{font-family:monospace;font-size:14px;color:#58a6ff;font-weight:700;margin-bottom:4px;}
+.module-desc{font-size:13px;color:#8b949e;margin-bottom:8px;}
+.module-key{font-size:12px;color:#8b949e;}
+.module-key strong{color:#e6edf3;}
+.decision-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #d2a8ff;border-radius:8px;padding:14px;margin-bottom:14px;}
+.decision-card h4{color:#d2a8ff;margin:0 0 6px;font-size:14px;}
+.decision-card p{font-size:12px;color:#8b949e;margin:0;}
+.arch-diagram{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:20px;font-family:monospace;font-size:12px;color:#a5d6ff;line-height:2;overflow-x:auto;margin:16px 0;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0;}
+th{background:#1f2937;color:#e6edf3;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;}
+td{padding:7px 12px;border-top:1px solid #21262d;color:#8b949e;}
+tr:hover td{background:#1c2128;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item active">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🏛️ Architecture</h1>
+<p>System design, module structure, data flow, and design decisions for the Document Q&A RAG pipeline.</p>
+
+<h2>High-Level Architecture</h2>
+
+<div class="arch-diagram">
+┌─────────────────────────────────────────────────────────────┐
+│                      INDEXING PIPELINE                      │
+│                                                             │
+│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌────────┐  │
+│  │  loader  │──▶│ chunker  │──▶│ embedder │──▶│  store │  │
+│  │          │   │          │   │          │   │        │  │
+│  │PDF/TXT/  │   │fixed /   │   │MOCK/     │   │ChromaDB│  │
+│  │HTML→Doc  │   │sentence/ │   │Gemini/   │   │persist │  │
+│  │          │   │paragraph/│   │OpenAI/ST │   │on disk │  │
+│  │metadata  │   │recursive │   │384/768d  │   │HNSW    │  │
+│  └──────────┘   └──────────┘   └──────────┘   └────────┘  │
+└─────────────────────────────────────────────────────────────┘
+
+                    ↑ PERSIST ↓
+
+┌─────────────────────────────────────────────────────────────┐
+│                      QUERY PIPELINE                         │
+│                                                             │
+│  User Query                                                 │
+│      │                                                      │
+│      ▼                                                      │
+│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌────────┐  │
+│  │ embedder │──▶│  store   │──▶│generator │──▶│QAResult│  │
+│  │          │   │          │   │          │   │        │  │
+│  │query→vec │   │cosine    │   │MOCK/     │   │answer  │  │
+│  │          │   │similarity│   │Gemini/   │   │sources │  │
+│  │          │   │top-k     │   │Groq/OAI  │   │score   │  │
+│  │          │   │chunks    │   │temp=0    │   │        │  │
+│  └──────────┘   └──────────┘   └──────────┘   └────────┘  │
+└─────────────────────────────────────────────────────────────┘
+</div>
+
+<h2>Module Structure</h2>
+
+<div class="module-card">
+  <div class="module-name">models.py</div>
+  <div class="module-desc">All Pydantic data models. The contract between every pipeline stage.</div>
+  <div class="module-key"><strong>Key types:</strong> Document, Chunk, SearchResult, QAResult, IndexingStats, RetrievalDiagnostics, ChunkingConfig</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">loader.py</div>
+  <div class="module-desc">Document loading. Dispatch by file extension. SHA-256 doc IDs.</div>
+  <div class="module-key"><strong>Key functions:</strong> load_document(), load_documents(), load_txt(), load_html(), load_pdf()</div>
+  <div class="module-key"><strong>Dependencies:</strong> stdlib only (html.parser) for TXT/HTML. Optional PyMuPDF/pdfplumber for PDF.</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">chunker.py</div>
+  <div class="module-desc">Text splitting. Four strategies. All return Chunk objects with full metadata.</div>
+  <div class="module-key"><strong>Key functions:</strong> chunk_document(), chunk_documents(), _split_fixed(), _split_sentence(), _split_paragraph(), _split_recursive()</div>
+  <div class="module-key"><strong>Dependencies:</strong> stdlib (re, hashlib). Pure Python, no external libraries.</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">embedder.py</div>
+  <div class="module-desc">Vector generation. Provider-agnostic interface. MOCK is fully offline.</div>
+  <div class="module-key"><strong>Key classes:</strong> Embedder. <strong>Key functions:</strong> mock_embed_batch(), cosine_similarity()</div>
+  <div class="module-key"><strong>Dependencies:</strong> stdlib for MOCK. Optional google-generativeai / openai / sentence-transformers.</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">vectorstore.py</div>
+  <div class="module-desc">ChromaDB wrapper. Persistent cosine similarity search. Metadata reconstruction.</div>
+  <div class="module-key"><strong>Key class:</strong> VectorStore. <strong>Key methods:</strong> add_chunks(), search(), delete_document(), list_sources()</div>
+  <div class="module-key"><strong>Dependencies:</strong> chromadb (required for vector storage).</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">generator.py</div>
+  <div class="module-desc">Answer generation from retrieved context. MOCK uses keyword extraction.</div>
+  <div class="module-key"><strong>Key class:</strong> Generator. <strong>Key functions:</strong> _mock_generate(), _format_context(), _build_rag_prompt()</div>
+  <div class="module-key"><strong>Dependencies:</strong> stdlib for MOCK. Optional google-generativeai / groq / openai.</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">pipeline.py</div>
+  <div class="module-desc">Orchestrator. Wires all modules together. The main public API.</div>
+  <div class="module-key"><strong>Key class:</strong> RAGPipeline. <strong>Key methods:</strong> index(), index_many(), ask(), retrieve(), clear_index()</div>
+  <div class="module-key"><strong>Dependencies:</strong> All other doc_qa modules.</div>
+</div>
+
+<div class="module-card">
+  <div class="module-name">cli.py</div>
+  <div class="module-desc">argparse command-line interface. Demo mode, interactive mode, all pipeline operations.</div>
+  <div class="module-key"><strong>Key functions:</strong> main(), run_demo(), run_interactive(). Entry point: python -m doc_qa.cli</div>
+</div>
+
+<h2>Data Flow</h2>
+
+<h3>Indexing Data Flow</h3>
+<pre>File on disk
+    ↓ load_document(path)
+Document(doc_id, content, metadata)
+    ↓ chunk_document(doc, config)
+list[Chunk(chunk_id, text, ChunkMetadata)]
+    ↓ embedder.embed_chunks(chunks)
+list[Vector(float, 384)]       # parallel lists, same order
+    ↓ store.add_chunks(chunks, vectors)
+ChromaDB collection (persisted on disk)
+    ↓
+IndexingStats(documents_indexed, chunks_created, ...)</pre>
+
+<h3>Query Data Flow</h3>
+<pre>User question: str
+    ↓ embedder.embed_query(question)
+query_vector: Vector(float, 384)
+    ↓ store.search(query_vector, top_k=5)
+list[SearchResult(chunk, score, rank)]
++ RetrievalDiagnostics(scores, timing, index_size)
+    ↓ generator.generate(question, results, diagnostics)
+QAResult(answer, source_passages, confidence, ...)</pre>
+
+<h2>Key Design Decisions</h2>
+
+<div class="decision-card">
+  <h4>1. MOCK provider first, real providers optional</h4>
+  <p>Every component (embedder, generator) works offline with MOCK. Real providers (Gemini, Groq) are optional add-ons that require API keys. This means: zero-barrier entry, full offline testing, no API costs in CI. The same pipeline code runs in both modes — the provider is an injected strategy, not a hardcoded dependency.</p>
+</div>
+
+<div class="decision-card">
+  <h4>2. SHA-256 doc_id for idempotent indexing</h4>
+  <p>The doc_id is a 12-char SHA-256 hash of file content. The same file always gets the same ID. When <code>index()</code> is called on an already-indexed file, <code>document_exists(doc_id)</code> returns True and we skip — without loading the entire file again. This makes incremental indexing efficient and correct.</p>
+</div>
+
+<div class="decision-card">
+  <h4>3. Pydantic models as pipeline contracts</h4>
+  <p>Every stage produces and consumes typed Pydantic models. This surfaces bugs at boundaries (validation on construction) rather than deep in business logic. It also gives free serialisation (<code>model_dump()</code>) and immutable update (<code>model_copy(update={...})</code>) without boilerplate.</p>
+</div>
+
+<div class="decision-card">
+  <h4>4. ChromaDB embedded mode — no server</h4>
+  <p>ChromaDB's PersistentClient runs in-process. No Docker, no ports, no server setup. Data persists to a local directory. For this learning project, the goal is understanding the RAG pipeline — not operations overhead. When you need scale (&gt;10M vectors), migrate to Qdrant or Pinecone with minimal code changes (just replace VectorStore).</p>
+</div>
+
+<div class="decision-card">
+  <h4>5. Flat metadata for ChromaDB compatibility</h4>
+  <p>ChromaDB requires metadata values to be str, int, float, or bool. Our <code>ChunkMetadata</code> Pydantic model has nested dicts. <code>_chunk_meta_to_chroma()</code> flattens it: nested dicts become JSON strings. <code>_chroma_to_chunk()</code> reverses this. This keeps ChromaDB compatibility without changing the Pydantic model design.</p>
+</div>
+
+<div class="decision-card">
+  <h4>6. Temperature = 0 for deterministic generation</h4>
+  <p>All LLM providers are configured with temperature=0. This makes generation deterministic given the same input. The same question + same retrieved context = same answer. This is essential for testing and debugging RAG pipelines — you can compare configurations reliably.</p>
+</div>
+
+<h2>Provider Comparison</h2>
+
+<table>
+  <thead>
+    <tr><th>Provider</th><th>Embedding</th><th>Generation</th><th>API Key</th><th>Cost</th><th>Use Case</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>MOCK</td><td>TF-hash 384d</td><td>Keyword extraction</td><td>None</td><td>Free</td><td>Offline dev, CI testing</td></tr>
+    <tr><td>Gemini</td><td>text-embedding-004 768d</td><td>gemini-1.5-flash</td><td>GEMINI_API_KEY</td><td>Free tier</td><td>Best quality, free start</td></tr>
+    <tr><td>Groq</td><td>MOCK (no emb API)</td><td>llama-3.1-8b-instant</td><td>GROQ_API_KEY</td><td>Free tier</td><td>Ultra-fast generation</td></tr>
+    <tr><td>OpenAI</td><td>text-embedding-3-small 1536d</td><td>gpt-4o-mini</td><td>OPENAI_API_KEY</td><td>Paid (cheap)</td><td>Production quality</td></tr>
+    <tr><td>sentence-transformers</td><td>all-MiniLM-L6-v2 384d</td><td>MOCK only</td><td>None</td><td>Free (local)</td><td>Offline semantic search</td></tr>
+  </tbody>
+</table>
+
+<h2>ChromaDB Cosine Distance Mapping</h2>
+<p>ChromaDB returns <strong>cosine distance</strong> (not similarity). Our VectorStore converts it:</p>
+<pre>score = max(0.0, min(1.0, 1.0 - distance))
+# distance=0.0 → score=1.0 (identical vectors)
+# distance=1.0 → score=0.0 (orthogonal vectors)
+# distance=2.0 → score=0.0 (opposite vectors, clamped to 0)</pre>
+<p>Score interpretation: <strong>≥ 0.5</strong> = good match, <strong>0.3–0.5</strong> = moderate, <strong>&lt; 0.15</strong> = likely irrelevant (hits the NO_ANSWER_THRESHOLD).</p>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

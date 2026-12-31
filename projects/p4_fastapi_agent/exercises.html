@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Exercises | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.level-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;margin-right:8px;}
+.level-1{background:rgba(63,185,80,.2);color:#3fb950;border:1px solid rgba(63,185,80,.4);}
+.level-2{background:rgba(255,166,87,.2);color:#ffa657;border:1px solid rgba(255,166,87,.4);}
+.level-3{background:rgba(248,81,73,.2);color:#f85149;border:1px solid rgba(248,81,73,.4);}
+.exercise-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;}
+.hint-box{background:#1a1a0d;border:1px solid #bb8009;border-radius:6px;padding:10px 14px;margin:12px 0;font-size:12px;color:#e3b341;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:12px;}
+.check-list li::before{content:"☐ ";color:#58a6ff;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item active">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>✏️ Exercises</h1>
+<p>Three levels of increasingly independent exercises. Solutions are in <a href="solutions.html">solutions.html</a>.</p>
+
+<h2>Level 1 — Guided</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-1">Level 1</span> Exercise 1.1 — Add a Firmware Check Tool</h3>
+  <p>Add a new tool <code>check_firmware_version</code> that returns the current firmware version, latest available version, and whether an update is available.</p>
+  <h3>Requirements:</h3>
+  <ul>
+    <li>Add <code>CHECK_FIRMWARE_VERSION = "check_firmware_version"</code> to <code>ToolName</code> enum in <code>models.py</code></li>
+    <li>Implement <code>check_firmware_version(parameters)</code> in <code>tools.py</code> returning synthetic data</li>
+    <li>Register in <code>TOOL_REGISTRY</code></li>
+    <li>Add to <code>_INVESTIGATION_SEQUENCE</code> in <code>llm.py</code></li>
+    <li>Write 2 tests in <code>test_agent.py</code></li>
+  </ul>
+  <div class="hint-box">
+    <strong>Hint:</strong> Synthetic return data:
+    <pre>{"current_version": "2.3.1", "latest_version": "2.4.1",
+ "update_available": True, "changelog": ["Fixed BT reconnect timeout", "Memory leak fix in A2DP"]}</pre>
+  </div>
+  <ul class="check-list"><li>Tool returns valid dict</li><li>execute_tool(tool_call) succeeds</li><li>Tool appears in MCP_TOOLS after adding schema</li><li>Both tests pass</li></ul>
+</div>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-1">Exercise 1.2 — Add Execution Trace Export</h3>
+  <p>Add a method to <code>EngineeringAgent</code> that saves the execution trace to a JSON file after each run.</p>
+  <div class="hint-box">
+    <strong>Hint:</strong> <code>response.trace_summary</code> is a string. Use <code>json.dump(response.model_dump(), f)</code> for the full structured trace.
+  </div>
+  <ul class="check-list"><li>Method saves trace to data/traces/{timestamp}.json</li><li>Trace file contains all tool calls and results</li><li>Test verifies file exists after run</li></ul>
+</div>
+
+<h2>Level 2 — Partial Scaffolding</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-2">Level 2</span> Exercise 2.1 — Add Parallel Tool Execution</h3>
+  <p>Modify <code>node_execute_tool</code> to execute multiple tools concurrently using <code>ThreadPoolExecutor</code> when the LLM selects more than one tool at once.</p>
+  <h3>Starter code:</h3>
+  <pre>from concurrent.futures import ThreadPoolExecutor, as_completed
+
+def node_execute_tool_parallel(state, llm):
+    tool_calls = llm.select_tools(state)
+    if len(tool_calls) <= 1:
+        return node_execute_tool(state, llm)  # fall back to serial
+
+    # TODO: execute all tool_calls in parallel
+    with ThreadPoolExecutor(max_workers=len(tool_calls)) as executor:
+        futures = {
+            executor.submit(execute_tool, tc): tc
+            for tc in tool_calls
+        }
+        results = []
+        for future in as_completed(futures):
+            results.append(future.result())
+    # TODO: update state with all results</pre>
+  <ul class="check-list"><li>Multiple tools execute concurrently</li><li>All results added to state.tool_results</li><li>Test verifies parallel > serial results count</li></ul>
+</div>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-2">Exercise 2.2 — Add Tool Retry Logic</h3>
+  <p>Modify <code>execute_tool</code> to retry failed tools up to 3 times with exponential backoff before returning <code>success=False</code>.</p>
+  <pre>def execute_tool_with_retry(tool_call: ToolCall, max_retries: int = 3) -> ToolResult:
+    for attempt in range(max_retries):
+        result = execute_tool(tool_call)
+        if result.success:
+            return result
+        # TODO: add backoff and retry logic
+        import time
+        wait = 2 ** attempt  # 1s, 2s, 4s
+        time.sleep(wait)
+    return result  # return last failure after retries</pre>
+  <ul class="check-list"><li>Retry 3 times with backoff</li><li>Succeeds on 2nd attempt if first fails</li><li>Returns failure after 3 retries</li><li>Test uses a flaky tool that fails twice then succeeds</li></ul>
+</div>
+
+<h2>Level 3 — Independent Challenge</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-3">Level 3</span> Independent Challenge — New Engineering Investigation Tool</h3>
+  <p>Add a <code>get_device_logs</code> tool that retrieves recent device log excerpts for a given device ID, without changing the core workflow architecture.</p>
+  <h3>Requirements:</h3>
+  <ol>
+    <li>Add <code>GET_DEVICE_LOGS = "get_device_logs"</code> to <code>ToolName</code></li>
+    <li>Implement the tool with parameters: <code>device_id</code>, <code>log_level</code> ("ERROR"|"WARNING"|"ALL"), <code>last_n_lines</code></li>
+    <li>Return synthetic log entries from <code>data/device_logs.json</code> (create this file)</li>
+    <li>Register in TOOL_REGISTRY</li>
+    <li>Add to MCP_TOOLS with JSON schema</li>
+    <li>Write 3 tests: basic call, log_level filter, error handling</li>
+    <li>Verify: existing tests still pass (zero workflow changes required)</li>
+  </ol>
+  <ul class="check-list"><li>Tool implemented and registered</li><li>MCP schema added</li><li>Synthetic data file created</li><li>3 tests pass</li><li>All existing 50+ tests still pass</li><li>No changes to workflow.py</li></ul>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

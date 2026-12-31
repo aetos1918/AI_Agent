@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3: Interview Questions | Knowledge Base API</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.qa-card{background:#161b22;border:1px solid #30363d;border-radius:10px;margin-bottom:18px;overflow:hidden;}
+.qa-question{padding:14px 18px;background:#1a2030;display:flex;align-items:flex-start;gap:12px;}
+.qa-q-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:12px;flex-shrink:0;margin-top:1px;}
+.qa-q-text{color:#e6edf3;font-size:14px;font-weight:600;flex:1;}
+.qa-difficulty{font-size:10px;padding:2px 8px;border-radius:10px;flex-shrink:0;}
+.diff-core{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.diff-mid{background:rgba(255,166,87,.15);color:#ffa657;border:1px solid rgba(255,166,87,.3);}
+.diff-hard{background:rgba(248,81,73,.15);color:#f85149;border:1px solid rgba(248,81,73,.3);}
+.qa-answer{padding:14px 18px;border-top:1px solid #30363d;}
+.qa-answer p{margin:0 0 8px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P3</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P3: Knowledge Base API</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item active">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🎯 Interview Questions — Knowledge Base API</h1>
+<p>25 senior AI engineering interview questions covering FastAPI, BM25, hybrid search, SSE, and API design patterns.</p>
+
+<h2>Section 1 — FastAPI</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q1</span>
+    <span class="qa-q-text">What is the FastAPI lifespan pattern and why is it preferred over @app.on_event("startup")?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>The lifespan pattern uses <code>@asynccontextmanager</code> to group startup and shutdown code together. Code before <code>yield</code> runs at startup; code after runs at shutdown. <code>@app.on_event</code> is deprecated as of FastAPI 0.93.</p>
+    <p>Benefits: (1) Startup and teardown are co-located in one function — easier to reason about. (2) The context manager pattern ensures teardown always runs even if startup raises. (3) Better IDE support and type checking. (4) Compatible with ASGI lifespan protocol standard.</p>
+    <pre>@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # Startup
+    app.state.app_state = AppState()
+    yield
+    # Shutdown (always runs)
+    app.state.app_state.shutdown()
+
+app = FastAPI(lifespan=lifespan)</pre>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q2</span>
+    <span class="qa-q-text">How does FastAPI dependency injection work and why is it better than global state?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>FastAPI's <code>Depends()</code> system calls dependency functions before each request and injects the results into route handlers. Dependencies can depend on other dependencies (tree structure).</p>
+    <p><strong>Why better than globals:</strong> (1) Testable — replace dependencies with mocks via <code>app.dependency_overrides</code>. (2) Explicit — route signatures document what they need. (3) Scoped — dependencies can be function-scoped (per request) or app-scoped. (4) Composable — dependencies can be shared and reused.</p>
+    <p><strong>In this project:</strong> <code>get_app_state(request)</code> retrieves the shared AppState. Tests override it with <code>lambda: mock_state</code> without touching the route handler code.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q3</span>
+    <span class="qa-q-text">Why do we use Pydantic models for FastAPI request/response bodies instead of plain dicts?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Three reasons: (1) <strong>Automatic validation</strong>: Pydantic rejects invalid input before the route handler runs and returns a 422 with field-level error messages. (2) <strong>OpenAPI schema generation</strong>: FastAPI reads Pydantic models to generate /docs — every field has a description, type, and example. (3) <strong>Type safety</strong>: Route handlers receive typed objects, not unvalidated dicts.</p>
+    <p>In this project, <code>SearchRequest</code> validates that <code>top_k</code> is 1–20, <code>query</code> is 1–1000 chars, <code>mode</code> is a valid enum. All checked before any database query.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q4</span>
+    <span class="qa-q-text">What is the TestClient in FastAPI testing and how does dependency override work?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>FastAPI's <code>TestClient</code> (wrapping httpx's ASGI client) sends requests to the FastAPI app in-process — no real HTTP, no ports, no network. This makes tests fast and deterministic.</p>
+    <p>Dependency override replaces a dependency function with a custom one for the duration of the test:</p>
+    <pre>app.dependency_overrides[get_app_state] = lambda: mock_state
+with TestClient(app) as client:
+    resp = client.post("/api/v1/search", ...)
+app.dependency_overrides.clear()  # restore after test</pre>
+    <p>The route handler code is unchanged — it still calls <code>Depends(get_app_state)</code>. The DI system substitutes the mock without modifying any application code.</p>
+  </div>
+</div>
+
+<h2>Section 2 — BM25 and Hybrid Search</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q5</span>
+    <span class="qa-q-text">Explain the BM25 formula. What do the k1 and b parameters control?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>BM25 score = <code>Σ IDF(t) * (tf * (k1+1)) / (tf + k1*(1-b+b*|d|/avgdl))</code></p>
+    <p><strong>k1 (term saturation)</strong>: Controls how quickly TF saturates. k1=1.5 means additional occurrences of a term past the first few have diminishing value. k1=0 → TF is ignored. k1→∞ → pure TF counting.</p>
+    <p><strong>b (length normalisation)</strong>: Controls penalty for document length. b=1 → full length normalisation. b=0 → no normalisation. b=0.75 (standard) → moderate penalty for long documents. This prevents long documents from unfairly dominating by having more term occurrences.</p>
+    <p>Standard defaults: k1=1.5, b=0.75 (from the original Okapi BM25 paper).</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q6</span>
+    <span class="qa-q-text">Why does BM25 outperform semantic search for queries containing proper nouns?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Semantic embedding models learn representations from large text corpora. For common concepts, related words are embedded nearby. But proper nouns (product names, model numbers, person names) may not appear frequently enough in training data to develop strong semantic neighbourhoods.</p>
+    <p>BM25 is exact-match: if the query contains "RFC 7231" and a chunk contains "RFC 7231", BM25 scores that chunk highly regardless of whether the model has seen that RFC. Semantic search might return documents about HTTP status codes that don't mention RFC 7231 by name.</p>
+    <p><strong>Practical rule:</strong> Use hybrid search by default. If your queries contain exact model numbers, version strings, or proper nouns, increase the BM25 weight (lower semantic_weight).</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q7</span>
+    <span class="qa-q-text">Explain Reciprocal Rank Fusion. Why use 1/(k+r) rather than directly combining scores?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p>RRF score = <code>Σ 1/(k+r)</code> where r is the rank position in each result list.</p>
+    <p><strong>Why not combine raw scores?</strong> BM25 scores and cosine similarity scores live in different numerical ranges and have different distributions. BM25 is unbounded; cosine is [-1,1]. Directly adding them (even after normalisation) is problematic because the shapes of the distributions differ across queries.</p>
+    <p><strong>RRF's key insight:</strong> Only the rank order matters, not the raw scores. 1/(60+1)=0.016 for rank 1 from BM25 is comparable to 1/(60+1)=0.016 for rank 1 from semantic. The k=60 constant prevents rank 1 from completely dominating — it creates a smoother distribution. This is why RRF works well regardless of the underlying retrieval systems' score scales.</p>
+  </div>
+</div>
+
+<h2>Section 3 — SSE and Streaming</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q8</span>
+    <span class="qa-q-text">What is the SSE protocol format? How does it differ from WebSockets?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>SSE (Server-Sent Events) is a one-directional HTTP push protocol. The server sends events over a persistent HTTP connection; the client cannot send messages back.</p>
+    <p>SSE format: each event is <code>event: &lt;name&gt;\ndata: &lt;payload&gt;\n\n</code> (double newline terminates the event).</p>
+    <p><strong>vs WebSockets:</strong> WebSockets are bidirectional (full-duplex). SSE uses standard HTTP (no protocol upgrade), works through proxies/firewalls, reconnects automatically on disconnect. For streaming LLM tokens, SSE is preferred because the client only needs to receive tokens — no need for bidirectional communication. <code>text/event-stream</code> Content-Type + <code>Cache-Control: no-cache</code> are required headers.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q9</span>
+    <span class="qa-q-text">How does FastAPI's StreamingResponse work with async generators?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>FastAPI's <code>StreamingResponse</code> takes an async generator (or any async iterable) and streams its output chunk-by-chunk to the client. The client receives data as it is yielded, without waiting for the generator to complete.</p>
+    <pre>async def event_stream():
+    yield "event: sources\ndata: [...]\n\n"
+    for word in answer.split():
+        await asyncio.sleep(0.01)  # simulate token latency
+        yield f"event: token\ndata: {word}\n\n"
+    yield "event: done\ndata: {...}\n\n"
+
+return StreamingResponse(event_stream(), media_type="text/event-stream")</pre>
+    <p>The <code>await asyncio.sleep()</code> yields control to the event loop, allowing other requests to be served concurrently during streaming. Without it, the streaming would block the entire server for the duration of the response.</p>
+  </div>
+</div>
+
+<h2>Section 4 — API Design</h2>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q10</span>
+    <span class="qa-q-text">Why does /ask/stream use POST rather than GET for a streaming query?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>Three reasons: (1) <strong>Request body</strong>: Questions can be long. URL query params have length limits (~2000 chars); POST body is unlimited. (2) <strong>Structured parameters</strong>: AskRequest has multiple fields (mode, top_k, provider, etc.). These are more naturally expressed as JSON than URL params. (3) <strong>No caching/logging of sensitive data</strong>: GET requests may be cached by proxies and logged in server logs. For user questions about internal documents, this is a privacy concern.</p>
+    <p><strong>Tradeoff:</strong> EventSource (browser SSE API) only supports GET. For POST SSE in browsers, use fetch with ReadableStream parsing instead of EventSource. curl with <code>-N</code> (no-buffer) works with POST.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q11</span>
+    <span class="qa-q-text">How do you handle structured error responses in FastAPI consistently across all endpoints?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>Use custom exception handlers registered on the app:</p>
+    <pre>@app.exception_handler(HTTPException)
+async def http_exception_handler(request, exc):
+    return JSONResponse(status_code=exc.status_code, content={
+        "error": f"HTTP {exc.status_code}",
+        "detail": exc.detail,
+        "status_code": exc.status_code,
+        "timestamp": datetime.utcnow().isoformat(),
+    })
+
+@app.exception_handler(Exception)
+async def generic_exception_handler(request, exc):
+    logger.exception("Unhandled: %s", exc)
+    return JSONResponse(status_code=500, content={"error": "Internal Server Error", ...})</pre>
+    <p>This ensures every error response — validation errors, not found, server errors — has the same JSON structure. Clients can reliably parse <code>response.json()["detail"]</code> regardless of error type.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q12</span>
+    <span class="qa-q-text">What information should a /health endpoint return? How do you detect "degraded" state?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p>A health endpoint should check each system component and return its status:</p>
+    <ul>
+      <li><strong>status</strong>: "healthy" | "degraded" | "unhealthy"</li>
+      <li><strong>components</strong>: list of component statuses (database, cache, embedder, etc.)</li>
+      <li><strong>version</strong>: application version</li>
+      <li><strong>timestamp</strong>: when the check was performed</li>
+    </ul>
+    <p><strong>Degraded</strong>: some components are down but the service can still respond to some requests (e.g., ChromaDB is down but BM25 still works). <strong>Unhealthy</strong>: critical components are down.</p>
+    <p>Load balancers use /health to decide whether to route traffic to an instance. Kubernetes uses it for liveness/readiness probes. HTTP status should be 200 for healthy/degraded, 503 for unhealthy (so load balancers can route away).</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q13</span>
+    <span class="qa-q-text">Code question: Implement a middleware that logs all request/response details to a structured JSON log.</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <pre>import json, time, logging
+from fastapi import Request
+
+logger = logging.getLogger("access")
+
+@app.middleware("http")
+async def access_log_middleware(request: Request, call_next):
+    t0 = time.monotonic()
+    response = await call_next(request)
+    elapsed_ms = (time.monotonic() - t0) * 1000
+
+    logger.info(json.dumps({
+        "method": request.method,
+        "path": request.url.path,
+        "status": response.status_code,
+        "latency_ms": round(elapsed_ms, 2),
+        "client_ip": request.client.host if request.client else None,
+        "user_agent": request.headers.get("user-agent", ""),
+    }))
+    response.headers["X-Response-Time-Ms"] = f"{elapsed_ms:.1f}"
+    return response</pre>
+    <p><strong>Important:</strong> Request bodies cannot be read in middleware without consuming the stream (which breaks the route handler). Log only headers, path, and status code from middleware. Log request body in the route handler if needed.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q14</span>
+    <span class="qa-q-text">How would you add API key authentication to this Knowledge Base API?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <pre>from fastapi import Header, HTTPException, Security
+from fastapi.security.api_key import APIKeyHeader
+
+API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+async def verify_api_key(
+    api_key: str | None = Security(API_KEY_HEADER)
+) -> str:
+    valid_keys = set(os.getenv("API_KEYS", "").split(","))
+    if not api_key or api_key not in valid_keys:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing API key",
+        )
+    return api_key
+
+# Apply to routes:
+@app.post("/api/v1/search")
+async def search(
+    request: SearchRequest,
+    state: Annotated[AppState, Depends(get_app_state)],
+    _: str = Depends(verify_api_key),  # enforces auth
+) -> SearchResponse:
+    ...</pre>
+    <p>Apply to all protected routes. Skip for /health and /docs. For multi-tenancy, return user_id from verify_api_key and use it as a ChromaDB where_filter.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q15</span>
+    <span class="qa-q-text">What is the difference between async def and def route handlers in FastAPI? When does it matter?</span>
+    <span class="qa-difficulty diff-mid">Mid</span>
+  </div>
+  <div class="qa-answer">
+    <p><strong>async def</strong>: Handler runs in the asyncio event loop. Can use <code>await</code> for async I/O. If the handler blocks (CPU work, synchronous library calls), it blocks the entire server.</p>
+    <p><strong>def (sync)</strong>: FastAPI runs these in a thread pool executor, freeing the event loop for other requests. Suitable for blocking I/O (synchronous database calls, file reads).</p>
+    <p><strong>In this project:</strong> All handlers use <code>async def</code>. The BM25 search and mock embedding are fast pure-Python operations. For the streaming endpoint, <code>async def event_stream()</code> + <code>await asyncio.sleep()</code> yields control to the event loop between token emissions, allowing other requests to be served concurrently.</p>
+    <p><strong>Rule:</strong> If your route calls a synchronous library (psycopg2, requests, chromadb's sync client), use <code>def</code> or wrap in <code>asyncio.to_thread()</code>.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q16</span>
+    <span class="qa-q-text">How would you add rate limiting to prevent API abuse?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <pre># Option 1: slowapi (FastAPI rate limiting library)
+# pip install slowapi
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+@app.post("/api/v1/ask")
+@limiter.limit("10/minute")  # 10 requests per minute per IP
+async def ask(request: Request, body: AskRequest, ...):
+    ...
+
+# Option 2: Redis-backed sliding window (production)
+# Track requests per client in Redis with TTL
+# More accurate than in-memory for distributed deployments</pre>
+    <p>For the /ask/stream endpoint, also limit concurrent streams per client (use a semaphore or connection counter per API key).</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q17</span>
+    <span class="qa-q-text">How would you scale this API to handle 1000 concurrent users?</span>
+    <span class="qa-difficulty diff-hard">Hard</span>
+  </div>
+  <div class="qa-answer">
+    <p><strong>Horizontal scaling:</strong> Deploy multiple uvicorn workers behind a load balancer. The BM25 index is in-memory per worker — either rebuild on startup (from ChromaDB) or use a shared cache (Redis). ChromaDB in PersistentClient mode allows multiple readers but only one writer.</p>
+    <p><strong>Async I/O:</strong> All FastAPI handlers are async. For 1000 concurrent users mostly waiting on LLM responses, Python asyncio handles this well — it's I/O bound, not CPU bound.</p>
+    <p><strong>Vector store:</strong> Migrate from embedded ChromaDB to Qdrant (gRPC, async client) for better concurrent read performance.</p>
+    <p><strong>Embedding:</strong> Cache embeddings by query hash in Redis (TTL=1h). Most queries repeat — caching eliminates 60-80% of embedding API calls.</p>
+    <p><strong>Gunicorn + uvicorn workers:</strong> <code>gunicorn -w 4 -k uvicorn.workers.UvicornWorker knowledge_api.app:app</code> — 4 worker processes × event loop = handles thousands of concurrent connections.</p>
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="qa-question">
+    <span class="qa-q-num">Q18</span>
+    <span class="qa-q-text">How do you present this project in a portfolio interview?</span>
+    <span class="qa-difficulty diff-core">Core</span>
+  </div>
+  <div class="qa-answer">
+    <p>Structure around design decisions: "I built a production-grade FastAPI service that combines semantic search, BM25 keyword search, and RRF fusion to serve engineering documents with cited answers and SSE streaming."</p>
+    <p><strong>Key points to highlight:</strong></p>
+    <ol>
+      <li>Implemented BM25 from scratch in pure Python — demonstrates algorithm understanding, not just API usage</li>
+      <li>Dependency injection with AppState allows full test coverage without any real API calls</li>
+      <li>SSE streaming for real-time answer display — knowledge of HTTP streaming protocols</li>
+      <li>Graceful degradation: works standalone or with P2 ChromaDB installed</li>
+      <li>65+ tests, all offline via TestClient + dependency override</li>
+    </ol>
+    <p>Demo: <code>uvicorn knowledge_api.app:app --reload</code> → open /docs → show live Swagger UI with working endpoints.</p>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

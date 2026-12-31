@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Implementation Guide | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.stage-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:22px;position:relative;overflow:hidden;}
+.stage-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1f6feb,#58a6ff);}
+.stage-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:11px;padding:2px 10px;border-radius:12px;display:inline-block;margin-bottom:8px;}
+.stage-card h3{color:#e6edf3;margin:0 0 8px;}
+.stage-card p{font-size:13px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item active">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>📖 Implementation Guide</h1>
+<p>12-stage walkthrough from problem analysis to a fully tested AI Engineering Agent with MCP integration. Each stage explains WHY before HOW.</p>
+
+<div class="info-box">All stages reference existing source files in <code>app/src/agent/</code>. Read each stage then open the referenced module.</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 1</span>
+  <h3>Problem: Why Build an Agent Instead of a Script?</h3>
+  <p>A script has fixed logic: read report → analyze → email team. An <strong>agent</strong> adapts: "The report shows audio failures — I should search audio docs instead of BT docs." This adaptability is valuable when investigation paths vary by failure type.</p>
+  <p>P4 uses an agent because: (1) Different failures require different tool sequences. (2) The LLM can reason about which evidence to gather next. (3) New tools can be added without rewriting investigation logic.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 2</span>
+  <h3>Requirements: What Does a Production Agent Need?</h3>
+  <ul>
+    <li><strong>State management</strong>: Persist investigation progress, enable checkpoint recovery</li>
+    <li><strong>Tool failure recovery</strong>: One broken tool must not crash the investigation</li>
+    <li><strong>Safety limits</strong>: Max iterations to prevent infinite loops</li>
+    <li><strong>Human approval</strong>: Pause before irreversible actions</li>
+    <li><strong>Execution trace</strong>: Full audit trail for every step</li>
+    <li><strong>Offline capability</strong>: Deterministic MOCK LLM for testing without API calls</li>
+    <li><strong>MCP compatibility</strong>: Tools usable from Claude Desktop or any MCP client</li>
+  </ul>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 3</span>
+  <h3>Models — Design the State Contract</h3>
+  <p><strong>See:</strong> <code>models.py</code></p>
+  <p>AgentState is the single source of truth. Every field is designed with recovery in mind: <code>tool_results</code> is a list (append-only), <code>context</code> is a dict (merge-friendly), <code>iteration</code> tracks progress. The ExecutionTrace records every step as a TraceStep — the full audit trail of the investigation.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 4</span>
+  <h3>Tools — Pure Functions With No State</h3>
+  <p><strong>See:</strong> <code>tools.py</code></p>
+  <p>Each tool is a pure function: <code>(parameters: dict) → dict</code>. No side effects on agent state. All tools work offline via synthetic data files. The <code>execute_tool()</code> dispatcher wraps every call in try/except — ToolResult.success=False on any exception. The agent workflow handles failure gracefully.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 5</span>
+  <h3>LLM Provider — MOCK + Real</h3>
+  <p><strong>See:</strong> <code>llm.py</code></p>
+  <p>LLMProvider has three methods: <code>plan()</code>, <code>select_tools()</code>, <code>synthesize()</code>. The MOCK provider is fully deterministic — given the same state, it always returns the same tool call. This enables reproducible tests and demos. The Gemini provider uses the same interface but calls the API and parses JSON tool selections.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 6</span>
+  <h3>Workflow Nodes — Immutable State Transitions</h3>
+  <p><strong>See:</strong> <code>workflow.py</code></p>
+  <p>Each node function: receives <code>AgentState</code>, returns <code>state.model_copy(update={...})</code>. The original state is never mutated. This is the LangGraph pattern — without the library. Nodes are testable in isolation: pass a state, assert the returned state has expected fields.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 7</span>
+  <h3>Conditional Router — The Brain of the Workflow</h3>
+  <p><strong>See:</strong> <code>workflow.py::should_continue()</code></p>
+  <p><code>should_continue(state)</code> is the conditional edge function. It inspects the current state and returns the name of the next node. The main loop calls this after every node. By centralising routing here, nodes are decoupled — no node needs to know about other nodes.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 8</span>
+  <h3>Human-in-the-Loop — Approval State</h3>
+  <p>When a ToolCall has <code>requires_approval=True</code>, <code>node_execute_tool()</code> stores it in <code>state.approval_request</code> and returns <code>status=AWAITING_APPROVAL</code>. The router sends execution to <code>node_check_approval()</code>. In offline mode, it auto-approves. In production, replace auto-approval with a webhook that sets <code>approval_request.approved=True</code> before calling <code>node_check_approval()</code>.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 9</span>
+  <h3>MCP Server — Expose Tools via JSON-RPC</h3>
+  <p><strong>See:</strong> <code>mcp_server.py</code></p>
+  <p>The MCP server wraps the same tool functions in a JSON-RPC HTTP interface. The MCP protocol requires: <code>tools/list</code> (returns schemas) and <code>tools/call</code> (executes). The JSON Schema in <code>MCP_TOOLS</code> tells MCP clients (Claude Desktop, VS Code Copilot) what parameters each tool accepts.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 10</span>
+  <h3>CLI — Make It Runnable</h3>
+  <p><strong>See:</strong> <code>cli.py</code></p>
+  <p><code>python -m agent.cli --demo</code> runs 2 investigation tasks and prints structured output. The <code>--trace</code> flag shows the full ExecutionTrace. The <code>--json-output</code> flag outputs machine-readable JSON — useful for integrating with other tools or CI pipelines.</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 11</span>
+  <h3>Testing — State Machine Tests</h3>
+  <p><strong>See:</strong> <code>tests/test_agent.py</code></p>
+  <p>50+ tests covering: (1) Tool unit tests (each tool function). (2) Node unit tests (each workflow node). (3) Integration tests (full agent run). (4) MCP server tests. The key: tests are offline (MOCK LLM), deterministic (same task → same trace), and isolated (no shared state).</p>
+</div>
+
+<div class="stage-card">
+  <span class="stage-num">Stage 12</span>
+  <h3>Portfolio Presentation</h3>
+  <p>Key talking points: (1) "Built a LangGraph-style stateful agent from scratch — no library required." (2) "Immutable state enables checkpoint recovery and test isolation." (3) "MOCK LLM produces deterministic traces — reproducible offline testing." (4) "MCP server — Claude Desktop can use my engineering tools." Demo: <code>python -m agent.cli --demo --trace</code></p>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

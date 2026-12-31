@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Testing | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0;}
+th{background:#1f2937;color:#e6edf3;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;}
+td{padding:7px 12px;border-top:1px solid #21262d;color:#8b949e;}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;}
+.b-unit{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.b-int{background:rgba(88,166,255,.15);color:#58a6ff;border:1px solid rgba(88,166,255,.3);}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item active">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🔬 Testing Strategy</h1>
+<p>How to test a production FastAPI platform with auth, rate limiting, evaluation, and Docker — all offline.</p>
+
+<div class="info-box">
+  <strong>Run all tests:</strong>
+  <pre style="margin:4px 0 0;background:transparent;border:none;padding:0">cd projects/p5_eval_pipeline/app
+PYTHONPATH=src python -m pytest tests/ -v --tb=short</pre>
+</div>
+
+<h2>Test Architecture</h2>
+<ul>
+  <li><strong>No real API calls</strong>: MOCK RAG, MOCK embedder, MOCK LLM</li>
+  <li><strong>No real ChromaDB</strong>: In-memory MockVectorStore</li>
+  <li><strong>Auth via fixture</strong>: mock_settings with known API key, rate limiting disabled</li>
+  <li><strong>Dependency override</strong>: get_platform() → mock PlatformState, get_settings() → mock Settings</li>
+  <li><strong>Isolated state</strong>: Each test fixture creates fresh PlatformState (function scope)</li>
+</ul>
+
+<h2>Test File Summary</h2>
+<table>
+  <thead>
+    <tr><th>Class</th><th>Tests</th><th>Coverage</th><th>Type</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>TestHealth</td><td>5</td><td>/health, components, version</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestMetrics</td><td>2</td><td>/metrics, uptime</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestIngestion</td><td>8</td><td>CRUD, 201, 422, 401, duplicate</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestSearch</td><td>5</td><td>3 modes, scores, empty</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestAsk</td><td>5</td><td>answer, sources, confidence</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestStream</td><td>3</td><td>SSE content-type, events</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestEvaluation</td><td>2</td><td>metrics range, sample count</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestSecurity</td><td>3</td><td>401 on no key/bad key, 200 on valid</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestRAGPipeline</td><td>5</td><td>chunk, embed, BM25, ingest+ask</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestEvalMetrics</td><td>6</td><td>all 4 metrics + batch</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestConfig</td><td>4</td><td>offline default, keys, rate limiter</td><td><span class="badge b-unit">Unit</span></td></tr>
+  </tbody>
+</table>
+
+<p><strong>Total: ~55 tests</strong> — all offline, all fast (&lt;10 seconds total).</p>
+
+<h2>Key Pattern: Override Both Dependencies</h2>
+<pre>@pytest.fixture()
+def client(mock_platform):
+    # Override BOTH get_platform AND get_settings
+    app.dependency_overrides[get_platform] = lambda: mock_platform
+    app.dependency_overrides[get_settings] = lambda: mock_platform.settings
+    with TestClient(app, raise_server_exceptions=True) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+# Why both? verify_api_key() reads settings.api_key_set directly.
+# get_platform returns PlatformState (which has settings on it).
+# But security.py also calls Depends(get_settings) independently.
+# Both must be overridden for auth tests to work correctly.</pre>
+
+<h2>Running Tests</h2>
+<pre># All tests
+PYTHONPATH=src python -m pytest tests/ -v
+
+# Specific class
+PYTHONPATH=src python -m pytest tests/test_platform.py::TestSecurity -v
+
+# With coverage
+uv pip install pytest-cov
+PYTHONPATH=src python -m pytest tests/ --cov=platform --cov-report=term-missing
+
+# Matching pattern
+PYTHONPATH=src python -m pytest tests/ -k "ingest" -v</pre>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

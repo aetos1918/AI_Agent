@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Revision | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#d2a8ff;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+.revision-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px;margin-bottom:16px;}
+.revision-card h3{color:#58a6ff;margin:0 0 8px;}
+.flashcard{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:14px;margin-bottom:10px;}
+.flashcard-q{color:#79c0ff;font-size:13px;font-weight:600;margin-bottom:8px;}
+.flashcard-a{color:#8b949e;font-size:12px;}
+.spaced-rep{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;margin-bottom:12px;}
+.sr-title{color:#3fb950;font-size:12px;font-weight:700;margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="revision.html" class="nav-item active">🔁 Revision</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🔁 Revision Planner — P4 AI Engineering Agent</h1>
+<p>Spaced repetition schedule and key concept flashcards for the LangGraph-style AI Engineering Agent.</p>
+
+<h2>Spaced Repetition Schedule</h2>
+<div class="spaced-rep"><div class="sr-title">Day 1 — First Review</div><p>Run <code>python -m agent.cli --demo --trace</code>. Read the execution trace. Draw the state machine on paper.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 3 — Second Review</div><p>Explain ReAct pattern without notes. Write node_plan() from memory.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 7 — Third Review</div><p>Answer all interview questions. Write should_continue() from memory.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 14 — Fourth Review</div><p>Add a new tool (Exercise 1.1) without looking at the solution.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 30 — Final Review</div><p>Build a minimal agent with PLAN → TOOL → SYNTHESIZE from scratch in a new file.</p></div>
+
+<h2>Key Concept Flashcards</h2>
+
+<div class="revision-card">
+  <h3>Agents vs Chains</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What is the fundamental difference between a chain and an agent?</div>
+    <div class="flashcard-a">A: Chain: fixed sequence of steps, always the same. Agent: LLM decides which steps to take dynamically based on the current state. Chains are predictable, agents are flexible. P4 uses an agent because different failure types require different investigation paths.</div>
+  </div>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What is the ReAct pattern?</div>
+    <div class="flashcard-a">A: ReAct = Reasoning + Acting. Interleaves: Thought (plan what to do) → Action (call a tool) → Observation (read result) → repeat. P4's PLAN node = Thought, EXECUTE_TOOL = Action+Observation loop.</div>
+  </div>
+</div>
+
+<div class="revision-card">
+  <h3>Immutable State</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: Why does each workflow node return state.model_copy(update={...}) instead of modifying state in place?</div>
+    <div class="flashcard-a">A: Immutability enables: (1) Checkpoint recovery — save any state snapshot. (2) Debugging — compare state before/after each node. (3) Test isolation — no shared mutable state between tests. (4) Concurrency safety — multiple readers of same snapshot.</div>
+  </div>
+</div>
+
+<div class="revision-card">
+  <h3>MCP Protocol</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What problem does MCP solve?</div>
+    <div class="flashcard-a">A: Before MCP, every AI app had its own incompatible tool format. MCP standardises: tools/list (schemas) + tools/call (execution). One tool server works with Claude Desktop, VS Code Copilot, or any MCP client — without modification.</div>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

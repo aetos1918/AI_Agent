@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Labs | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.lab-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:24px;}
+.lab-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.lab-num{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:20px;}
+.lab-title{font-size:16px;font-weight:700;color:#e6edf3;}
+.lab-meta{font-size:11px;color:#8b949e;margin-left:auto;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:12px;}
+.check-list li::before{content:"☐ ";color:#58a6ff;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item active">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🧪 Hands-On Labs: Production Platform</h1>
+<p>12 guided labs exploring every production concern from authentication to CI/CD.</p>
+
+<div class="info-box">
+  <strong>Setup:</strong> <code>cd projects/p5_eval_pipeline/app && uv venv && source .venv/bin/activate</code><br>
+  <code>uv pip install fastapi uvicorn pydantic pydantic-settings python-dotenv python-multipart pytest httpx</code>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 1</span><span class="lab-title">Start the Platform</span><span class="lab-meta">~20 min</span></div>
+  <p>Start the platform offline and explore the API documentation.</p>
+  <pre>uvicorn platform.api:app --reload --port 8000
+# Open: http://localhost:8000/docs
+curl http://localhost:8000/health | python -m json.tool</pre>
+  <ul class="check-list"><li>Server starts without errors</li><li>/health returns "healthy"</li><li>/docs shows all 11 endpoints with schemas</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 2</span><span class="lab-title">API Key Authentication</span><span class="lab-meta">~20 min</span></div>
+  <p>Test authentication with valid and invalid API keys.</p>
+  <pre># No key → 401
+curl -X GET http://localhost:8000/api/v1/documents
+
+# Invalid key → 401
+curl -H "X-API-Key: wrong-key" http://localhost:8000/api/v1/documents
+
+# Valid key → 200
+curl -H "X-API-Key: dev-key-123" http://localhost:8000/api/v1/documents</pre>
+  <ul class="check-list"><li>No key returns 401</li><li>Invalid key returns 401</li><li>Valid key returns 200</li><li>Response includes X-Request-ID header</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 3</span><span class="lab-title">Document Ingestion</span><span class="lab-meta">~25 min</span></div>
+  <p>Ingest documents and verify they appear in the index.</p>
+  <pre>curl -X POST http://localhost:8000/api/v1/documents/ingest \
+  -H "X-API-Key: dev-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "RAG combines retrieval with generation for AI applications.", "source": "intro.txt"}'
+
+curl -H "X-API-Key: dev-key-123" http://localhost:8000/api/v1/documents</pre>
+  <ul class="check-list"><li>Ingest returns 201 with doc_id</li><li>Document appears in list</li><li>Duplicate ingestion returns already_indexed=true</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 4</span><span class="lab-title">Hybrid Search</span><span class="lab-meta">~25 min</span></div>
+  <p>Search with all three modes and compare results.</p>
+  <pre>for MODE in bm25 semantic hybrid; do
+  echo "=== $MODE ==="
+  curl -s -X POST http://localhost:8000/api/v1/search \
+    -H "X-API-Key: dev-key-123" \
+    -H "Content-Type: application/json" \
+    -d "{\"query\": \"RAG generation\", \"mode\": \"$MODE\"}" \
+    | python -m json.tool | grep '"score"'
+done</pre>
+  <ul class="check-list"><li>All modes return results after ingestion</li><li>Scores are 0.0–1.0</li><li>Hybrid mode label shows in response</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 5</span><span class="lab-title">RAG Q&A</span><span class="lab-meta">~20 min</span></div>
+  <p>Ask questions and inspect sources.</p>
+  <pre>curl -X POST http://localhost:8000/api/v1/ask \
+  -H "X-API-Key: dev-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is RAG?", "return_sources": true}' \
+  | python -m json.tool</pre>
+  <ul class="check-list"><li>Answer returned</li><li>Sources contain citations</li><li>Confidence between 0.0 and 1.0</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 6</span><span class="lab-title">SSE Streaming</span><span class="lab-meta">~20 min</span></div>
+  <p>Stream a RAG answer using curl and inspect SSE events.</p>
+  <pre>curl -N -X POST http://localhost:8000/api/v1/ask/stream \
+  -H "X-API-Key: dev-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is RAG?"}'</pre>
+  <ul class="check-list"><li>event: sources received first</li><li>event: token for each word</li><li>event: done with metadata</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 7</span><span class="lab-title">RAGAS Evaluation</span><span class="lab-meta">~30 min</span></div>
+  <p>Evaluate a RAG sample with the 4 offline metrics.</p>
+  <pre>curl -X POST http://localhost:8000/api/v1/evaluate \
+  -H "X-API-Key: dev-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "samples": [{
+      "question": "What is RAG?",
+      "generated_answer": "RAG combines retrieval with generation",
+      "ground_truth": "RAG is Retrieval-Augmented Generation",
+      "retrieved_contexts": ["RAG retrieval augmented generation system"]
+    }]
+  }' | python -m json.tool</pre>
+  <ul class="check-list"><li>All 4 metrics returned</li><li>Metrics in [0.0, 1.0] range</li><li>overall_score computed</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 8</span><span class="lab-title">Observability</span><span class="lab-meta">~20 min</span></div>
+  <p>Make requests and inspect metrics and headers.</p>
+  <pre>curl http://localhost:8000/health -v 2>&1 | grep -E "X-Request|X-Response"
+curl http://localhost:8000/metrics | python -m json.tool</pre>
+  <ul class="check-list"><li>X-Request-ID header present</li><li>X-Response-Time-Ms header present</li><li>Metrics show total_requests increasing</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 9</span><span class="lab-title">Run the Tests</span><span class="lab-meta">~30 min</span></div>
+  <pre>python -m pytest tests/ -v
+python -m pytest tests/ -k "auth" -v
+python -m pytest tests/ --cov=platform --cov-report=term-missing</pre>
+  <ul class="check-list"><li>All 55+ tests pass</li><li>Auth tests demonstrate 401 behavior</li><li>Coverage report shows modules</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 10</span><span class="lab-title">Build the Docker Image</span><span class="lab-meta">~30 min</span></div>
+  <pre>docker build -t ai-platform:local .
+docker images | grep ai-platform
+docker run -p 8000:8000 -e AUTH_ENABLED=false ai-platform:local &
+curl http://localhost:8000/health
+docker stop $(docker ps -q --filter ancestor=ai-platform:local)</pre>
+  <ul class="check-list"><li>Docker build succeeds</li><li>Container starts and /health returns 200</li><li>Image size less than 300MB (multi-stage)</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 11</span><span class="lab-title">Docker Compose</span><span class="lab-meta">~20 min</span></div>
+  <pre>docker compose up --build -d
+curl -H "X-API-Key: dev-key-123" http://localhost:8000/health
+docker compose logs platform --tail=20
+docker compose down</pre>
+  <ul class="check-list"><li>Docker Compose starts successfully</li><li>Health check passes</li><li>Logs show startup messages</li></ul>
+</div>
+
+<div class="lab-card">
+  <div class="lab-header"><span class="lab-num">LAB 12</span><span class="lab-title">CI/CD Inspection</span><span class="lab-meta">~20 min</span></div>
+  <p>Understand the GitHub Actions CI pipeline.</p>
+  <pre>cat .github/workflows/ci.yml
+# Review each job: test, lint, docker
+# Simulate the test job locally:
+PYTHONPATH=src AUTH_ENABLED=true API_KEYS=test-key-123 RATE_LIMIT_ENABLED=false \
+  python -m pytest tests/ -v</pre>
+  <ul class="check-list"><li>CI YAML has 3 jobs: test, lint, docker</li><li>Local simulation of CI test job passes</li><li>CI runs without any API keys</li></ul>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

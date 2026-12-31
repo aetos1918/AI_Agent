@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2: Document Q&A RAG | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:5px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.project-hero{background:linear-gradient(135deg,#0d1117 0%,#1a1f2e 100%);border:1px solid #30363d;border-radius:12px;padding:40px;margin-bottom:32px;}
+.project-hero h1{font-size:32px;}
+.project-meta{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;}
+.meta-badge{background:#161b22;border:1px solid #30363d;border-radius:20px;padding:4px 14px;font-size:12px;color:#8b949e;}
+.meta-badge span{color:#58a6ff;font-weight:600;}
+.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:24px 0;}
+.nav-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;text-decoration:none;transition:border-color .2s,transform .2s;display:block;}
+.nav-card:hover{border-color:#58a6ff;transform:translateY(-2px);}
+.nav-card-icon{font-size:24px;margin-bottom:10px;}
+.nav-card-title{color:#e6edf3;font-weight:600;font-size:14px;margin-bottom:4px;}
+.nav-card-desc{color:#8b949e;font-size:12px;}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:24px 0;}
+.feature-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #58a6ff;border-radius:8px;padding:16px;}
+.feature-card h4{color:#58a6ff;font-size:14px;margin:0 0 8px;}
+.feature-card p{color:#8b949e;font-size:13px;line-height:1.5;margin:0;}
+.stat-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;}
+.stat-item{text-align:center;min-width:80px;}
+.stat-num{font-size:28px;font-weight:900;color:#58a6ff;}
+.stat-label{font-size:11px;color:#8b949e;text-transform:uppercase;}
+.tech-stack{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.tech-tag{background:#1f2937;border:1px solid #374151;border-radius:4px;padding:3px 10px;font-size:12px;color:#9ca3af;}
+.warning-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:8px;padding:16px;margin:20px 0;color:#e3b341;font-size:13px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:16px;margin:20px 0;color:#79c0ff;font-size:13px;}
+.pipeline-flow{display:flex;flex-wrap:wrap;gap:0;align-items:center;margin:20px 0;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;}
+.pf-stage{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px 14px;text-align:center;font-size:12px;min-width:90px;}
+.pf-stage .pf-icon{font-size:18px;display:block;margin-bottom:4px;}
+.pf-stage .pf-name{color:#e6edf3;font-weight:600;font-size:11px;}
+.pf-stage .pf-module{color:#8b949e;font-size:10px;font-family:monospace;}
+.pf-arrow{color:#58a6ff;font-size:18px;padding:0 6px;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P2</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P2: Document Q&A RAG</div>
+    <a href="README.html" class="nav-item active">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../projects/p1_log_analyzer/README.html" class="nav-item">← P1: Log Analyzer</a>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+  <div class="content-wrapper">
+
+    <div class="project-hero">
+      <div style="font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">
+        PORTFOLIO PROJECT P2 · VOLUMES 2–3 · CH 7–12
+      </div>
+      <h1>Document Q&A RAG Application</h1>
+      <p style="color:#8b949e;font-size:16px;margin-bottom:16px">
+        Build a complete Retrieval-Augmented Generation (RAG) pipeline that imports PDF, TXT,
+        and HTML documents; generates embeddings; stores vectors in ChromaDB; retrieves
+        semantically relevant passages; and generates cited answers — all offline with no API key.
+      </p>
+      <div class="project-meta">
+        <div class="meta-badge">Level: <span>Intermediate</span></div>
+        <div class="meta-badge">Duration: <span>10–14 hours</span></div>
+        <div class="meta-badge">Labs: <span>8</span></div>
+        <div class="meta-badge">Tests: <span>80+</span></div>
+        <div class="meta-badge">Offline: <span>Yes (fully)</span></div>
+        <div class="meta-badge">LLM: <span>Optional</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-num">8</div><div class="stat-label">Source Files</div></div>
+        <div class="stat-item"><div class="stat-num">80+</div><div class="stat-label">Tests</div></div>
+        <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Chunk Strategies</div></div>
+        <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">LLM Providers</div></div>
+        <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Doc Types</div></div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>🎓 What you will learn:</strong> This project teaches the complete RAG pipeline
+      from first principles. You will understand WHY each stage exists, HOW each design
+      decision affects quality, and HOW to evaluate and debug retrieval systems.
+      No prior RAG experience required.
+    </div>
+
+    <h2>What You Will Build</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>📄 Document Loader</h4>
+        <p>Loads PDF, TXT, and HTML files. Extracts text with metadata (source path, page count, word count). Uses SHA-256 doc IDs for determinism.</p>
+      </div>
+      <div class="feature-card">
+        <h4>✂️ Configurable Chunker</h4>
+        <p>Four strategies: fixed, sentence, paragraph, recursive. Configurable chunk size and overlap. This is the most critical RAG tuning parameter.</p>
+      </div>
+      <div class="feature-card">
+        <h4>🔢 Embedding Generator</h4>
+        <p>MOCK (offline, deterministic), Gemini, OpenAI, or sentence-transformers. Normalised 384-dim vectors. Meaningful cosine similarity even in mock mode.</p>
+      </div>
+      <div class="feature-card">
+        <h4>🗄️ ChromaDB Vector Store</h4>
+        <p>Persistent on-disk storage. Cosine similarity search. Full metadata preservation. Supports document reindexing. No server required.</p>
+      </div>
+      <div class="feature-card">
+        <h4>🔍 Semantic Retrieval</h4>
+        <p>Embed query → find top-k similar chunks. Ranked results with scores. Retrieval diagnostics for debugging. Source passage display.</p>
+      </div>
+      <div class="feature-card">
+        <h4>💬 Answer Generator</h4>
+        <p>MOCK (offline rule-based), Gemini, Groq, or OpenAI. Formats context as numbered passages. Instructs LLM to cite sources and admit ignorance.</p>
+      </div>
+      <div class="feature-card">
+        <h4>📋 Source Citations</h4>
+        <p>Every answer includes exact source passages with file name, chunk index, and similarity score. Users can verify claims against original text.</p>
+      </div>
+      <div class="feature-card">
+        <h4>🖥️ CLI Interface</h4>
+        <p>Index files, ask questions, interactive mode, diagnostics, list indexed docs, clear index, reindex. Full argparse CLI with help text.</p>
+      </div>
+    </div>
+
+    <h2>RAG Pipeline Overview</h2>
+    <div class="pipeline-flow">
+      <div class="pf-stage">
+        <span class="pf-icon">📄</span>
+        <div class="pf-name">Load</div>
+        <div class="pf-module">loader.py</div>
+      </div>
+      <div class="pf-arrow">→</div>
+      <div class="pf-stage">
+        <span class="pf-icon">✂️</span>
+        <div class="pf-name">Chunk</div>
+        <div class="pf-module">chunker.py</div>
+      </div>
+      <div class="pf-arrow">→</div>
+      <div class="pf-stage">
+        <span class="pf-icon">🔢</span>
+        <div class="pf-name">Embed</div>
+        <div class="pf-module">embedder.py</div>
+      </div>
+      <div class="pf-arrow">→</div>
+      <div class="pf-stage">
+        <span class="pf-icon">🗄️</span>
+        <div class="pf-name">Store</div>
+        <div class="pf-module">vectorstore.py</div>
+      </div>
+      <div class="pf-arrow">→</div>
+      <div class="pf-stage">
+        <span class="pf-icon">🔍</span>
+        <div class="pf-name">Retrieve</div>
+        <div class="pf-module">vectorstore.py</div>
+      </div>
+      <div class="pf-arrow">→</div>
+      <div class="pf-stage">
+        <span class="pf-icon">💬</span>
+        <div class="pf-name">Generate</div>
+        <div class="pf-module">generator.py</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:#8b949e;margin-top:4px">
+      The <code>RAGPipeline</code> in <code>pipeline.py</code> orchestrates all stages.
+      The <code>cli.py</code> provides a command-line interface.
+    </p>
+
+    <h2>Technology Stack</h2>
+    <div class="tech-stack">
+      <span class="tech-tag">Python 3.11+</span>
+      <span class="tech-tag">Pydantic v2</span>
+      <span class="tech-tag">ChromaDB</span>
+      <span class="tech-tag">pytest</span>
+      <span class="tech-tag">uv</span>
+      <span class="tech-tag">Gemini API (optional)</span>
+      <span class="tech-tag">Groq API (optional)</span>
+      <span class="tech-tag">OpenAI API (optional)</span>
+      <span class="tech-tag">sentence-transformers (optional)</span>
+      <span class="tech-tag">PyMuPDF (optional)</span>
+      <span class="tech-tag">Ruff</span>
+      <span class="tech-tag">argparse</span>
+    </div>
+
+    <h2>Quick Start (Offline — No API Key)</h2>
+    <pre># Navigate to the app directory
+cd projects/p2_semantic_search/app
+
+# Create virtual environment with uv
+uv venv && source .venv/bin/activate   # Linux/WSL2
+# or: .venv\Scripts\activate            # Windows
+
+# Install core dependencies (no API key needed)
+uv pip install pydantic python-dotenv chromadb
+
+# Run the offline demo (indexes synthetic content, asks 5 questions)
+python -m doc_qa.cli --demo
+
+# Index a real document and ask a question
+python -m doc_qa.cli --file data/sample_ai.txt --question "What is RAG?"
+
+# Interactive Q&A session
+python -m doc_qa.cli --file data/sample_ai.txt --interactive
+
+# Show retrieval diagnostics
+python -m doc_qa.cli --file data/sample_ai.txt \
+  --question "What is an embedding?" --diagnostics
+
+# Try different chunk sizes
+python -m doc_qa.cli --file data/sample_ai.txt \
+  --question "What is RAG?" --chunk-size 256 --chunk-overlap 32
+
+# Run all tests
+uv pip install pytest
+python -m pytest tests/ -v</pre>
+
+    <div class="warning-box">
+      <strong>IMPORTANT — Offline vs Online:</strong> The <code>--provider mock</code>
+      (default) uses deterministic pseudo-embeddings and rule-based answer extraction.
+      This works 100% offline. For real answers, use <code>--provider gemini</code>
+      (free API key required) or <code>--provider groq</code> (free API key required).
+      Mock answers are clearly labelled <code>[OFFLINE MOCK]</code>.
+    </div>
+
+    <h2>Application Source Structure</h2>
+    <pre>app/
+├── src/doc_qa/
+│   ├── __init__.py        # Package exports
+│   ├── models.py          # Pydantic data models (Document, Chunk, QAResult…)
+│   ├── loader.py          # PDF, TXT, HTML document loading
+│   ├── chunker.py         # 4 chunking strategies with overlap
+│   ├── embedder.py        # Mock + Gemini + OpenAI + sentence-transformers
+│   ├── vectorstore.py     # ChromaDB persistent vector storage
+│   ├── generator.py       # Mock + Gemini + Groq + OpenAI answer generation
+│   ├── pipeline.py        # End-to-end RAGPipeline orchestrator
+│   └── cli.py             # argparse command-line interface
+├── tests/
+│   ├── conftest.py        # Shared pytest fixtures
+│   ├── test_loader.py     # 22 loader unit tests
+│   ├── test_chunker.py    # 29 chunker unit tests
+│   └── test_embedder_pipeline.py  # 35 embedder + pipeline tests
+├── data/
+│   └── sample_ai.txt      # Synthetic AI/RAG content (no copyright issues)
+├── pyproject.toml
+└── .env.example</pre>
+
+    <h2>Workbook Navigation</h2>
+    <div class="nav-cards">
+      <a href="architecture.html" class="nav-card">
+        <div class="nav-card-icon">🏛️</div>
+        <div class="nav-card-title">Architecture</div>
+        <div class="nav-card-desc">System design, pipeline stages, data flow, design decisions explained</div>
+      </a>
+      <a href="implementation_guide.html" class="nav-card">
+        <div class="nav-card-icon">📖</div>
+        <div class="nav-card-title">Implementation Guide</div>
+        <div class="nav-card-desc">12-stage walkthrough from problem analysis to production patterns</div>
+      </a>
+      <a href="labs.html" class="nav-card">
+        <div class="nav-card-icon">🧪</div>
+        <div class="nav-card-title">Labs (1–8)</div>
+        <div class="nav-card-desc">Guided hands-on labs covering all 8 functional requirements</div>
+      </a>
+      <a href="exercises.html" class="nav-card">
+        <div class="nav-card-icon">✏️</div>
+        <div class="nav-card-title">Exercises</div>
+        <div class="nav-card-desc">3 levels: guided, partial, independent challenge</div>
+      </a>
+      <a href="solutions.html" class="nav-card">
+        <div class="nav-card-icon">✅</div>
+        <div class="nav-card-title">Solutions</div>
+        <div class="nav-card-desc">Complete solutions with implementation notes</div>
+      </a>
+      <a href="debugging.html" class="nav-card">
+        <div class="nav-card-icon">🐛</div>
+        <div class="nav-card-title">Debugging Guide</div>
+        <div class="nav-card-desc">Common failures, root causes, fixes, retrieval diagnostics</div>
+      </a>
+      <a href="testing.html" class="nav-card">
+        <div class="nav-card-icon">🔬</div>
+        <div class="nav-card-title">Testing Strategy</div>
+        <div class="nav-card-desc">80+ tests explained, offline patterns, ChromaDB test isolation</div>
+      </a>
+      <a href="interview_questions.html" class="nav-card">
+        <div class="nav-card-icon">🎯</div>
+        <div class="nav-card-title">Interview Questions</div>
+        <div class="nav-card-desc">25 Q&amp;As for senior AI engineering interviews</div>
+      </a>
+    </div>
+
+    <h2>Key Design Principles</h2>
+    <div class="feature-grid">
+      <div class="feature-card" style="border-left-color:#3fb950">
+        <h4>Offline First</h4>
+        <p>The complete pipeline — loading, chunking, embedding, storage, retrieval, and answer generation — works without any network access or API keys.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#ffa657">
+        <h4>Provider Agnostic</h4>
+        <p>Embedding and LLM providers are swapped at construction time. The pipeline logic is identical whether using mock, Gemini, Groq, or OpenAI.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#f85149">
+        <h4>Honest About Uncertainty</h4>
+        <p>Mock answers are clearly labelled <code>[OFFLINE MOCK]</code>. Low-relevance queries return <code>answer_found=False</code> rather than hallucinating.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#d2a8ff">
+        <h4>Deterministic</h4>
+        <p>Same document + same question always produces the same chunks, embeddings, and retrieval ranking. Temperature=0 for LLMs. Fully testable.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#58a6ff">
+        <h4>Source Citations</h4>
+        <p>Every QAResult includes exact source passages with file name, chunk position, and similarity score. Users verify claims without trusting the LLM.</p>
+      </div>
+      <div class="feature-card" style="border-left-color:#79c0ff">
+        <h4>Retrieval Diagnostics</h4>
+        <p>Pass <code>return_diagnostics=True</code> to get score distributions, index sizes, and timing. Essential for debugging low-quality retrieval.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

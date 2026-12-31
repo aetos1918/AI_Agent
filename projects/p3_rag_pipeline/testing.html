@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3: Testing Strategy | Knowledge Base API</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0;}
+th{background:#1f2937;color:#e6edf3;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;}
+td{padding:7px 12px;border-top:1px solid #21262d;color:#8b949e;}
+tr:hover td{background:#1c2128;}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;}
+.b-unit{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.b-int{background:rgba(88,166,255,.15);color:#58a6ff;border:1px solid rgba(88,166,255,.3);}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P3</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P3: Knowledge Base API</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item active">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🔬 Testing Strategy</h1>
+<p>How to test a FastAPI application with dependency injection, without real HTTP servers, without real databases, and without API keys.</p>
+
+<div class="info-box">
+  <strong>Run the tests:</strong>
+  <pre style="margin:6px 0 0;background:transparent;border:none;padding:0">cd projects/p3_rag_pipeline/app
+uv pip install fastapi uvicorn pydantic python-multipart pytest httpx
+python -m pytest tests/ -v --tb=short</pre>
+</div>
+
+<h2>Test Architecture Principles</h2>
+
+<ul>
+  <li><strong>No real HTTP</strong>: TestClient sends requests in-process via ASGI. No ports, no network.</li>
+  <li><strong>No real ChromaDB</strong>: AppState is replaced with mock_state via dependency_overrides.</li>
+  <li><strong>No real API keys</strong>: All providers are MOCK (inline implementations in conftest.py).</li>
+  <li><strong>Isolated state</strong>: Each test gets its own AppState (function-scoped fixtures).</li>
+</ul>
+
+<h2>Test File Summary</h2>
+
+<table>
+  <thead>
+    <tr><th>Class</th><th>Tests</th><th>Coverage</th><th>Type</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>TestHealth</td><td>5</td><td>GET /health, status, components, version</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestMetrics</td><td>3</td><td>GET /metrics, uptime, request counting</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestIngestion</td><td>8</td><td>POST /ingest, file upload, duplicate detection, validation</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestDocumentList</td><td>3</td><td>GET /documents, empty + populated list</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestBM25Search</td><td>5</td><td>BM25 mode, scores, ranking, empty index</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestHybridSearch</td><td>5</td><td>Hybrid mode, RRF, rerank flag, semantic mode</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestAskEndpoint</td><td>9</td><td>POST /ask, answer, sources, confidence, 422</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestSSEStream</td><td>5</td><td>SSE content-type, event names, format</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestRetrieval</td><td>8</td><td>BM25 unit tests, RRF, mock reranker, engine CRUD</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestIngestionLogic</td><td>4</td><td>_chunk_text, _make_doc_id determinism</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestValidation</td><td>5</td><td>422 on invalid inputs, 404 on missing docs</td><td><span class="badge b-int">Integration</span></td></tr>
+  </tbody>
+</table>
+
+<p><strong>Total: ~65 tests</strong> — all offline, all fast, all clean up after themselves.</p>
+
+<h2>Key Testing Patterns</h2>
+
+<h3>Pattern 1: Dependency Override</h3>
+<p>The core pattern. Replace AppState with a mock without touching any application code:</p>
+<pre>def client(mock_state):
+    app.dependency_overrides[get_app_state] = lambda: mock_state
+    with TestClient(app, raise_server_exceptions=True) as c:
+        yield c
+    app.dependency_overrides.clear()  # always clean up</pre>
+
+<h3>Pattern 2: Ingested Client Fixture</h3>
+<p>Tests that need data use the <code>ingested_client</code> fixture (which extends <code>client</code>):</p>
+<pre>@pytest.fixture()
+def ingested_client(client: TestClient) -> TestClient:
+    client.post("/api/v1/documents/ingest", json={
+        "content": SAMPLE_CONTENT,
+        "source": "test_kb.txt",
+        "chunk_size": 200,
+    })
+    return client  # same client, now with data
+
+def test_search_returns_results(self, ingested_client):
+    # ingested_client already has SAMPLE_CONTENT indexed
+    data = ingested_client.post("/api/v1/search", json={"query": "RAG"}).json()
+    assert data["total_results"] > 0</pre>
+
+<h3>Pattern 3: Testing SSE Format</h3>
+<p>TestClient returns the complete SSE response as a single string. Test format, not streaming timing:</p>
+<pre>def test_stream_contains_events(self, ingested_client):
+    resp = ingested_client.post(
+        "/api/v1/ask/stream",
+        json={"question": "What is RAG?"},
+    )
+    assert resp.status_code == 200
+    assert "text/event-stream" in resp.headers["content-type"]
+    # Parse SSE events from the full body:
+    assert "event: sources" in resp.text
+    assert "event: token" in resp.text
+    assert "event: done" in resp.text</pre>
+
+<h3>Pattern 4: Testing BM25 Unit Logic</h3>
+<p>BM25 unit tests don't use the FastAPI app at all — they test retrieval.py directly:</p>
+<pre>def test_bm25_ranks_relevant_chunk_first(self):
+    idx = BM25Index()
+    c1 = InternalChunk("c1", "RAG retrieval augmented generation", "s", "s")
+    c2 = InternalChunk("c2", "Python cooking recipe pasta", "s", "s")
+    idx.add(c1)
+    idx.add(c2)
+    results = idx.search("RAG generation", top_k=2)
+    assert results[0][0].chunk_id == "c1"</pre>
+
+<h2>Running Tests</h2>
+
+<pre># Run all tests
+python -m pytest tests/ -v
+
+# Run a specific class
+python -m pytest tests/test_api.py::TestBM25Search -v
+
+# Run only unit tests
+python -m pytest tests/test_api.py::TestRetrieval tests/test_api.py::TestIngestionLogic -v
+
+# Run with coverage
+python -m pytest tests/ --cov=knowledge_api --cov-report=term-missing
+
+# Run tests matching a name
+python -m pytest tests/ -k "stream" -v</pre>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

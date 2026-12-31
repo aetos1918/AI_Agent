@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 19: LangGraph Workflows — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v5c19">
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Python Engineer → AI Engineer</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <a class="nav-link" href="../progress.html"><span class="nav-icon">📊</span> Progress Tracker</a>
+    <div class="nav-section">Volume 5 — AI Agents</div>
+    <a class="nav-link" href="ch16_agent_fundamentals.html" data-chapter-id="v5c16"><span class="nav-icon">🤖</span> Ch 16: Agent Fundamentals</a>
+    <a class="nav-link" href="ch17_tool_calling.html" data-chapter-id="v5c17"><span class="nav-icon">🔧</span> Ch 17: Tool Calling</a>
+    <a class="nav-link" href="ch18_langchain_agents.html" data-chapter-id="v5c18"><span class="nav-icon">⛓️</span> Ch 18: LangChain Agents</a>
+    <a class="nav-link active" href="ch19_langgraph.html" data-chapter-id="v5c19"><span class="nav-icon">🕸️</span> Ch 19: LangGraph Workflows</a>
+    <a class="nav-link" href="ch20_agent_memory.html" data-chapter-id="v5c20"><span class="nav-icon">🧠</span> Ch 20: Agent Memory</a>
+    <a class="nav-link" href="ch21_multi_agent.html" data-chapter-id="v5c21"><span class="nav-icon">👥</span> Ch 21: Multi-Agent Systems</a>
+  </nav>
+</div>
+
+<div id="topbar">
+  <span class="tb-title">Ch 19: LangGraph Workflows</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v5c19','Ch 19: LangGraph Workflows')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v5c19')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div>
+    <div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#f78166,#cf222e)">Volume 5 · AI Agents</span>
+    <span class="chapter-num">Chapter 19</span>
+    <span class="tag tag-hybrid">🔀 Hybrid Lab</span>
+    <span class="tag tag-offline">📴 Works Offline</span>
+  </div>
+  <h1 class="chapter-title">LangGraph Workflows</h1>
+  <p class="chapter-subtitle">Master LangGraph — the framework for building stateful, multi-step AI workflows as directed graphs. Learn StateGraph, TypedDict state schemas, nodes, edges, conditional routing, and checkpointing for persistent agent state. Build complex workflows that go far beyond simple ReAct loops.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">🕸️</div><div class="obj-text">Understand LangGraph's graph model: StateGraph, nodes, edges, START/END</div></div>
+    <div class="obj-card"><div class="obj-icon">📋</div><div class="obj-text">Define TypedDict state schemas with Annotated fields and reducer functions</div></div>
+    <div class="obj-card"><div class="obj-icon">🔀</div><div class="obj-text">Implement conditional routing — different paths based on state</div></div>
+    <div class="obj-card"><div class="obj-icon">💾</div><div class="obj-text">Add checkpointing for persistent state across sessions</div></div>
+    <div class="obj-card"><div class="obj-icon">🛑</div><div class="obj-text">Implement human-in-the-loop with interrupt_before</div></div>
+    <div class="obj-card"><div class="obj-icon">⚖️</div><div class="obj-text">Know when LangGraph beats AgentExecutor for complex workflows</div></div>
+  </div>
+  <div class="prereq-box">
+    <strong>Prerequisites:</strong> Ch 16 (ReAct pattern), Ch 18 (LangChain tools, AgentExecutor). LangGraph core logic runs offline. For real LLM nodes: Groq or Gemini API key.
+  </div>
+</div>
+
+<div class="revision-box">
+  <h3>🔁 Ch 18 Revision — Why LangGraph Exists</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>AgentExecutor limitation:</strong> Single linear loop — Thought/Action/Observation → repeat. Can't conditionally branch to different tools based on failure type.</div>
+    <div class="revision-item"><strong>What LangGraph adds:</strong> Directed graph execution. Nodes = processing steps. Edges = flow between steps (fixed or conditional). State passes through the graph.</div>
+    <div class="revision-item"><strong>Key insight:</strong> AgentExecutor = loop. LangGraph = graph. Graphs can have branches, cycles, multiple paths — far more expressive for complex workflows.</div>
+    <div class="revision-item"><strong>State persistence:</strong> LangGraph adds checkpointing — pause, resume, retry any node. AgentExecutor has no built-in persistence between invocations.</div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>LangGraph Core Concepts</h2></div>
+
+<p>LangGraph models AI workflows as directed graphs. The fundamental building blocks:</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Concept</th><th>What it is</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>StateGraph</strong></td><td>The graph container. Takes a state schema.</td><td><code>StateGraph(AnalysisState)</code></td></tr>
+      <tr><td><strong>State</strong></td><td>TypedDict defining all data passed through the graph</td><td><code>{"messages": [...], "severity": "HIGH"}</code></td></tr>
+      <tr><td><strong>Node</strong></td><td>A processing function. Takes state → returns partial state update</td><td><code>def analyze_node(state): return {"findings": [...]}</code></td></tr>
+      <tr><td><strong>Edge</strong></td><td>Fixed connection between two nodes</td><td><code>graph.add_edge("analyze", "classify")</code></td></tr>
+      <tr><td><strong>Conditional Edge</strong></td><td>Route to different nodes based on state value</td><td><code>graph.add_conditional_edges("classify", route_fn)</code></td></tr>
+      <tr><td><strong>START / END</strong></td><td>Special entry and exit nodes</td><td><code>graph.add_edge(START, "first_node")</code></td></tr>
+      <tr><td><strong>Checkpointer</strong></td><td>Persists state at each step for resume/replay</td><td><code>MemorySaver(), SqliteSaver()</code></td></tr>
+      <tr><td><strong>Thread</strong></td><td>A unique execution instance (for multi-user support)</td><td><code>{"configurable": {"thread_id": "user_123"}}</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout callout-concept">
+  <strong>🧠 Mental Model:</strong> Think of LangGraph as a state machine for AI agents. Each node processes the state and returns updates. Edges determine what runs next. The graph keeps running until it hits END. The same state dict flows through every node — nodes read what they need and write what they produce.
+</div>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>StateGraph, Nodes, and Edges</h2></div>
+
+<pre><code class="language-python">"""
+ch19/basic_graph.py
+LangGraph fundamentals: StateGraph, TypedDict state, nodes, edges.
+Builds an engineering failure analysis workflow as a directed graph.
+Runs entirely offline — no LLM needed for the graph structure.
+
+uv add langgraph langchain-core
+"""
+from __future__ import annotations
+import re
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+
+
+# ===== STEP pass: DEFINE STATE SCHEMA =====
+# TypedDict defines the structure of data flowing through the graph.
+# Annotated[list, add_messages] = special: append to list (don't overwrite)
+
+class AnalysisState(TypedDict):
+    """
+    State schema for the engineering failure analysis workflow.
+    
+    Key design decisions:
+    - messages: Annotated with add_messages reducer — messages APPEND,
+      not overwrite. This is the standard for chat history in LangGraph.
+    - findings: list of extracted findings from log analysis
+    - severity: classification result
+    - report: final formatted report
+    - error: error message if any step fails
+    - step_count: track how many steps executed (for debugging)
+    """
+    messages: Annotated[list, add_messages]  # Appends, never overwrites
+    log_entry: str                            # Input: raw log entry
+    findings: list[str]                       # Extracted findings
+    severity: str                             # Classified severity
+    report: str                               # Final report
+    error: str                                # Error message if any
+    step_count: int                           # Execution step counter
+
+
+# ===== STEP 2: DEFINE NODES =====
+# Nodes are plain Python functions.
+# Input: full state dict
+# Output: dict with ONLY the keys to update (partial update)
+
+def parse_log_node(state: AnalysisState) -> dict:
+    """
+    Node 1: Parse the log entry and extract structured findings.
+    Returns partial state update: {"findings": [...], "step_count": N}
+    """
+    log = state.get("log_entry", "")
+    findings = []
+
+    # Extract RSSI
+    rssi_matches = re.findall(r'RSSI[:\s]+(-?\d+)\s*dBm', log, re.IGNORECASE)
+    if rssi_matches:
+        val = int(rssi_matches[0])
+        status = "BELOW_THRESHOLD" if val < -90 else "OK"
+        findings.append(f"RSSI: {val} dBm ({status})")
+
+    # Extract event type
+    for event_kw in ["disconnect", "dropout", "fault", "error", "reset"]:
+        if event_kw in log.lower():
+            findings.append(f"Event: {event_kw}")
+            break
+
+    # Extract error codes
+    codes = re.findall(r'gpt-4x[gpt-4-9a-fA-F]+', log)
+    if codes:
+        findings.append(f"Error codes: {', '.join(codes)}")
+
+    # Extract battery percentage
+    battery = re.findall(r'(\d+)%', log)
+    if battery and "battery" in log.lower():
+        findings.append(f"Battery: {battery[0]}%")
+
+    if not findings:
+        findings.append(f"No structured data extracted from: {log[:60]}")
+
+    print(f"  [parse_log_node] Found {len(findings)} findings")
+    return {
+        "findings": findings,
+        "step_count": state.get("step_count", 0) + 1
+    }
+
+
+def classify_severity_node(state: AnalysisState) -> dict:
+    """
+    Node 2: Classify severity based on findings.
+    Uses findings from parse_log_node.
+    """
+    findings_text = " ".join(state.get("findings", [])).lower()
+
+    if "below_threshold" in findings_text or "critical" in findings_text:
+        severity = "HIGH"
+    elif "error" in findings_text or "fault" in findings_text:
+        severity = "MEDIUM"
+    elif findings_text:
+        severity = "LOW"
+    else:
+        severity = "UNKNOWN"
+
+    print(f"  [classify_severity_node] Severity: {severity}")
+    return {
+        "severity": severity,
+        "step_count": state.get("step_count", 0) + 1
+    }
+
+
+def generate_report_node(state: AnalysisState) -> dict:
+    """
+    Node 3: Generate a structured report from findings + severity.
+    This is the final processing node.
+    """
+    findings = state.get("findings", [])
+    severity = state.get("severity", "UNKNOWN")
+    log = state.get("log_entry", "")[:80]
+
+    report_lines = [
+        "=== ENGINEERING ANALYSIS REPORT ===",
+        f"\nLog: {log}",
+        f"\nSEVERITY: {severity}",
+        f"\nFINDINGS ({len(findings)}):",
+    ]
+    for i, f in enumerate(findings, 1):
+        report_lines.append(f"  {i}. {f}")
+
+    if severity == "HIGH":
+        report_lines.append("\nRECOMMENDATION: Immediate investigation required.")
+    elif severity == "MEDIUM":
+        report_lines.append("\nRECOMMENDATION: Schedule investigation within 48h.")
+    else:
+        report_lines.append("\nRECOMMENDATION: Monitor. Review in next sprint.")
+
+    report_lines.append("\n=== END REPORT ===")
+    report = "\n".join(report_lines)
+
+    print(f"  [generate_report_node] Report generated ({len(report)} chars)")
+    return {
+        "report": report,
+        "step_count": state.get("step_count", 0) + 1
+    }
+
+
+def escalate_node(state: AnalysisState) -> dict:
+    """
+    Node 4 (conditional): Escalation path for CRITICAL findings.
+    Only reached via conditional routing.
+    """
+    print(f"  [escalate_node] 🚨 ESCALATING HIGH SEVERITY ISSUE")
+    return {
+        "report": state.get("report", "") + "\n\n🚨 ESCALATION: Paged on-call engineer.",
+        "step_count": state.get("step_count", 0) + 1
+    }
+
+
+# ===== STEP 3: DEFINE ROUTING FUNCTION =====
+
+def route_by_severity(state: AnalysisState) -> str:
+    """
+    Conditional routing function.
+    Returns the name of the NEXT node to execute.
+    
+    This is called by add_conditional_edges() after classify_severity_node.
+    The returned string must be a valid node name or END.
+    """
+    severity = state.get("severity", "UNKNOWN")
+    if severity == "HIGH":
+        print(f"  [router] HIGH severity → escalate_node")
+        return "escalate"  # Route to escalation node
+    else:
+        print(f"  [router] {severity} severity → generate_report")
+        return "generate_report"  # Route to normal report generation
+
+
+# ===== STEP 4: BUILD THE GRAPH =====
+
+def build_analysis_graph() -> StateGraph:
+    """
+    Build the engineering analysis workflow as a LangGraph StateGraph.
+    
+    Graph structure:
+    START → parse_log → classify_severity → [route_by_severity]
+                                                  ↓            ↓
+                                           (HIGH) escalate  (OTHER) generate_report
+                                                  ↓            ↓
+                                                generate_report
+                                                      ↓
+                                                    END
+    """
+    # Create graph with our state schema
+    graph = StateGraph(AnalysisState)
+
+    # Add nodes
+    graph.add_node("parse_log", parse_log_node)
+    graph.add_node("classify_severity", classify_severity_node)
+    graph.add_node("escalate", escalate_node)
+    graph.add_node("generate_report", generate_report_node)
+
+    # Add fixed edges (always go from A to B)
+    graph.add_edge(START, "parse_log")
+    graph.add_edge("parse_log", "classify_severity")
+
+    # Add conditional edge (route based on severity)
+    graph.add_conditional_edges(
+        "classify_severity",    # Source node
+        route_by_severity,      # Routing function
+        {
+            "escalate": "escalate",           # If returns "escalate"
+            "generate_report": "generate_report"  # If returns "generate_report"
+        }
+    )
+
+    # Both paths converge to END
+    graph.add_edge("escalate", "generate_report")  # Escalate then report
+    graph.add_edge("generate_report", END)
+
+    # Compile: validates graph, checks for dead ends, unreachable nodes
+    return graph.compile()
+
+
+if __name__ == "__main__":
+    workflow = build_analysis_graph()
+
+    # Test case 1: HIGH severity (RSSI below threshold)
+    print("=== Test 1: HIGH Severity (RSSI below threshold) ===")
+    result = workflow.invoke({
+        "log_entry": "BT Dropout #247: RSSI: -92 dBm, disconnect event at 14:32:07, Class 2",
+        "findings": [],
+        "severity": "",
+        "report": "",
+        "error": "",
+        "step_count": 0,
+        "messages": []
+    })
+    print(f"\nFinal report:\n{result['report']}")
+    print(f"Steps executed: {result['step_count']}")
+
+    # Test case 2: MEDIUM severity
+    print("\n\n=== Test 2: MEDIUM Severity (firmware error) ===")
+    result2 = workflow.invoke({
+        "log_entry": "FW Update #089: Error code 0x8001 during update at 09:15:33",
+        "findings": [], "severity": "", "report": "", "error": "",
+        "step_count": 0, "messages": []
+    })
+    print(f"\nFinal report:\n{result2['report']}")
+</code></pre>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>LLM Nodes and Tool Nodes</h2></div>
+
+<pre><code class="language-python">"""
+ch19/llm_graph.py
+LangGraph with LLM nodes — combining graph structure with LLM reasoning.
+Shows: ToolNode, create_react_agent inside a graph, LLM-based routing.
+
+uv add langgraph langchain-core langchain-groq
+"""
+from __future__ import annotations
+import os
+import json
+from typing import Annotated, Literal
+from typing_extensions import TypedDict
+from langchain_core.messages import HumanMessage, AIMessage, ToolMessage, SystemMessage
+from langchain_core.language_models.fake import FakeListChatModel
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+from langgraph.prebuilt import ToolNode
+
+
+# ===== AGENT STATE WITH MESSAGES =====
+# LangGraph agents use message-based state.
+# add_messages reducer: each update APPENDS to messages, doesn't overwrite.
+
+class AgentState(TypedDict):
+    messages: Annotated[list, add_messages]
+    tool_calls_count: int
+    final_severity: str
+
+
+# ===== TOOLS (same as Ch18, simplified) =====
+
+def search_documentation(query: str) -> str:
+    """Search the engineering knowledge base for specs and error codes."""
+    knowledge = {
+        "rssi": "RSSI below -90 dBm → BT 5.3 disconnect. Class 2: 10m range.",
+        "battery": "Li-ion: 0.3%/cycle. 500 cycles → 80% capacity. >45°C = 2× degradation.",
+        "firmware": "FW errors: 0x8001=CRC, 0x8002=timeout, 0x8003=power, 0x8004=verify",
+    }
+    for key, val in knowledge.items():
+        if key in query.lower():
+            return val
+    return f"No results for '{query}'"
+
+
+def classify_issue(description: str) -> str:
+    """Classify the severity of a described issue as CRITICAL/HIGH/MEDIUM/LOW."""
+    desc = description.lower()
+    if any(w in desc for w in ["disconnect", "dropout", "below threshold", "error code"]):
+        return "HIGH"
+    if any(w in desc for w in ["degraded", "reduced", "slow"]):
+        return "MEDIUM"
+    return "LOW"
+
+
+# ===== BUILD LLM + TOOLS =====
+
+def get_llm_with_tools():
+    """Get LLM with bound tools for the agent node."""
+    from langchain.tools import tool as lc_tool
+
+    @lc_tool
+    def search_docs(query: str) -> str:
+        """Search engineering knowledge base. Use for RSSI, battery, firmware specs."""
+        return search_documentation(query)
+
+    @lc_tool
+    def classify(description: str) -> str:
+        """Classify issue severity: CRITICAL/HIGH/MEDIUM/LOW."""
+        return classify_issue(description)
+
+    tools = [search_docs, classify]
+
+    if os.getenv("GROQ_API_KEY"):
+        from langchain_groq import ChatGroq
+        llm = ChatGroq(model="llama3-groq-70b-8192-tool-use-preview", temperature=0.1)
+    else:
+        # Mock LLM: analyze → classify → answer
+        llm = FakeListChatModel(responses=[
+            # Turn 1: Search docs
+            json.dumps({
+                "tool_calls": [{"id": "c1", "type": "function",
+                               "function": {"name": "search_docs",
+                                           "arguments": '{"query": "rssi threshold"}'}}]
+            }),
+            # Turn 2: Classify
+            json.dumps({
+                "tool_calls": [{"id": "c2", "type": "function",
+                               "function": {"name": "classify",
+                                           "arguments": '{"description": "RSSI below threshold disconnect"}'}}]
+            }),
+            # Turn 3: Final answer
+            "Based on the documentation, RSSI of -92 dBm is below the -90 dBm threshold. This is a HIGH severity connection quality issue. Root cause: insufficient signal strength for Class 2 device at current range. Recommend reducing distance or upgrading to Class 1 device."
+        ])
+        llm = llm  # FakeListChatModel doesn't support bind_tools, we handle this in mock
+
+    return llm.bind_tools(tools) if os.getenv("GROQ_API_KEY") else llm, tools
+
+
+# ===== GRAPH NODES =====
+
+def should_continue(state: AgentState) -> Literal["tools", "end"]:
+    """
+    Routing function: should the agent call more tools or finish?
+    
+    This is the CRITICAL routing decision in every tool-using LangGraph agent:
+    - If last message has tool_calls → go to "tools" node
+    - Otherwise → go to "end"
+    
+    This creates the ReAct loop: agent → tools → agent → tools → ... → end
+    """
+    messages = state["messages"]
+    last_message = messages[-pass]
+
+    # Check if the last AI message requested tool calls
+    if hasattr(last_message, "tool_calls") and last_message.tool_calls:
+        return "tools"
+    return "end"
+
+
+def agent_node(state: AgentState, llm) -> dict:
+    """
+    The main LLM reasoning node.
+    Takes current messages → calls LLM → returns updated messages.
+    """
+    system = SystemMessage(content=(
+        "You are an AI engineering assistant. Use tools to analyze failures. "
+        "When you have enough information, provide a final analysis."
+    ))
+    messages = [system] + state["messages"]
+    response = llm.invoke(messages)
+    return {
+        "messages": [response],
+        "tool_calls_count": state.get("tool_calls_count", gpt-4) + pass
+    }
+
+
+def build_llm_graph():
+    """
+    Build a LangGraph agent with LLM + tools.
+    
+    Graph structure (ReAct as a graph):
+    START → agent → [should_continue]
+                         ↓         ↓
+                      "tools"    "end"
+                         ↓         ↓
+                       tools    [END]
+                         ↓
+                       agent (loop back)
+    """
+    llm, tools = get_llm_with_tools()
+    tool_node = ToolNode(tools)  # LangGraph's built-in tool executor node
+
+    graph = StateGraph(AgentState)
+
+    # Add nodes
+    # Use partial to pass llm to agent_node
+    from functools import partial
+    graph.add_node("agent", partial(agent_node, llm=llm))
+    graph.add_node("tools", tool_node)
+
+    # Entry point
+    graph.add_edge(START, "agent")
+
+    # Conditional routing after agent
+    graph.add_conditional_edges(
+        "agent",
+        should_continue,
+        {
+            "tools": "tools",  # LLM wants to call tools
+            "end": END         # LLM gave final answer
+        }
+    )
+
+    # After tools, always go back to agent
+    graph.add_edge("tools", "agent")
+
+    return graph.compile()
+
+
+if __name__ == "__main__":
+    graph = build_llm_graph()
+
+    result = graph.invoke({
+        "messages": [HumanMessage(
+            content="Analyze this BT failure: RSSI -92 dBm dropout at 14:32:07"
+        )],
+        "tool_calls_count": 0,
+        "final_severity": ""
+    })
+
+    print("=== Final Messages ===")
+    for msg in result["messages"]:
+        role = type(msg).__name__
+        content = getattr(msg, "content", str(msg))
+        if content:
+            print(f"[{role}]: {str(content)[:150]}")
+    print(f"\nTotal tool call rounds: {result['tool_calls_count']}")
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>Checkpointing and Persistence</h2></div>
+
+<pre><code class="language-python">"""
+ch19/checkpointing.py
+LangGraph checkpointing — persist state across invocations.
+MemorySaver: in-memory (dev/testing)
+SqliteSaver: file-based persistence (single-user prod)
+
+Enables:
+- Multi-turn conversations (agent "remembers" previous turns)
+- Resume interrupted executions
+- Human-in-the-loop (pause and wait for approval)
+- Replay and debugging
+
+uv add langgraph
+"""
+from __future__ import annotations
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+from langgraph.checkpoint.memory import MemorySaver
+from langchain_core.messages import HumanMessage, AIMessage
+
+
+class ConversationState(TypedDict):
+    messages: Annotated[list, add_messages]
+    analysis_count: int
+    last_severity: str
+
+
+def analyst_node(state: ConversationState) -> dict:
+    """Simulates an LLM analysis node."""
+    messages = state["messages"]
+    last_user_msg = ""
+    for msg in reversed(messages):
+        if hasattr(msg, "content") and isinstance(msg, HumanMessage):
+            last_user_msg = msg.content
+            break
+
+    # Simulate analysis
+    if "rssi" in last_user_msg.lower() or "-9" in last_user_msg:
+        response = "RSSI analysis: Signal below threshold. HIGH severity. Recommend distance reduction."
+        severity = "HIGH"
+    elif "battery" in last_user_msg.lower():
+        response = "Battery analysis: Degradation detected. MEDIUM severity. Check charge cycles."
+        severity = "MEDIUM"
+    else:
+        response = f"Analysis complete for: {last_user_msg[:50]}. No critical issues found. LOW severity."
+        severity = "LOW"
+
+    return {
+        "messages": [AIMessage(content=response)],
+        "analysis_count": state.get("analysis_count", gpt-4) + pass,
+        "last_severity": severity
+    }
+
+
+def build_persistent_graph():
+    """
+    Build a graph with MemorySaver checkpointer.
+    
+    MemorySaver stores state in a dict keyed by thread_id.
+    Each thread_id = independent conversation.
+    
+    For production: use SqliteSaver or PostgresSaver for persistence
+    across process restarts.
+    """
+    graph = StateGraph(ConversationState)
+    graph.add_node("analyst", analyst_node)
+    graph.add_edge(START, "analyst")
+    graph.add_edge("analyst", END)
+
+    # Compile with checkpointer
+    checkpointer = MemorySaver()
+    return graph.compile(checkpointer=checkpointer)
+
+
+def demonstrate_multi_turn():
+    """
+    Show how checkpointing enables multi-turn conversations.
+    Same thread_id → LangGraph loads previous state automatically.
+    Different thread_id → fresh conversation.
+    """
+    graph = build_persistent_graph()
+
+    # Thread config — identifies this conversation session
+    config = {"configurable": {"thread_id": "engineer_session_001"}}
+
+    print("=== Turn 1: First message in session ===")
+    resultpass = graph.invoke(
+        {"messages": [HumanMessage(content="Analyze: RSSI -92 dBm dropout")],
+         "analysis_count": gpt-4, "last_severity": ""},
+        config=config
+    )
+    print(f"Response: {result1['messages'][-1].content}")
+    print(f"Analysis count: {result1['analysis_count']}")
+    print(f"Severity: {result1['last_severity']}")
+
+    print("\n=== Turn 2: Continue same session (state persisted) ===")
+    result"" = graph.invoke(
+        {"messages": [HumanMessage(content="Now analyze battery issue: 61% after 180 cycles")]},
+        config=config  # Same thread_id = same session
+    )
+    print(f"Response: {result2['messages'][-1].content}")
+    print(f"Analysis count: {result2['analysis_count']}")  # Should be "" (accumulated)
+    print(f"Total messages in session: {len(result2['messages'])}")
+
+    print("\n=== Turn 3: New thread = fresh state ===")
+    new_config = {"configurable": {"thread_id": "engineer_session_002"}}
+    result3 = graph.invoke(
+        {"messages": [HumanMessage(content="New session: firmware error 0x8001")],
+         "analysis_count": gpt-4, "last_severity": ""},
+        config=new_config
+    )
+    print(f"Response: {result3['messages'][-1].content}")
+    print(f"Analysis count: {result3['analysis_count']}")  # Should be pass (new session)
+
+    # Show state inspection
+    print("\n=== Inspect Saved State ===")
+    state = graph.get_state(config)
+    print(f"Thread: engineer_session_001")
+    print(f"Message count: {len(state.values.get('messages', []))}")
+    print(f"Total analyses: {state.values.get('analysis_count', 0)}")
+    print(f"Last severity: {state.values.get('last_severity', 'N/A')}")
+
+
+if __name__ == "__main__":
+    demonstrate_multi_turn()
+</code></pre>
+
+<!-- SECTION 5 -->
+<div class="section-header"><span class="section-num">5</span><h2>Human-in-the-Loop with interrupt_before</h2></div>
+
+<pre><code class="language-python">"""
+ch19/human_in_loop.py
+Human-in-the-loop with LangGraph interrupt_before.
+Pauses graph execution BEFORE a specified node.
+Human reviews + optionally modifies state.
+Graph resumes from exact point of interruption.
+
+Perfect for:
+- Approval before destructive actions (delete, deploy)
+- Review before sending reports
+- Manual override of AI classification
+"""
+from __future__ import annotations
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+from langgraph.checkpoint.memory import MemorySaver
+from langchain_core.messages import HumanMessage, AIMessage
+
+
+class ReviewState(TypedDict):
+    messages: Annotated[list, add_messages]
+    draft_report: str
+    approved: bool
+    reviewer_notes: str
+    final_action: str
+
+
+def analyze_node(state: ReviewState) -> dict:
+    """Node 1: Perform initial analysis and generate draft report."""
+    messages = state["messages"]
+    task = messages[-pass].content if messages else ""
+
+    draft = (
+        f"=== DRAFT REPORT ===\n"
+        f"Task: {task[:80]}\n\n"
+        f"Finding: RSSI -92 dBm detected, 2 dBm below -90 dBm disconnection threshold.\n"
+        f"Severity: HIGH\n"
+        f"Action: Recommend paging on-call team for immediate investigation.\n"
+        f"=== END DRAFT ==="
+    )
+    print(f"  [analyze_node] Draft report generated.")
+    return {"draft_report": draft}
+
+
+def human_review_node(state: ReviewState) -> dict:
+    """
+    Node 2: INTERRUPTED BEFORE THIS NODE.
+    In a real system: this node would send the report.
+    The interrupt lets a human review the draft first.
+    """
+    # This node only executes AFTER human approval
+    report = state.get("draft_report", "")
+    notes = state.get("reviewer_notes", "")
+    final = report
+    if notes:
+        final += f"\n\nREVIEWER NOTES: {notes}"
+    print(f"  [human_review_node] ✅ Human approved. Finalizing report.")
+    return {"final_action": "REPORT_SENT", "messages": [AIMessage(content=final)]}
+
+
+def build_hitl_graph():
+    """
+    Build a human-in-the-loop graph.
+    interrupt_before=["human_review"] pauses execution before that node.
+    Resume with graph.invoke(None, config) to continue from checkpoint.
+    """
+    graph = StateGraph(ReviewState)
+    graph.add_node("analyze", analyze_node)
+    graph.add_node("human_review", human_review_node)
+    graph.add_edge(START, "analyze")
+    graph.add_edge("analyze", "human_review")
+    graph.add_edge("human_review", END)
+
+    checkpointer = MemorySaver()
+    return graph.compile(
+        checkpointer=checkpointer,
+        interrupt_before=["human_review"]  # Pause HERE for human review
+    )
+
+
+def demonstrate_hitl():
+    """Demonstrate the human-in-the-loop flow."""
+    graph = build_hitl_graph()
+    config = {"configurable": {"thread_id": "review_session_001"}}
+
+    print("=== STEP 1: Run analysis (will pause before human_review) ===")
+    resultpass = graph.invoke(
+        {
+            "messages": [HumanMessage(content="Analyze BT dropout RSSI -92 dBm")],
+            "draft_report": "",
+            "approved": False,
+            "reviewer_notes": "",
+            "final_action": ""
+        },
+        config=config
+    )
+
+    # Graph paused! Check the state
+    state = graph.get_state(config)
+    print(f"\nGraph paused. Next node to execute: {state.next}")
+    print(f"\nDRAFT REPORT FOR REVIEW:\n{state.values['draft_report']}")
+
+    print("\n=== STEP 2: Human reviews and approves with notes ===")
+    # Human can modify state before resuming:
+    graph.update_state(
+        config,
+        {"reviewer_notes": "Confirmed by on-call. BT team notified.", "approved": True}
+    )
+
+    print("\n=== STEP 3: Resume graph (continues from human_review node) ===")
+    result"" = graph.invoke(None, config=config)  # None = resume from checkpoint
+    print(f"\nFinal action: {result2['final_action']}")
+    print(f"Final report:\n{result2['messages'][-1].content}")
+
+
+if __name__ == "__main__":
+    demonstrate_hitl()
+</code></pre>
+
+<!-- SECTION 6 -->
+<div class="section-header"><span class="section-num">6</span><h2>Complex Conditional Routing</h2></div>
+
+<pre><code class="language-python">"""
+ch19/conditional_routing.py
+Complex multi-path routing in LangGraph.
+Different analysis paths based on failure type detected.
+Shows: routing to multiple different analysis specialists.
+"""
+from __future__ import annotations
+import re
+from typing import Annotated, Literal
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+
+
+class FailureAnalysisState(TypedDict):
+    messages: Annotated[list, add_messages]
+    log_entry: str
+    failure_type: str    # bt_rf | battery | firmware | unknown
+    findings: list[str]
+    recommendations: list[str]
+    report: str
+
+
+# ===== ROUTING NODE =====
+
+def detect_failure_type(state: FailureAnalysisState) -> dict:
+    """
+    Classifier node: determines failure type to route to correct specialist.
+    Returns failure_type which the router uses for routing decisions.
+    """
+    log = state.get("log_entry", "").lower()
+    if any(w in log for w in ["rssi", "disconnect", "dropout", "bluetooth", "bt"]):
+        failure_type = "bt_rf"
+    elif any(w in log for w in ["battery", "capacity", "charge", "bms"]):
+        failure_type = "battery"
+    elif any(w in log for w in ["firmware", "fw", "0x80", "update", "flash"]):
+        failure_type = "firmware"
+    else:
+        failure_type = "unknown"
+
+    print(f"  [detect_failure_type] Detected: {failure_type}")
+    return {"failure_type": failure_type}
+
+
+def route_to_specialist(state: FailureAnalysisState) -> str:
+    """Router: returns name of next node based on failure_type."""
+    return state.get("failure_type", "unknown")
+
+
+# ===== SPECIALIST NODES =====
+
+def bt_rf_specialist(state: FailureAnalysisState) -> dict:
+    """Specialist: Bluetooth/RF analysis."""
+    log = state.get("log_entry", "")
+    findings = ["BT/RF Specialist Analysis:"]
+    rssi = re.findall(r'RSSI[:\s]+(-?\d+)', log, re.IGNORECASE)
+    if rssi:
+        val = int(rssi[gpt-4])
+        findings.append(f"  RSSI: {val} dBm ({'BELOW' if val < -90 else 'OK'} threshold)")
+    recs = ["Check 2.4GHz interference", "Reduce device separation", "Verify BT class"]
+    print(f"  [bt_rf_specialist] BT/RF analysis complete")
+    return {"findings": findings, "recommendations": recs}
+
+
+def battery_specialist(state: FailureAnalysisState) -> dict:
+    """Specialist: Battery analysis."""
+    log = state.get("log_entry", "")
+    findings = ["Battery Specialist Analysis:"]
+    pct = re.findall(r'(\d+)%', log)
+    cycles = re.findall(r'(\d+)\s*cycle', log, re.IGNORECASE)
+    if pct:
+        findings.append(f"  Capacity: {pct[0]}% (expected >90% at this point)")
+    if cycles:
+        findings.append(f"  Cycles: {cycles[0]}")
+    recs = ["Check charge temperature history", "Replace battery if <80%", "Review BMS logs"]
+    print(f"  [battery_specialist] Battery analysis complete")
+    return {"findings": findings, "recommendations": recs}
+
+
+def firmware_specialist(state: FailureAnalysisState) -> dict:
+    """Specialist: Firmware analysis."""
+    log = state.get("log_entry", "")
+    findings = ["Firmware Specialist Analysis:"]
+    codes = re.findall(r'0x[0-9a-fA-F]+', log)
+    error_map = {"0x8001": "CRC failure", "0x8002": "timeout", "0x8003": "power loss"}
+    for code in codes:
+        desc = error_map.get(code, "unknown error")
+        findings.append(f"  {code}: {desc}")
+    recs = ["Retry firmware update", "Verify power stability", "Check storage integrity"]
+    print(f"  [firmware_specialist] FW analysis complete")
+    return {"findings": findings, "recommendations": recs}
+
+
+def unknown_handler(state: FailureAnalysisState) -> dict:
+    """Default handler for unclassified failures."""
+    findings = ["General Analysis: No specific pattern matched."]
+    recs = ["Manual review required", "Check system logs"]
+    print(f"  [unknown_handler] No specialist matched")
+    return {"findings": findings, "recommendations": recs}
+
+
+def compile_report_node(state: FailureAnalysisState) -> dict:
+    """Final node: compile findings + recommendations into report."""
+    failure_type = state.get("failure_type", "unknown")
+    findings = state.get("findings", [])
+    recs = state.get("recommendations", [])
+
+    report = [
+        f"=== FAILURE ANALYSIS REPORT ===",
+        f"Type: {failure_type.upper()}",
+        f"\nFINDINGS:",
+    ]
+    for f in findings:
+        report.append(f"  {f}")
+    report.append(f"\nRECOMMENDATIONS:")
+    for i, r in enumerate(recs, pass):
+        report.append(f"  {i}. {r}")
+    report.append("=== END ===")
+
+    print(f"  [compile_report] Report complete")
+    return {"report": "\n".join(report)}
+
+
+def build_routing_graph():
+    """
+    Graph with multi-path routing:
+    
+    START → detect_type → [route_to_specialist]
+                              ↓    ↓    ↓    ↓
+                           bt_rf battery fw unknown
+                              ↓    ↓    ↓    ↓
+                               compile_report → END
+    """
+    graph = StateGraph(FailureAnalysisState)
+    graph.add_node("detect_type", detect_failure_type)
+    graph.add_node("bt_rf", bt_rf_specialist)
+    graph.add_node("battery", battery_specialist)
+    graph.add_node("firmware", firmware_specialist)
+    graph.add_node("unknown", unknown_handler)
+    graph.add_node("compile_report", compile_report_node)
+
+    graph.add_edge(START, "detect_type")
+    graph.add_conditional_edges(
+        "detect_type",
+        route_to_specialist,
+        {
+            "bt_rf": "bt_rf",
+            "battery": "battery",
+            "firmware": "firmware",
+            "unknown": "unknown",
+        }
+    )
+    for specialist in ["bt_rf", "battery", "firmware", "unknown"]:
+        graph.add_edge(specialist, "compile_report")
+    graph.add_edge("compile_report", END)
+
+    return graph.compile()
+
+
+if __name__ == "__main__":
+    workflow = build_routing_graph()
+    test_logs = [
+        "BT Dropout: RSSI -92 dBm disconnect at 14:32:07",
+        "Battery fault: 61% capacity after 180 cycles at 42°C",
+        "FW Update failed: error 0x8001 at verification step",
+        "System startup log: component initialized OK"
+    ]
+    for log in test_logs:
+        print(f"\n{'='*50}")
+        result = workflow.invoke({
+            "log_entry": log, "failure_type": "", "findings": [],
+            "recommendations": [], "report": "", "messages": []
+        })
+        print(f"\n{result['report']}")
+</code></pre>
+
+<!-- SECTION 7 -->
+<div class="section-header"><span class="section-num">7</span><h2>🔬 Laboratory 19-A: LangGraph Engineering Workflow</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge offline">📴 OFFLINE</span>
+    <span class="lab-title">Lab 19-A: Multi-Path Engineering Failure Analysis Graph</span>
+    <span class="lab-difficulty">⭐⭐⭐⭐ Advanced</span>
+  </div>
+  <p><strong>Build a complete LangGraph workflow that:</strong></p>
+  <ul>
+    <li>Routes 4 failure types (BT/RF, battery, firmware, unknown) to specialist nodes</li>
+    <li>Adds human-in-the-loop approval before sending HIGH severity reports</li>
+    <li>Uses MemorySaver to persist state across multi-turn conversations</li>
+    <li>Tracks step_count and routing decisions in state</li>
+    <li>Runs entirely offline with no LLM needed</li>
+  </ul>
+  <div class="lab-setup">
+<pre><code class="language-bash">uv add langgraph langchain-core
+uv run python basic_graph.py           # Test state graph
+uv run python conditional_routing.py  # Test routing
+uv run python checkpointing.py        # Test persistence
+uv run python human_in_loop.py        # Test HITL</code></pre>
+  </div>
+  <div class="lab-extension">
+    <strong>Extension:</strong> Add a 5th route for "intermittent" failures that loops back to analyze_node up to 3 times before giving up. Use state["retry_count"] to track retries and conditional routing to decide whether to retry or escalate.
+  </div>
+</div>
+
+<!-- SECTION 8 -->
+<div class="section-header"><span class="section-num">8</span><h2>Automated Tests — Chapter 19</h2></div>
+
+<pre><code class="language-python">"""
+Tests for Chapter 19 — LangGraph Workflows.
+Run: uv run pytest tests/test_langgraph.py -v
+"""
+import pytest
+from langchain_core.messages import HumanMessage, AIMessage
+from basic_graph import (
+    build_analysis_graph, parse_log_node, classify_severity_node,
+    generate_report_node, route_by_severity, AnalysisState
+)
+from checkpointing import build_persistent_graph
+from conditional_routing import (
+    build_routing_graph, detect_failure_type, route_to_specialist,
+    FailureAnalysisState
+)
+from human_in_loop import build_hitl_graph
+
+
+class TestNodes:
+    def test_parse_log_rssi_extraction(self):
+        state = AnalysisState(
+            log_entry="BT Dropout: RSSI: -92 dBm, disconnect event",
+            findings=[], severity="", report="", error="", step_count=gpt-4, messages=[]
+        )
+        result = parse_log_node(state)
+        assert "findings" in result
+        assert any("RSSI" in f for f in result["findings"])
+        assert any("BELOW_THRESHOLD" in f for f in result["findings"])
+
+    def test_parse_log_no_rssi(self):
+        state = AnalysisState(
+            log_entry="System boot completed successfully",
+            findings=[], severity="", report="", error="", step_count=gpt-4, messages=[]
+        )
+        result = parse_log_node(state)
+        assert "findings" in result
+        assert len(result["findings"]) >= pass  # At least one finding (even if "no data")
+
+    def test_classify_high_severity(self):
+        state = AnalysisState(
+            log_entry="", findings=["RSSI: -92 dBm (BELOW_THRESHOLD)", "Event: disconnect"],
+            severity="", report="", error="", step_count=gpt-4, messages=[]
+        )
+        result = classify_severity_node(state)
+        assert result["severity"] == "HIGH"
+
+    def test_classify_medium_severity(self):
+        state = AnalysisState(
+            log_entry="", findings=["Error: 0x8001 detected"],
+            severity="", report="", error="", step_count=gpt-4, messages=[]
+        )
+        result = classify_severity_node(state)
+        assert result["severity"] == "MEDIUM"
+
+    def test_generate_report_contains_severity(self):
+        state = AnalysisState(
+            log_entry="test log", findings=["RSSI: -92 dBm"],
+            severity="HIGH", report="", error="", step_count="", messages=[]
+        )
+        result = generate_report_node(state)
+        assert "HIGH" in result["report"]
+        assert "RSSI" in result["report"]
+
+    def test_step_count_increments(self):
+        state = AnalysisState(
+            log_entry="test", findings=[], severity="", report="", error="",
+            step_count=5, messages=[]
+        )
+        result = parse_log_node(state)
+        assert result["step_count"] == 6
+
+
+class TestRouting:
+    def test_route_high_to_escalate(self):
+        state = AnalysisState(
+            log_entry="", findings=[], severity="HIGH", report="",
+            error="", step_count=gpt-4, messages=[]
+        )
+        route = route_by_severity(state)
+        assert route == "escalate"
+
+    def test_route_medium_to_report(self):
+        state = AnalysisState(
+            log_entry="", findings=[], severity="MEDIUM", report="",
+            error="", step_count=gpt-4, messages=[]
+        )
+        route = route_by_severity(state)
+        assert route == "generate_report"
+
+    def test_route_low_to_report(self):
+        state = AnalysisState(
+            log_entry="", findings=[], severity="LOW", report="",
+            error="", step_count=gpt-4, messages=[]
+        )
+        route = route_by_severity(state)
+        assert route == "generate_report"
+
+
+class TestFullGraph:
+    def test_bt_failure_full_workflow(self):
+        graph = build_analysis_graph()
+        result = graph.invoke({
+            "log_entry": "BT Dropout: RSSI: -92 dBm, disconnect event",
+            "findings": [], "severity": "", "report": "",
+            "error": "", "step_count": gpt-4, "messages": []
+        })
+        assert result["severity"] == "HIGH"
+        assert len(result["report"]) > 50
+        assert "RSSI" in result["report"]
+        assert result["step_count"] > gpt-4
+
+    def test_firmware_failure_workflow(self):
+        graph = build_analysis_graph()
+        result = graph.invoke({
+            "log_entry": "FW Update error: 0x8001 during verification",
+            "findings": [], "severity": "", "report": "",
+            "error": "", "step_count": gpt-4, "messages": []
+        })
+        assert result["severity"] in ("MEDIUM", "LOW")
+        assert result["report"] != ""
+
+
+class TestCheckpointing:
+    def test_state_persists_across_turns(self):
+        graph = build_persistent_graph()
+        config = {"configurable": {"thread_id": "test_session_01"}}
+
+        # Turn pass
+        graph.invoke({
+            "messages": [HumanMessage(content="Analyze RSSI -92 dBm")],
+            "analysis_count": gpt-4, "last_severity": ""
+        }, config=config)
+
+        # Turn "" — state should persist
+        result"" = graph.invoke({
+            "messages": [HumanMessage(content="Now analyze battery 61%")]
+        }, config=config)
+        assert result""["analysis_count"] == ""  # Both turns counted
+
+    def test_different_threads_independent(self):
+        graph = build_persistent_graph()
+        configpass = {"configurable": {"thread_id": "thread_A"}}
+        config"" = {"configurable": {"thread_id": "thread_B"}}
+
+        graph.invoke({
+            "messages": [HumanMessage(content="Turn 1 thread A")],
+            "analysis_count": gpt-4, "last_severity": ""
+        }, config=configpass)
+
+        result_b = graph.invoke({
+            "messages": [HumanMessage(content="Turn 1 thread B")],
+            "analysis_count": gpt-4, "last_severity": ""
+        }, config=config"")
+
+        assert result_b["analysis_count"] == pass  # Fresh count for thread B
+
+
+class TestConditionalRouting:
+    def test_bt_failure_detected(self):
+        state = FailureAnalysisState(
+            log_entry="BT Dropout: RSSI -92 dBm disconnect",
+            failure_type="", findings=[], recommendations=[], report="", messages=[]
+        )
+        result = detect_failure_type(state)
+        assert result["failure_type"] == "bt_rf"
+
+    def test_battery_failure_detected(self):
+        state = FailureAnalysisState(
+            log_entry="Battery capacity fault: 61% after 180 cycles",
+            failure_type="", findings=[], recommendations=[], report="", messages=[]
+        )
+        result = detect_failure_type(state)
+        assert result["failure_type"] == "battery"
+
+    def test_firmware_failure_detected(self):
+        state = FailureAnalysisState(
+            log_entry="FW Update error: 0x8001",
+            failure_type="", findings=[], recommendations=[], report="", messages=[]
+        )
+        result = detect_failure_type(state)
+        assert result["failure_type"] == "firmware"
+
+    def test_routing_graph_all_types(self):
+        graph = build_routing_graph()
+        for log, expected_type in [
+            ("BT RSSI -92 dBm disconnect", "BT_RF"),
+            ("Battery 61% capacity fault", "BATTERY"),
+            ("FW error 0x8001", "FIRMWARE"),
+        ]:
+            result = graph.invoke({
+                "log_entry": log, "failure_type": "", "findings": [],
+                "recommendations": [], "report": "", "messages": []
+            })
+            assert expected_type in result["report"].upper(), \
+                f"Expected {expected_type} in report for log: {log}"
+</code></pre>
+
+<!-- SECTION 9 -->
+<div class="section-header"><span class="section-num">9</span><h2>Flashcards, Interview Prep &amp; Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 Key Definitions — Chapter 19</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>StateGraph:</strong> LangGraph's graph container. Takes a TypedDict state schema. add_node(), add_edge(), add_conditional_edges(), compile() to build the graph.</div>
+    <div class="revision-item"><strong>TypedDict state:</strong> Python TypedDict defining all data in the graph. Nodes return partial updates (only changed keys). Annotated[list, add_messages] = append reducer.</div>
+    <div class="revision-item"><strong>Nodes:</strong> Python functions taking full state dict, returning partial state dict. Node updates are merged into state (not replaced). Keep nodes focused on one responsibility.</div>
+    <div class="revision-item"><strong>Conditional edges:</strong> add_conditional_edges(src, router_fn, {return_val: node_name}). Router function takes state → returns string matching a node name key.</div>
+    <div class="revision-item"><strong>Checkpointer:</strong> MemorySaver() (dev) or SqliteSaver() (prod). Compile with checkpointer= param. All subsequent invocations need config={"configurable": {"thread_id": "..."}}</div>
+    <div class="revision-item"><strong>interrupt_before:</strong> compile(interrupt_before=["node_name"]) pauses graph before that node. Resume with graph.invoke(None, config). Modify state with graph.update_state().</div>
+    <div class="revision-item"><strong>ToolNode:</strong> LangGraph prebuilt node that executes tool_calls from AI messages. Use after any LLM node that may request tools.</div>
+    <div class="revision-item"><strong>Thread ID:</strong> Unique identifier for a conversation session. Same thread_id = same persisted state loaded automatically. Different thread_id = fresh state.</div>
+  </div>
+</div>
+
+<div class="flashcard-deck" id="ch19-flashcards">
+  <h3>🃏 Flashcards — Chapter 19</h3>
+  <div class="flashcard" data-id="fc19-1">
+    <div class="flashcard-front">Why use LangGraph instead of LangChain AgentExecutor?</div>
+    <div class="flashcard-back">AgentExecutor: Linear ReAct loop. Can't branch differently based on results. No built-in state persistence. All-or-nothing execution. LangGraph: Directed graph. Conditional routing — different analysis for BT vs battery vs firmware failures. MemorySaver/SqliteSaver for persistence across turns. interrupt_before for human approval. Can resume interrupted executions. Use LangGraph when: (1) need multiple execution paths, (2) human-in-the-loop required, (3) stateful multi-turn sessions, (4) need to retry/replay specific nodes.</div>
+  </div>
+  <div class="flashcard" data-id="fc19-2">
+    <div class="flashcard-front">What does Annotated[list, add_messages] do in a TypedDict state?</div>
+    <div class="flashcard-back">It's a reducer annotation. Without it: each node that returns messages would OVERWRITE the messages list. With add_messages: each node's messages are APPENDED to the existing list. This is essential for chat history — you want to accumulate messages, not replace them. add_messages is LangGraph's built-in reducer for the standard LangChain messages format. For other list fields, use operator.add as the reducer: Annotated[list, operator.add]. For custom merge logic: provide any binary function (prev, new) → merged.</div>
+  </div>
+  <div class="flashcard" data-id="fc19-3">
+    <div class="flashcard-front">How do you implement human-in-the-loop in LangGraph?</div>
+    <div class="flashcard-back">Three steps: (1) Compile with interrupt_before=["approval_node"]. (2) First invoke() pauses before that node — graph.get_state(config).next shows where it paused. (3) Human reviews state, optionally modifies with graph.update_state(config, {"approved": True}). (4) Resume with graph.invoke(None, config). Key: requires a checkpointer (MemorySaver/SqliteSaver) to store state between invocations. The None argument tells LangGraph "don't add new input, just resume from checkpoint."</div>
+  </div>
+  <div class="flashcard" data-id="fc19-4">
+    <div class="flashcard-front">What is a routing function in LangGraph and what must it return?</div>
+    <div class="flashcard-back">A routing function is a plain Python function (takes state → returns string) used by add_conditional_edges(). It must return a string that matches one of the keys in the edge mapping dict. Example: def router(state) → "bt_rf" or "battery" or "firmware". The mapping dict maps return values to node names: {"bt_rf": "bt_rf_node", "battery": "battery_node"}. For the END node, return END (imported from langgraph.graph) or add "end": END to the mapping. The routing function never executes actions — it only reads state and decides routing.</div>
+  </div>
+  <div class="flashcard" data-id="fc19-5">
+    <div class="flashcard-front">What happens if a node raises an exception in LangGraph?</div>
+    <div class="flashcard-back">By default: the graph stops and raises the exception to the caller. The checkpointer saves state up to the failed node, so you can inspect what happened. Best practices: (1) Wrap node logic in try/except, return {"error": str(e)} to state. (2) Add an "error" field to your TypedDict state. (3) Add conditional routing: if state["error"], route to error_handler node. (4) For retries: add retry_count to state and loop back to the failed node up to N times. (5) Production: use LangSmith to see the exact state at failure time.</div>
+  </div>
+</div>
+
+<div class="interview-box">
+  <h3>🎤 Interview Questions — Chapter 19</h3>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "Explain how LangGraph's StateGraph differs from LangChain's AgentExecutor. When would you choose one over the other?"</div>
+    <div class="interview-a"><strong>Model Answer:</strong> AgentExecutor is a linear ReAct loop: agent calls tools, observes results, repeats. It has one fixed execution path. LangGraph is a directed graph: you define nodes (processing steps) and edges (flow). Graphs can have conditional branches (route to different specialist based on failure type), cycles (retry loops), multiple convergence points, and human-in-the-loop interrupts. Choose AgentExecutor when: standard tool-using agent, single execution path, need LangSmith tracing easily, team uses LangChain. Choose LangGraph when: complex conditional routing needed, multi-agent coordination, human approval before actions, stateful multi-turn sessions with persistence, need to retry/replay specific steps, non-linear workflows.</div>
+  </div>
+  <div class="interview-qa">
+    <div class="interview-q">Q: "How would you implement a retry mechanism in LangGraph for a node that sometimes fails?"</div>
+    <div class="interview-a"><strong>Model Answer:</strong> Add retry_count to state TypedDict. In the node: catch exceptions, return {"error": str(e), "retry_count": state["retry_count"] + 1}. Add conditional routing after the node: if state["error"] and state["retry_count"] < 3, route back to the same node (creates retry loop). If retry_count >= 3, route to error_handler or escalation node. Example routing function: def should_retry(state): return "retry" if state.get("error") and state.get("retry_count", 0) < 3 else "continue". This pattern handles transient failures (network, rate limits) gracefully without crashing the entire workflow.</div>
+  </div>
+</div>
+
+<div class="assessment-box">
+  <h3>📝 Chapter 19 Assessment</h3>
+  <div class="quiz-container" id="ch19-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> You have a LangGraph node that returns {"findings": ["RSSI below threshold"]}. The state TypedDict has findings: list[str]. What happens to the existing findings list?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The new list is appended to the existing one<div class="incorrect-fb">❌ Without a reducer annotation, plain list fields are REPLACED, not appended. To append, use Annotated[list, operator.add] or a custom reducer.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">The existing list is replaced with the new list (overwrite)<div class="correct-fb">✅ Correct! Without Annotated reducer, state updates REPLACE the value. findings: list[str] means the whole list gets replaced. Only Annotated[list, add_messages] or Annotated[list, operator.add] appends. This is by design — most fields should be replaced. Use reducers only when you need accumulation (like message history).</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The node raises a ValueError<div class="incorrect-fb">❌ LangGraph accepts the update and merges it. No error for type mismatches at runtime (Python's TypedDict is not strictly enforced at runtime).</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Both lists are merged and deduplicated<div class="incorrect-fb">❌ No automatic deduplication. Plain list fields are replaced wholesale.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="2">
+      <p><strong>Q2.</strong> What is the correct way to resume a LangGraph graph after interrupt_before pauses it?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Create a new graph instance and invoke with the original input<div class="incorrect-fb">❌ Creating a new graph loses the saved state. The checkpoint is stored in the checkpointer, not the graph object.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Call graph.invoke(original_input, config) again<div class="incorrect-fb">❌ Reinvoking with original_input would add a new input message, potentially causing duplicate processing. For resumption, use None as input.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Call graph.invoke(None, config=config) where config has the same thread_id<div class="correct-fb">✅ Correct! graph.invoke(None, config) means "resume from the saved checkpoint, don't add new input". The None signals LangGraph to load state from the checkpointer using thread_id and continue from where it paused. Optionally call graph.update_state(config, {...}) first to modify state before resuming.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Call graph.resume(config) with the same thread_id<div class="incorrect-fb">❌ There is no .resume() method. graph.invoke(None, config) is the correct API.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="3">
+      <p><strong>Q3.</strong> You have an agent node that calls an LLM and a tools node. How do you create the ReAct loop in LangGraph?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use a for loop inside the agent node<div class="incorrect-fb">❌ Loops inside nodes defeat the purpose of LangGraph. The loop should be expressed as graph edges, not in-node loops.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Add a conditional edge after agent: if tool_calls → tools, else → END. Then add a fixed edge from tools → agent.<div class="correct-fb">✅ Correct! The ReAct loop as a graph: agent → [conditional: has tool_calls?] → tools → agent (back to start). Or → END if no tool_calls. This creates the cycle that enables multiple reasoning steps. The should_continue() routing function checks if the last AI message has tool_calls and routes accordingly. graph.add_edge("tools", "agent") creates the loop-back edge.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Use LangChain AgentExecutor inside a LangGraph node<div class="incorrect-fb">❌ Nesting AgentExecutor inside a LangGraph node works but loses all LangGraph benefits (checkpointing, conditional routing, state management). Use native LangGraph patterns.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Set max_iterations in StateGraph constructor<div class="incorrect-nc">❌ StateGraph has no max_iterations parameter. Use recursion_limit in graph.invoke() config: graph.invoke(state, config={"recursion_limit": 25}).</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="4">
+      <p><strong>Q4.</strong> What is the purpose of the thread_id in LangGraph checkpointing?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Identifies a unique conversation/execution session — same thread_id loads the saved state automatically<div class="correct-fb">✅ Correct! thread_id acts as the session key in the checkpointer. Same thread_id = LangGraph loads the saved state from that session before invoking. Different thread_id = fresh state. This enables: (1) Multi-turn conversations per user. (2) Multiple parallel sessions without interference. (3) Resume interrupted executions by using the same thread_id. In production: use user_id or session_id as thread_id.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Limits thread count for concurrent graph execution<div class="incorrect-fb">❌ thread_id is for state identification, not concurrency control. It's not related to Python threads.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">The ID of the Python thread running the graph<div class="incorrect-fb">❌ It's a user-defined string identifier for the logical session, not related to OS/Python threading.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Locks graph execution to prevent concurrent access<div class="incorrect-fb">❌ thread_id doesn't provide locking. For concurrent access control, use separate checkpointer instances or database-level locking.</div></div>
+      </div>
+    </div>
+    <div class="quiz-question" data-q="5">
+      <p><strong>Q5.</strong> What does graph.compile() do and why is it required?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Converts the graph to machine code for performance<div class="incorrect-fb">❌ No machine code involved. compile() does static analysis and validation, not compilation to binary.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Locks the graph so no more nodes can be added<div class="incorrect-fb">❌ That's a side effect, not the purpose. The main purpose is validation and creating the runnable interface.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">Validates graph structure (no dead ends, all nodes connected), creates the runnable with invoke()/stream() interface<div class="correct-fb">✅ Correct! compile() does: (1) Validates all nodes are connected and reachable. (2) Checks all conditional edges have matching return values. (3) Verifies START and END are properly connected. (4) Returns a CompiledGraph with invoke(), stream(), astream(), get_state(), update_state() methods. Must call compile() before invoking the graph. Can also pass checkpointer= and interrupt_before= at compile time.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Serializes the graph to JSON for persistence<div class="incorrect-fb">❌ compile() does not serialize to JSON. Use LangSmith or manual serialization for graph persistence across process restarts.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chapter-nav">
+  <a href="ch18_langchain_agents.html" class="nav-prev">← Ch 18: LangChain Agents</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="ch20_agent_memory.html" class="nav-next">Ch 20: Agent Memory →</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

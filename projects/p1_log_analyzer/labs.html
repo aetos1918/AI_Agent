@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labs | P1: Log Analyzer | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.5}
+.lab-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px;margin:24px 0}
+.lab-header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.lab-num{background:linear-gradient(135deg,#58a6ff,#1a7de8);border-radius:8px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;flex-shrink:0}
+.lab-title{font-size:20px;color:#e6edf3;font-weight:700}
+.lab-subtitle{color:#8b949e;font-size:13px}
+.objective-box{background:#0d1117;border:1px solid #21262d;border-left:3px solid #3fb950;border-radius:0 6px 6px 0;padding:12px 16px;margin:14px 0;font-size:13px;color:#8b949e}
+.objective-box strong{color:#3fb950}
+.step-list{counter-reset:step;padding:0;margin:0}
+.step-item{counter-increment:step;list-style:none;padding:10px 10px 10px 48px;position:relative;border-bottom:1px solid #21262d;color:#8b949e;font-size:13px}
+.step-item:last-child{border-bottom:none}
+.step-item::before{content:counter(step);position:absolute;left:12px;top:10px;background:#1a7de8;color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:22px;text-align:center}
+.tip-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:6px;padding:12px 16px;margin:12px 0;font-size:12px;color:#e3b341}
+.expected-box{background:#0f1f0f;border:1px solid #238636;border-radius:6px;padding:12px 16px;margin:12px 0;font-size:12px;color:#3fb950}
+</style>
+
+<style id="p1-layout">
+/* Self-contained sidebar + main layout */
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+/* Sidebar */
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color 0.15s,background 0.15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+/* Main content area — offset by sidebar width */
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+/* Typography */
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:5px 0;}
+.text-muted{color:#8b949e;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Projects</div>
+    <a href="README.html" class="nav-item">P1: Log Analyzer</a>
+    <a href="architecture.html" class="nav-item">Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">Implementation Guide</a>
+    <a href="labs.html" class="nav-item active">Labs (1-6)</a>
+    <a href="exercises.html" class="nav-item">Exercises</a>
+    <a href="solutions.html" class="nav-item">Solutions</a>
+    <a href="debugging.html" class="nav-item">Debugging Guide</a>
+    <a href="testing.html" class="nav-item">Testing</a>
+    <a href="interview_questions.html" class="nav-item">Interview Questions</a>
+    <div class="nav-section-title">Volumes</div>
+    <a href="../../index.html" class="nav-item">Back to Masterclass</a>
+  </nav>
+</div>
+<div class="main-content">
+  <div class="content-wrapper">
+    <h1>Hands-On Labs</h1>
+    <p class="text-muted">Six progressive labs building from basic log parsing to full LLM integration. Each lab produces working, runnable code.</p>
+
+    <!-- LAB 1 -->
+    <div class="lab-card">
+      <div class="lab-header">
+        <div class="lab-num">1</div>
+        <div>
+          <div class="lab-title">Build a Basic Log Parser</div>
+          <div class="lab-subtitle">Parse raw log text into structured LogLine objects</div>
+        </div>
+      </div>
+      <div class="objective-box">
+        <strong>Learning Objective:</strong> Understand why parsing is the foundation. Without structured data, you cannot reliably detect patterns. Learn how different log formats vary in the wild.
+      </div>
+      <h4 style="color:#58a6ff;margin:16px 0 8px">The Challenge</h4>
+      <p style="color:#8b949e;font-size:13px">Android logcat, syslog, Python logging, and bare-text logs all use different formats. Your parser must handle all of them without losing any lines.</p>
+
+      <h4 style="color:#58a6ff;margin:16px 0 8px">Step-by-Step</h4>
+      <ol class="step-list">
+        <li class="step-item">Create <code>app/src/log_analyzer/models.py</code> with the LogLine Pydantic model</li>
+        <li class="step-item">Create <code>app/src/log_analyzer/parser.py</code> with regex patterns for 3 timestamp formats</li>
+        <li class="step-item">Implement <code>_parse_line(line_number, raw)</code> that tries each pattern and falls back gracefully</li>
+        <li class="step-item">Implement <code>parse_lines(text)</code> that processes all non-empty lines</li>
+        <li class="step-item">Test with the synthetic log files in <code>app/data/</code></li>
+      </ol>
+
+      <h4 style="color:#58a6ff;margin:16px 0 8px">Starter Code</h4>
+      <pre>from pydantic import BaseModel
+from datetime import datetime
+from typing import Optional
+
+class LogLine(BaseModel):
+    line_number: int
+    raw_text: str
+    timestamp: Optional[datetime] = None
+    level: Optional[str] = None      # ERROR, WARNING, INFO, etc.
+    component: Optional[str] = None  # bt_hci, audio_hal, etc.
+    message: str = ""
+
+# Your task: implement parse_lines(text: str) -> list[LogLine]
+# It must handle these formats:
+# 1. "2024-01-15 10:23:43.001  E  bt_hci  : message"
+# 2. "2024-01-15 10:00:01,123 - component - ERROR - message"
+# 3. "ERROR: message without timestamp"
+# 4. "unstructured text that matches no pattern"</pre>
+
+      <h4 style="color:#58a6ff;margin:16px 0 8px">Validation</h4>
+      <pre>python -m pytest tests/test_parser.py -v
+# Expected: 14 tests pass</pre>
+      <div class="expected-box">
+        14 tests pass in test_parser.py including: empty input, mixed formats,
+        timestamp extraction, level mapping, and no-line-lost guarantee.
+      </div>
+    </div>
+
+    <!-- LAB 2 -->
+    <div class="lab-card">
+      <div class="lab-header">
+        <div class="lab-num">2</div>
+        <div>
+          <div class="lab-title">Extract Failure Events</div>
+          <div class="lab-subtitle">Build the rule-based classifier with 11 detection rules</div>
+        </div>
+      </div>
+      <div class="objective-box">
+        <strong>Learning Objective:</strong> Understand how to design an extensible rule system using the Open/Closed Principle. Each rule is an independent function. The registry is the extension point.
+      </div>
+      <h4 style="color:#58a6ff;margin:16px 0 8px">What to Build</h4>
+      <p style="color:#8b949e;font-size:13px">Write classifier rules for: PANIC, COREDUMP, BT_DISCONNECT, SCO_FAIL, BLE_FAIL, AUDIO_ROUTING, BT_CONNECT_FAIL, ASSERTION, TIMEOUT, TEST_FAILURE, GENERIC_ERROR.</p>
+
+      <pre>from typing import Callable
+from .models import LogLine, FailureEvent, EventType, Severity
+
+# Rule signature
+ClassifierRule = Callable[[LogLine], FailureEvent | None]
+
+def _classify_panic(line: LogLine) -> FailureEvent | None:
+    """Detect PANIC events — always CRITICAL severity."""
+    if "PANIC" not in line.raw_text.upper():
+        return None
+    return FailureEvent(
+        event_id="EVT-XXXX",   # use counter
+        event_type=EventType.PANIC,
+        severity=Severity.CRITICAL,
+        component=line.component or "firmware",
+        # ... fill in remaining fields
+    )
+
+# Registry — order matters: CRITICAL rules first
+CLASSIFIER_RULES: list[ClassifierRule] = [
+    _classify_panic,
+    # ... add your rules
+]</pre>
+
+      <div class="tip-box">
+        TIP: Run each rule against the synthetic data files to verify detection. Use
+        <code>python -c "from log_analyzer.parser import parse_lines; from log_analyzer.classifier import classify_lines; ..."</code>
+        for quick interactive testing.
+      </div>
+      <pre>python -m pytest tests/test_classifier.py -v
+# Expected: 30 tests pass</pre>
+    </div>
+
+    <!-- LAB 3 -->
+    <div class="lab-card">
+      <div class="lab-header">
+        <div class="lab-num">3</div>
+        <div>
+          <div class="lab-title">Generate Structured JSON Reports</div>
+          <div class="lab-subtitle">Build the full offline pipeline and Pydantic output</div>
+        </div>
+      </div>
+      <div class="objective-box">
+        <strong>Learning Objective:</strong> Understand how to orchestrate multiple components into a pipeline and produce machine-readable structured output using Pydantic.
+      </div>
+
+      <pre># Full pipeline in offline_analyzer.py
+from .parser import parse_lines
+from .classifier import classify_lines
+from .grouper import group_events
+from .models import IncidentSummary
+
+def analyze_text(text: str, source_name: str = "log") -> IncidentSummary:
+    lines = parse_lines(text)       # Stage 1: Parse
+    events = classify_lines(lines)  # Stage 2: Classify
+    groups = group_events(events)   # Stage 3: Group
+    # Stage 4: Build summary with counts, patterns, actions
+    return IncidentSummary(...)
+
+# Save JSON report
+import json
+summary = analyze_text(open("data/panic_coredump.log").read())
+with open("report.json", "w") as f:
+    json.dump(summary.model_dump(mode="json"), f, indent=2, default=str)</pre>
+
+      <div class="expected-box">
+        Running against panic_coredump.log should produce a JSON with:
+        critical_count=2, events containing PANIC and COREDUMP,
+        immediate_actions recommending coredump analysis steps.
+      </div>
+    </div>
+
+    <!-- LAB 4 -->
+    <div class="lab-card">
+      <div class="lab-header">
+        <div class="lab-num">4</div>
+        <div>
+          <div class="lab-title">Integrate an LLM</div>
+          <div class="lab-subtitle">Add optional AI hypothesis generation with Gemini or Groq</div>
+        </div>
+      </div>
+      <div class="objective-box">
+        <strong>Learning Objective:</strong> Understand how to safely integrate LLMs into an engineering workflow. The key lesson: LLM output must be clearly labelled as hypotheses and must degrade gracefully.
+      </div>
+
+      <pre># .env file (DO NOT commit to git)
+GOOGLE_API_KEY=your-key-here
+# or
+GROQ_API_KEY=your-key-here
+
+# llm_analyzer.py key functions to implement:
+def enrich_with_llm(summary: IncidentSummary, provider: str = "mock") -> IncidentSummary:
+    """
+    Rules:
+    1. If LLM fails: return summary unchanged (graceful degradation)
+    2. LLM output goes in llm_analysis — NEVER in events/groups
+    3. hypothesis_disclaimer must be present
+    4. analysis_mode updated to reflect LLM was used
+    """
+    ...
+
+# Test with mock (no API key needed):
+python -m log_analyzer.cli --demo --llm mock</pre>
+
+      <div class="tip-box">
+        IMPORTANT: Never hardcode API keys. Always use python-dotenv.
+        Always test with --llm mock before testing with --llm gemini.
+        The mock provider is deterministic and reveals the full code path.
+      </div>
+    </div>
+
+    <!-- LAB 5 -->
+    <div class="lab-card">
+      <div class="lab-header">
+        <div class="lab-num">5</div>
+        <div>
+          <div class="lab-title">Implement Offline Fallback</div>
+          <div class="lab-subtitle">Ensure the tool works identically with or without LLM</div>
+        </div>
+      </div>
+      <div class="objective-box">
+        <strong>Learning Objective:</strong> Understand graceful degradation. An LLM failure should produce a warning log, not an error. The offline analysis is complete on its own.
+      </div>
+
+      <pre># Verify offline mode produces complete reports:
+python -m log_analyzer.cli --file data/panic_coredump.log
+# No --llm flag = offline only = still complete report
+
+# Verify LLM failure does not break offline results:
+python -m log_analyzer.cli --file data/panic_coredump.log --llm gemini
+# If GOOGLE_API_KEY is not set:
+# - Should print warning
+# - Should still print complete offline report
+# - Should NOT crash
+
+# Verify determinism:
+python -m log_analyzer.cli --file data/panic_coredump.log > run1.txt
+python -m log_analyzer.cli --file data/panic_coredump.log > run2.txt
+diff run1.txt run2.txt
+# Should be identical (except report_id timestamp)</pre>
+    </div>
+
+    <!-- LAB 6 -->
+    <div class="lab-card">
+      <div class="lab-header">
+        <div class="lab-num">6</div>
+        <div>
+          <div class="lab-title">Create Automated Tests</div>
+          <div class="lab-subtitle">Write 74 tests covering parser, classifier, and integration</div>
+        </div>
+      </div>
+      <div class="objective-box">
+        <strong>Learning Objective:</strong> Understand how to test AI-adjacent code. The rule-based components are deterministic and testable. The LLM mock allows testing the full pipeline without real API calls.
+      </div>
+
+      <pre># Test structure:
+# tests/conftest.py      — shared fixtures (synthetic log data)
+# tests/test_parser.py   — 14 unit tests for parsing
+# tests/test_classifier.py — 30 unit tests for each rule
+# tests/test_offline_analyzer.py — 30 integration tests
+
+# Key testing patterns:
+
+# 1. Test each rule independently:
+def test_panic_is_critical():
+    line = parse_lines("ERROR: PANIC: null pointer")[0]
+    event = classify_line(line)
+    assert event.event_type == EventType.PANIC
+    assert event.severity == Severity.CRITICAL
+
+# 2. Test full pipeline with known input:
+def test_panic_log_critical_detected(panic_log):
+    summary = analyze_text(panic_log)
+    assert summary.critical_count >= 1
+    assert summary.has_panic_or_coredump is True
+
+# 3. Test determinism:
+def test_deterministic_analysis(mixed_failures_log):
+    s1 = analyze_text(mixed_failures_log)
+    s2 = analyze_text(mixed_failures_log)
+    assert s1.total_events_found == s2.total_events_found
+
+# Run all:
+python -m pytest tests/ -v
+# Target: 74 passed</pre>
+      <div class="expected-box">74 tests pass in under 1 second. All offline, no network required.</div>
+    </div>
+
+  </div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

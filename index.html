@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Engineering Masterclass — Learning Dashboard</title>
+<link rel="stylesheet" href="assets/css/platform.css">
+<style>
+.dashboard-hero{background:linear-gradient(135deg,#161b22 0%,#0d1117 100%);border:1px solid var(--border);border-radius:14px;padding:40px;margin-bottom:28px;position:relative;overflow:hidden}
+.dashboard-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;background:radial-gradient(circle,rgba(88,166,255,.12) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.dashboard-hero::after{content:'';position:absolute;bottom:-60px;left:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(210,168,255,.08) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.dashboard-hero h1{font-size:30px;background:linear-gradient(90deg,#58a6ff,#d2a8ff,#79c0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;position:relative}
+.dashboard-hero p{color:var(--text2);font-size:15px;max-width:680px;line-height:1.75;margin-bottom:18px;position:relative}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;position:relative}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.hero-action-btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:linear-gradient(135deg,#1f6feb,#58a6ff);color:#fff}
+.btn-primary:hover{background:linear-gradient(135deg,#388bfd,#79bcff);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.btn-secondary:hover{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px 20px;text-align:center}
+.stat-num{font-size:28px;font-weight:900;line-height:1}
+.stat-label{font-size:11px;color:var(--text2);margin-top:6px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.stat-card:nth-child(1) .stat-num{color:#58a6ff}
+.stat-card:nth-child(2) .stat-num{color:#3fb950}
+.stat-card:nth-child(3) .stat-num{color:#d2a8ff}
+.stat-card:nth-child(4) .stat-num{color:#ffa657}
+.vol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:32px}
+.vol-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;transition:all .2s;text-decoration:none;display:block;color:var(--text)}
+.vol-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.vol-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.vc1::before{background:linear-gradient(90deg,#58a6ff,#1f6feb)}
+.vc2::before{background:linear-gradient(90deg,#3fb950,#1a7f37)}
+.vc3::before{background:linear-gradient(90deg,#d2a8ff,#8250df)}
+.vc4::before{background:linear-gradient(90deg,#ffa657,#bc4c00)}
+.vc5::before{background:linear-gradient(90deg,#f78166,#cf222e)}
+.vc6::before{background:linear-gradient(90deg,#79c0ff,#0969da)}
+.vc7::before{background:linear-gradient(90deg,#56d364,#1a7f37)}
+.vc8::before{background:linear-gradient(90deg,#e3b341,#9a6700)}
+.vol-num{font-size:9.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);font-weight:700;margin-bottom:5px}
+.vol-title{font-size:14.5px;font-weight:700;margin-bottom:8px;line-height:1.3}
+.vol-desc{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.vol-chapters{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px;margin-bottom:10px}
+.vol-progress-wrap{background:var(--bg3);border-radius:4px;height:4px;overflow:hidden}
+.vol-progress-bar{height:100%;border-radius:4px;background:var(--accent);transition:width .4s}
+.quick-start{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:28px}
+.quick-start h2{margin-top:0;margin-bottom:16px;font-size:17px;display:flex;align-items:center;gap:8px}
+.qs-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.qs-step{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:14px 16px}
+.qs-step-num{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:5px}
+.qs-step h4{font-size:12.5px;color:var(--text);margin:0 0 5px;text-transform:none;letter-spacing:0}
+.qs-step p{font-size:11.5px;color:var(--text2);margin:0;line-height:1.5}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:28px}
+.proj-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:18px;position:relative;overflow:hidden}
+.proj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent4))}
+.proj-num{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700;margin-bottom:4px}
+.proj-card h4{font-size:13.5px;font-weight:700;margin:0 0 7px;text-transform:none;letter-spacing:0;color:var(--text)}
+.proj-card p{font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6}
+.proj-stack{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.proj-stack-item{padding:2px 7px;background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.2);border-radius:4px;font-size:10px;color:var(--accent);font-weight:600}
+.proj-link{font-size:12px;color:var(--accent);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.proj-link:hover{text-decoration:underline}
+.tools-section{margin-bottom:28px}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tool-card{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.tool-icon{font-size:20px;flex-shrink:0}
+.tool-info .tool-name{font-size:12.5px;font-weight:700;color:var(--text)}
+.tool-info .tool-desc{font-size:10.5px;color:var(--text2);margin-top:1px}
+.section-title{font-size:18px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:9px;color:var(--text)}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);margin-left:8px}
+</style>
+</head>
+<body data-chapter-id="dashboard">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🤖 AI Engineering Masterclass</h1>
+    <p>Python Engineer → AI Engineer</p>
+  </div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link active" href="index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <a class="nav-link" href="progress.html"><span class="nav-icon">📊</span> Progress Tracker</a>
+    <a class="nav-link" href="setup.html"><span class="nav-icon">⚙️</span> Environment Setup</a>
+    <a class="nav-link" href="revision.html"><span class="nav-icon">🔁</span> Revision Planner</a>
+
+    <div class="nav-section">Volume 1 — LLM Foundations</div>
+    <a class="nav-link" href="vol1/ch01_llm_fundamentals.html" data-chapter-id="v1c1"><span class="nav-icon">📖</span> Ch 1: LLM Fundamentals <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch02_transformer_architecture.html" data-chapter-id="v1c2"><span class="nav-icon">🏗️</span> Ch 2: Transformer Architecture <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch03_tokenization_attention.html" data-chapter-id="v1c3"><span class="nav-icon">🔤</span> Ch 3: Tokenization & Attention <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch04_llm_apis.html" data-chapter-id="v1c4"><span class="nav-icon">🔌</span> Ch 4: LLM APIs in Python <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch05_prompt_engineering.html" data-chapter-id="v1c5"><span class="nav-icon">✏️</span> Ch 5: Prompt Engineering <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol1/ch06_structured_outputs.html" data-chapter-id="v1c6"><span class="nav-icon">📋</span> Ch 6: Structured Outputs <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 2 — Embeddings & Vector DBs</div>
+    <a class="nav-link" href="vol2/ch07_embeddings.html" data-chapter-id="v2c7"><span class="nav-icon">🧮</span> Ch 7: Embeddings Deep Dive <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol2/ch08_semantic_search.html" data-chapter-id="v2c8"><span class="nav-icon">🔍</span> Ch 8: Semantic Search <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol2/ch09_vector_databases.html" data-chapter-id="v2c9"><span class="nav-icon">🗄️</span> Ch 9: Vector Databases <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 3 — RAG Systems</div>
+    <a class="nav-link" href="vol3/ch10_rag_fundamentals.html" data-chapter-id="v3c10"><span class="nav-icon">📚</span> Ch 10: RAG Fundamentals <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol3/ch11_advanced_rag.html" data-chapter-id="v3c11"><span class="nav-icon">🚀</span> Ch 11: Advanced RAG <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol3/ch12_rag_evaluation.html" data-chapter-id="v3c12"><span class="nav-icon">📏</span> Ch 12: RAG Evaluation <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 4 — FastAPI & Async</div>
+    <a class="nav-link" href="vol4/ch13_async_python.html" data-chapter-id="v4c13"><span class="nav-icon">⚡</span> Ch 13: Async Python <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol4/ch14_fastapi_ai_services.html" data-chapter-id="v4c14"><span class="nav-icon">🌐</span> Ch 14: FastAPI AI Services <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol4/ch15_streaming_sse.html" data-chapter-id="v4c15"><span class="nav-icon">📡</span> Ch 15: Streaming & SSE <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 5 — AI Agents</div>
+    <a class="nav-link" href="vol5/ch16_agent_fundamentals.html" data-chapter-id="v5c16"><span class="nav-icon">🤖</span> Ch 16: Agent Fundamentals <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol5/ch17_tool_calling.html" data-chapter-id="v5c17"><span class="nav-icon">🔧</span> Ch 17: Tool Calling <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol5/ch18_langchain_agents.html" data-chapter-id="v5c18"><span class="nav-icon">⛓️</span> Ch 18: LangChain Agents <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol5/ch19_langgraph.html" data-chapter-id="v5c19"><span class="nav-icon">🕸️</span> Ch 19: LangGraph Workflows <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol5/ch20_agent_memory.html" data-chapter-id="v5c20"><span class="nav-icon">🧠</span> Ch 20: Agent Memory <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol5/ch21_multi_agent.html" data-chapter-id="v5c21"><span class="nav-icon">👥</span> Ch 21: Multi-Agent Systems <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 6 — MCP & Integration</div>
+    <a class="nav-link" href="vol6/ch22_mcp_protocol.html" data-chapter-id="v6c22"><span class="nav-icon">🔌</span> Ch 22: MCP Protocol <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol6/ch23_mcp_servers.html" data-chapter-id="v6c23"><span class="nav-icon">🖥️</span> Ch 23: Building MCP Servers <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 7 — Security & Eval</div>
+    <a class="nav-link" href="vol7/ch24_llm_security.html" data-chapter-id="v7c24"><span class="nav-icon">🔒</span> Ch 24: LLM Security <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol7/ch25_prompt_injection.html" data-chapter-id="v7c25"><span class="nav-icon">🛡️</span> Ch 25: Prompt Injection Defense <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol7/ch26_model_evaluation.html" data-chapter-id="v7c26"><span class="nav-icon">📊</span> Ch 26: Model Evaluation <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol7/ch27_observability.html" data-chapter-id="v7c27"><span class="nav-icon">👁️</span> Ch 27: Observability <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 8 — Fine-tuning</div>
+    <a class="nav-link" href="vol8/ch28_finetuning_fundamentals.html" data-chapter-id="v8c28"><span class="nav-icon">🎓</span> Ch 28: Fine-tuning Fundamentals <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol8/ch29_lora_qlora.html" data-chapter-id="v8c29"><span class="nav-icon">⚙️</span> Ch 29: LoRA & QLoRA <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 9 — Production</div>
+    <a class="nav-link" href="vol9/ch30_docker.html" data-chapter-id="v9c30"><span class="nav-icon">🐳</span> Ch 30: Docker for AI <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol9/ch31_cicd.html" data-chapter-id="v9c31"><span class="nav-icon">🔄</span> Ch 31: CI/CD <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol9/ch32_deployment.html" data-chapter-id="v9c32"><span class="nav-icon">🚀</span> Ch 32: Production Deployment <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol9/ch33_cost_latency.html" data-chapter-id="v9c33"><span class="nav-icon">💰</span> Ch 33: Cost & Latency <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol9/ch34_ai_system_design.html" data-chapter-id="v9c34"><span class="nav-icon">🏛️</span> Ch 34: AI System Design <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Volume 10 — Interview Prep</div>
+    <a class="nav-link" href="vol10/ch35_interview_prep.html" data-chapter-id="v10c35"><span class="nav-icon">🎤</span> Ch 35: Interview Preparation <span class="nav-progress np-lock">—</span></a>
+    <a class="nav-link" href="vol10/ch36_system_design_interviews.html" data-chapter-id="v10c36"><span class="nav-icon">📐</span> Ch 36: System Design Interviews <span class="nav-progress np-lock">—</span></a>
+
+    <div class="nav-section">Projects</div>
+    <a class="nav-link" href="projects/p1_log_analyzer/README.html"><span class="nav-icon">🔬</span> P1: Log Analyzer</a>
+    <a class="nav-link" href="projects/p2_semantic_search/README.html"><span class="nav-icon">📄</span> P2: Document Q&amp;A RAG</a>
+    <a class="nav-link" href="projects/p3_rag_pipeline/README.html"><span class="nav-icon">🏛️</span> P3: Knowledge Base API</a>
+    <a class="nav-link" href="projects/p4_fastapi_agent/README.html"><span class="nav-icon">🤖</span> P4: AI Engineering Agent</a>
+    <a class="nav-link" href="projects/p5_eval_pipeline/README.html"><span class="nav-icon">🚀</span> P5: Production Platform</a>
+  </nav>
+</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <span class="tb-title">🤖 AI Engineering Masterclass</span>
+  <div id="search-box">
+    <span>🔍</span>
+    <input id="search-input" type="text" placeholder="Search chapters... (Ctrl+K)">
+  </div>
+  <button class="tb-btn" onclick="AIEM.toggleProgress()">📊 Progress</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️ Settings</button>
+  <button class="tb-btn" id="mobile-menu-toggle" style="display:none">☰</button>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel">
+  <div class="settings-row">
+    <div class="settings-label">Theme</div>
+    <button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button>
+  </div>
+  <div class="settings-row">
+    <div class="settings-label">Font Size</div>
+    <div class="font-size-ctrl">
+      <button id="font-decrease">−</button>
+      <span id="font-size-display">15px</span>
+      <button id="font-increase">+</button>
+    </div>
+  </div>
+  <div class="settings-row">
+    <div class="settings-label">Progress Backup</div>
+    <button class="tb-btn w-full" onclick="AIEM.exportProgress()" style="width:100%;justify-content:center;margin-bottom:6px">⬇️ Export Progress</button>
+    <label class="tb-btn w-full" style="width:100%;justify-content:center;cursor:pointer;display:flex;align-items:center;gap:5px">
+      ⬆️ Import Progress
+      <input type="file" accept=".json" style="display:none" onchange="AIEM.importProgress(this.files[0])">
+    </label>
+  </div>
+  <div class="settings-row">
+    <button class="tb-btn w-full" onclick="AIEM.printChapter()" style="width:100%;justify-content:center">🖨️ Print This Page</button>
+  </div>
+</div>
+
+<!-- PROGRESS PANEL -->
+<div id="progress-panel">
+  <h4 style="margin-top:0;margin-bottom:14px;color:var(--accent)">📊 Your Progress</h4>
+  <div style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+      <span>Overall Progress</span>
+      <span id="overall-progress-text" class="text-muted">0/36 chapters</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="overall-progress-bar" style="width:0%"></div></div>
+  </div>
+  <div id="progress-details"></div>
+  <h4 style="margin:16px 0 10px;color:var(--accent4)">🔖 Bookmarks</h4>
+  <div id="bookmark-list"><p class="text-muted text-small">No bookmarks yet.</p></div>
+</div>
+
+<!-- SEARCH MODAL -->
+<div id="search-modal">
+  <div class="search-panel">
+    <div class="search-panel-header">
+      <span>🔍</span>
+      <input class="search-panel-input" placeholder="Search all chapters, concepts, code examples...">
+      <button id="close-search" class="tb-btn">✕ Close</button>
+    </div>
+    <div class="search-results" id="search-results">
+      <p class="text-muted text-small" style="padding:12px">Type to search across all chapters...</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main-content">
+<div class="page-container">
+
+  <!-- HERO -->
+  <div class="dashboard-hero">
+    <h1>AI Engineering Masterclass</h1>
+    <p>Transform your Python automation expertise into full-stack AI engineering skills. 
+    36 chapters across 10 volumes, 5 portfolio projects, 200+ working code examples, 
+    interactive quizzes, flashcards, and hands-on labs. Everything runs offline.</p>
+    <div class="hero-badges">
+      <span class="badge badge-blue">📚 36 Chapters</span>
+      <span class="badge badge-green">🔬 5 Portfolio Projects</span>
+      <span class="badge badge-purple">💻 200+ Code Examples</span>
+      <span class="badge badge-orange">⚡ WSL2 + uv + VS Code</span>
+      <span class="badge badge-yellow">🎯 Interview Ready</span>
+      <span class="badge badge-red">📴 100% Offline</span>
+    </div>
+    <div class="hero-actions">
+      <a href="vol1/ch01_llm_fundamentals.html" class="hero-action-btn btn-primary">🚀 Start Learning → Chapter 1</a>
+      <a href="setup.html" class="hero-action-btn btn-secondary">⚙️ Environment Setup</a>
+      <a href="progress.html" class="hero-action-btn btn-secondary">📊 My Progress</a>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">36</div>
+      <div class="stat-label">Total Chapters</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-completed">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Portfolio Projects</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">24w</div>
+      <div class="stat-label">Est. Duration</div>
+    </div>
+  </div>
+
+  <!-- QUICK START -->
+  <div class="quick-start">
+    <h2 class="section-title" style="border:none;padding:0;margin-bottom:16px">⚡ Quick Start Guide</h2>
+    <div class="qs-steps">
+      <div class="qs-step">
+        <div class="qs-step-num">Step 1</div>
+        <h4>Set up your environment</h4>
+        <p>WSL2 + Ubuntu + Python 3.11 + uv. Takes ~30 minutes. See <a href="setup.html" style="color:var(--accent)">Setup Guide</a>.</p>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">Step 2</div>
+        <h4>Get free API keys</h4>
+        <p>Gemini API (aistudio.google.com) + Groq API (console.groq.com). Both free, no credit card.</p>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">Step 3</div>
+        <h4>Start Chapter 1</h4>
+        <p>LLM Fundamentals. Make your first API call in &lt;10 minutes. Build the CLI chatbot by end of week 1.</p>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">Step 4</div>
+        <h4>Follow the progression</h4>
+        <p>Each chapter has: theory → examples → guided lab → independent challenge → quiz → GitHub commit.</p>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">Step 5</div>
+        <h4>Build portfolio projects</h4>
+        <p>5 real projects, each chapter feeds into one. All code committed to GitHub for interview demos.</p>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">Step 6</div>
+        <h4>Track & revise</h4>
+        <p>Use the spaced repetition schedule. Review Chapter 1 on Day 1, Day 3, Day 7, Day 14, Day 30.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOLUMES -->
+  <h2 class="section-title">📚 All Volumes</h2>
+  <div class="vol-grid">
+    <a href="vol1/ch01_llm_fundamentals.html" class="vol-card vc1">
+      <div class="vol-num">Volume 1 · 6 Chapters</div>
+      <div class="vol-title">LLM Foundations</div>
+      <div class="vol-desc">From tokens to transformer internals. LLM APIs, prompt engineering, structured outputs. Build your first AI applications with Gemini and Groq (both free).</div>
+      <div class="vol-chapters">📖 Ch 1–6 · ~4 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol1-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol2/ch07_embeddings.html" class="vol-card vc2">
+      <div class="vol-num">Volume 2 · 3 Chapters</div>
+      <div class="vol-title">Embeddings & Vector DBs</div>
+      <div class="vol-desc">The math behind embeddings, cosine similarity, semantic search, ChromaDB, FAISS, and Qdrant. The foundation of every RAG system.</div>
+      <div class="vol-chapters">📖 Ch 7–9 · ~2 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol2-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol3/ch10_rag_fundamentals.html" class="vol-card vc3">
+      <div class="vol-num">Volume 3 · 3 Chapters</div>
+      <div class="vol-title">RAG Systems</div>
+      <div class="vol-desc">Build complete RAG pipelines from scratch. Advanced retrieval: hybrid search, reranking, HyDE. Measure quality with RAGAS metrics.</div>
+      <div class="vol-chapters">📖 Ch 10–12 · ~3 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol3-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol4/ch13_async_python.html" class="vol-card vc4">
+      <div class="vol-num">Volume 4 · 3 Chapters</div>
+      <div class="vol-title">FastAPI & Async Python</div>
+      <div class="vol-desc">Async/await mastery, FastAPI AI services, Server-Sent Events streaming, background indexing tasks, production-ready API patterns.</div>
+      <div class="vol-chapters">📖 Ch 13–15 · ~2 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol4-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol5/ch16_agent_fundamentals.html" class="vol-card vc5">
+      <div class="vol-num">Volume 5 · 6 Chapters</div>
+      <div class="vol-title">AI Agents</div>
+      <div class="vol-desc">ReAct agents, tool calling, LangChain agents, LangGraph stateful workflows, agent memory, and multi-agent coordination patterns.</div>
+      <div class="vol-chapters">📖 Ch 16–21 · ~5 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol5-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol6/ch22_mcp_protocol.html" class="vol-card vc6">
+      <div class="vol-num">Volume 6 · 2 Chapters</div>
+      <div class="vol-title">MCP & Integration</div>
+      <div class="vol-desc">Model Context Protocol deep dive. Connect filesystem, GitHub, and custom Python MCP servers to your LangGraph agents.</div>
+      <div class="vol-chapters">📖 Ch 22–23 · ~1 week</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol6-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol7/ch24_llm_security.html" class="vol-card vc7">
+      <div class="vol-num">Volume 7 · 4 Chapters</div>
+      <div class="vol-title">Security, Eval & Observability</div>
+      <div class="vol-desc">LLM security threat model, prompt injection defenses, model evaluation frameworks, LangSmith + Phoenix observability dashboards.</div>
+      <div class="vol-chapters">📖 Ch 24–27 · ~3 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol7-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol8/ch28_finetuning_fundamentals.html" class="vol-card vc8">
+      <div class="vol-num">Volume 8 · 2 Chapters</div>
+      <div class="vol-title">Fine-tuning</div>
+      <div class="vol-desc">When and why to fine-tune. Supervised fine-tuning, LoRA and QLoRA techniques, evaluation after fine-tuning, Colab GPU workflows.</div>
+      <div class="vol-chapters">📖 Ch 28–29 · ~2 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol8-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol9/ch30_docker.html" class="vol-card vc1">
+      <div class="vol-num">Volume 9 · 5 Chapters</div>
+      <div class="vol-title">Production & Deployment</div>
+      <div class="vol-desc">Docker, Docker Compose, CI/CD with GitHub Actions, production deployment patterns, cost optimization, and AI system design.</div>
+      <div class="vol-chapters">📖 Ch 30–34 · ~3 weeks</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol9-progress" style="width:0%"></div></div>
+    </a>
+    <a href="vol10/ch35_interview_prep.html" class="vol-card vc2">
+      <div class="vol-num">Volume 10 · 2 Chapters</div>
+      <div class="vol-title">Interview Preparation</div>
+      <div class="vol-desc">60+ senior AI engineer interview questions with model answers. AI system design interview patterns. Portfolio presentation strategy.</div>
+      <div class="vol-chapters">📖 Ch 35–36 · ~1 week</div>
+      <div class="vol-progress-wrap"><div class="vol-progress-bar" id="vol10-progress" style="width:0%"></div></div>
+    </a>
+  </div>
+
+  <!-- PORTFOLIO PROJECTS -->
+  <h2 class="section-title">🚀 Portfolio Projects</h2>
+  <div class="proj-grid">
+    <div class="proj-card">
+      <div class="proj-num">Project 1 · Phases 1–2</div>
+      <h4>🔬 LLM-Powered Log Analyzer</h4>
+      <p>Ingest test logs and crash dumps. Generate structured failure reports with root cause analysis and fix suggestions. Direct SDET leverage.</p>
+      <div class="proj-stack">
+        <span class="proj-stack-item">LangChain</span><span class="proj-stack-item">Gemini API</span>
+        <span class="proj-stack-item">Pydantic</span><span class="proj-stack-item">Streamlit</span>
+      </div>
+      <a href="projects/p1_log_analyzer/README.html" class="proj-link">View Project →</a>
+    </div>
+    <div class="proj-card">
+      <div class="proj-num">Project 2 · Phases 3–5</div>
+      <h4>📄 Document Q&amp;A RAG App</h4>
+      <p>Upload PDFs and ask questions. Answers with citations showing exact page and section. Runs 100% locally on 8 GB RAM.</p>
+      <div class="proj-stack">
+        <span class="proj-stack-item">RAG Pipeline</span><span class="proj-stack-item">ChromaDB</span>
+        <span class="proj-stack-item">Gemini Embeddings</span><span class="proj-stack-item">Streamlit</span>
+      </div>
+      <a href="projects/p2_semantic_search/README.html" class="proj-link">View Project →</a>
+    </div>
+    <div class="proj-card">
+      <div class="proj-num">Project 3 · Phases 6–7</div>
+      <h4>🏛️ Engineering Knowledge Base API</h4>
+      <p>REST API serving answers from engineering docs with hybrid search, reranking, citations, and streaming responses.</p>
+      <div class="proj-stack">
+        <span class="proj-stack-item">FastAPI</span><span class="proj-stack-item">Hybrid Search</span>
+        <span class="proj-stack-item">Cohere Reranker</span><span class="proj-stack-item">SSE</span>
+      </div>
+      <a href="projects/p3_rag_pipeline/README.html" class="proj-link">View Project →</a>
+    </div>
+    <div class="proj-card">
+      <div class="proj-num">Project 4 · Phases 8–10</div>
+      <h4>🤖 AI Engineering Agent</h4>
+      <p>Multi-tool agent that reads test reports, searches docs, checks GitHub, and generates actionable summaries through natural language.</p>
+      <div class="proj-stack">
+        <span class="proj-stack-item">LangGraph</span><span class="proj-stack-item">Groq API</span>
+        <span class="proj-stack-item">MCP Servers</span><span class="proj-stack-item">Custom Tools</span>
+      </div>
+      <a href="projects/p4_fastapi_agent/README.html" class="proj-link">View Project →</a>
+    </div>
+    <div class="proj-card">
+      <div class="proj-num">Project 5 · Capstone</div>
+      <h4>🚀 Production AI Platform</h4>
+      <p>Full-stack platform: FastAPI + LangGraph + RAG + multi-provider LLMs + evaluation + observability + Docker Compose deployment.</p>
+      <div class="proj-stack">
+        <span class="proj-stack-item">Docker Compose</span><span class="proj-stack-item">Qdrant</span>
+        <span class="proj-stack-item">RAGAS</span><span class="proj-stack-item">LangSmith</span>
+      </div>
+      <a href="projects/p5_eval_pipeline/README.html" class="proj-link">View Project →</a>
+    </div>
+  </div>
+
+  <!-- TECH STACK -->
+  <h2 class="section-title">🛠️ Technology Stack</h2>
+  <div class="tools-grid">
+    <div class="tool-card"><span class="tool-icon">🐍</span><div class="tool-info"><div class="tool-name">Python 3.11</div><div class="tool-desc">via pyenv + uv</div></div></div>
+    <div class="tool-card"><span class="tool-icon">⛓️</span><div class="tool-info"><div class="tool-name">LangChain 0.3</div><div class="tool-desc">LCEL + integrations</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🕸️</span><div class="tool-info"><div class="tool-name">LangGraph</div><div class="tool-desc">Stateful agent workflows</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🌐</span><div class="tool-info"><div class="tool-name">FastAPI</div><div class="tool-desc">Async AI REST APIs</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🗄️</span><div class="tool-info"><div class="tool-name">ChromaDB</div><div class="tool-desc">Embedded vector DB</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🗃️</span><div class="tool-info"><div class="tool-name">Qdrant</div><div class="tool-desc">Production vector DB</div></div></div>
+    <div class="tool-card"><span class="tool-icon">💎</span><div class="tool-info"><div class="tool-name">Gemini API</div><div class="tool-desc">Free tier — start here</div></div></div>
+    <div class="tool-card"><span class="tool-icon">⚡</span><div class="tool-info"><div class="tool-name">Groq API</div><div class="tool-desc">Free ultra-fast agents</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🤖</span><div class="tool-info"><div class="tool-name">Claude API</div><div class="tool-desc">Anthropic paid</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🏠</span><div class="tool-info"><div class="tool-name">Ollama</div><div class="tool-desc">Local models (optional)</div></div></div>
+    <div class="tool-card"><span class="tool-icon">📏</span><div class="tool-info"><div class="tool-name">RAGAS</div><div class="tool-desc">RAG evaluation</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🔭</span><div class="tool-info"><div class="tool-name">LangSmith</div><div class="tool-desc">Free tracing + evals</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🌅</span><div class="tool-info"><div class="tool-name">Arize Phoenix</div><div class="tool-desc">Local observability</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🐳</span><div class="tool-info"><div class="tool-name">Docker</div><div class="tool-desc">Container deployment</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🔌</span><div class="tool-info"><div class="tool-name">MCP Protocol</div><div class="tool-desc">Agent tool servers</div></div></div>
+    <div class="tool-card"><span class="tool-icon">🧪</span><div class="tool-info"><div class="tool-name">pytest</div><div class="tool-desc">AI app testing</div></div></div>
+  </div>
+
+  <!-- CURRICULUM COVERAGE MATRIX -->
+  <h2 class="section-title">📋 Curriculum Coverage Matrix</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Topic</th><th>Chapter(s)</th><th>Project(s)</th><th>Depth</th><th>Lab Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>LLM Fundamentals</td><td>Ch 1</td><td>P1</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-hybrid">Hybrid</span></td></tr>
+        <tr><td>Transformer Architecture</td><td>Ch 2</td><td>—</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>Tokenization & Attention</td><td>Ch 3</td><td>—</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>LLM APIs</td><td>Ch 4</td><td>P1</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Prompt Engineering</td><td>Ch 5</td><td>P1, P2</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Structured Outputs</td><td>Ch 6</td><td>P1</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Embeddings</td><td>Ch 7</td><td>P2</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-hybrid">Hybrid</span></td></tr>
+        <tr><td>Semantic Search</td><td>Ch 8</td><td>P2, P3</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-hybrid">Hybrid</span></td></tr>
+        <tr><td>Vector Databases</td><td>Ch 9</td><td>P2, P3, P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>RAG (Basic)</td><td>Ch 10</td><td>P2</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-hybrid">Hybrid</span></td></tr>
+        <tr><td>Advanced RAG</td><td>Ch 11</td><td>P3</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-hybrid">Hybrid</span></td></tr>
+        <tr><td>RAG Evaluation</td><td>Ch 12</td><td>P3, P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Async Python</td><td>Ch 13</td><td>P3</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>FastAPI</td><td>Ch 14</td><td>P3, P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>Streaming / SSE</td><td>Ch 15</td><td>P3, P5</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>AI Agents</td><td>Ch 16</td><td>P4</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Tool Calling</td><td>Ch 17</td><td>P4</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>LangChain Agents</td><td>Ch 18</td><td>P4</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>LangGraph</td><td>Ch 19</td><td>P4, P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Agent Memory</td><td>Ch 20</td><td>P4</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>Multi-Agent</td><td>Ch 21</td><td>P5</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>MCP Protocol</td><td>Ch 22–23</td><td>P4, P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>LLM Security</td><td>Ch 24–25</td><td>P5</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>Model Evaluation</td><td>Ch 26</td><td>P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Observability</td><td>Ch 27</td><td>P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-hybrid">Hybrid</span></td></tr>
+        <tr><td>Fine-tuning / LoRA / QLoRA</td><td>Ch 28–29</td><td>—</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Docker + CI/CD</td><td>Ch 30–31</td><td>P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>Production Deployment</td><td>Ch 32</td><td>P5</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>Cost &amp; Latency</td><td>Ch 33</td><td>P5</td><td>⭐⭐⭐⭐</td><td><span class="tag tag-online">Online</span></td></tr>
+        <tr><td>AI System Design</td><td>Ch 34</td><td>P5</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+        <tr><td>Interview Preparation</td><td>Ch 35–36</td><td>All</td><td>⭐⭐⭐⭐⭐</td><td><span class="tag tag-offline">Offline</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+
+<script src="assets/js/platform.js"></script>
+<script>
+// Dashboard-specific: update stats from progress
+document.addEventListener('DOMContentLoaded', () => {
+  const completed = Object.keys(AIEMasterclass.progress.completed || {}).length;
+  const statEl = document.getElementById('stat-completed');
+  if (statEl) statEl.textContent = completed;
+
+  // Volume progress
+  const volumes = {
+    vol1: ['v1c1','v1c2','v1c3','v1c4','v1c5','v1c6'],
+    vol2: ['v2c7','v2c8','v2c9'],
+    vol3: ['v3c10','v3c11','v3c12'],
+    vol4: ['v4c13','v4c14','v4c15'],
+    vol5: ['v5c16','v5c17','v5c18','v5c19','v5c20','v5c21'],
+    vol6: ['v6c22','v6c23'],
+    vol7: ['v7c24','v7c25','v7c26','v7c27'],
+    vol8: ['v8c28','v8c29'],
+    vol9: ['v9c30','v9c31','v9c32','v9c33','v9c34'],
+    vol10: ['v10c35','v10c36']
+  };
+
+  for (const [vol, chapters] of Object.entries(volumes)) {
+    const done = chapters.filter(id => AIEMasterclass.progress.completed?.[id]).length;
+    const pct = Math.round((done / chapters.length) * 100);
+    const bar = document.getElementById(vol + '-progress');
+    if (bar) bar.style.width = pct + '%';
+  }
+});
+</script>
+</body>
+</html>

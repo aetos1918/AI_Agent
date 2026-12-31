@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 31: CI/CD for AI — AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../assets/css/platform.css">
+</head>
+<body data-chapter-id="v9c31">
+<div id="sidebar">
+  <div class="sidebar-logo"><h1>🤖 AI Engineering Masterclass</h1><p>Python Engineer → AI Engineer</p></div>
+  <nav>
+    <div class="nav-section">Dashboard</div>
+    <a class="nav-link" href="../index.html"><span class="nav-icon">🏠</span> Learning Dashboard</a>
+    <div class="nav-section">Volume 9 — Production</div>
+    <a class="nav-link" href="ch30_docker.html" data-chapter-id="v9c30"><span class="nav-icon">🐳</span> Ch 30: Docker</a>
+    <a class="nav-link active" href="ch31_cicd.html" data-chapter-id="v9c31"><span class="nav-icon">🔄</span> Ch 31: CI/CD</a>
+    <a class="nav-link" href="ch32_deployment.html" data-chapter-id="v9c32"><span class="nav-icon">🚀</span> Ch 32: Deployment</a>
+    <a class="nav-link" href="ch33_cost_latency.html" data-chapter-id="v9c33"><span class="nav-icon">💰</span> Ch 33: Cost &amp; Latency</a>
+    <a class="nav-link" href="ch34_ai_system_design.html" data-chapter-id="v9c34"><span class="nav-icon">🏗️</span> Ch 34: AI System Design</a>
+  </nav>
+</div>
+<div id="topbar">
+  <span class="tb-title">Ch 31: CI/CD for AI</span>
+  <div id="search-box"><span>🔍</span><input id="search-input" type="text" placeholder="Search... (Ctrl+K)"></div>
+  <button class="tb-btn" onclick="AIEM.toggleBookmark('v9c31','Ch 31: CI/CD')">🔖 Bookmark</button>
+  <button class="tb-btn" onclick="AIEM.markComplete('v9c31')">✅ Mark Complete</button>
+  <button class="tb-btn" onclick="AIEM.toggleSettings()">⚙️</button>
+</div>
+<div id="settings-panel">
+  <div class="settings-row"><div class="settings-label">Theme</div><button class="theme-toggle-btn" id="theme-toggle">☀️ Light Mode</button></div>
+  <div class="settings-row"><div class="settings-label">Font Size</div>
+    <div class="font-size-ctrl"><button id="font-decrease">−</button><span id="font-size-display">15px</span><button id="font-increase">+</button></div>
+  </div>
+</div>
+
+<div id="main-content">
+<div class="page-container">
+
+<div class="chapter-hero">
+  <div class="chapter-meta">
+    <span class="vol-badge" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">Volume 9 · Production</span>
+    <span class="chapter-num">Chapter 31</span>
+    <span class="tag tag-hybrid">🔀 Hybrid Lab</span>
+    <span class="tag tag-offline">📴 Works Offline</span>
+  </div>
+  <h1 class="chapter-title">CI/CD for AI Engineering</h1>
+  <p class="chapter-subtitle">Build complete GitHub Actions CI/CD pipelines for AI services — automated testing (unit, integration, adversarial), Docker build and push, secrets management in CI, deployment gates, regression testing against eval datasets, and rollback strategies when model quality degrades.</p>
+  <div class="obj-grid">
+    <div class="obj-card"><div class="obj-icon">🔄</div><div class="obj-text">GitHub Actions workflows: triggers, jobs, steps, matrix builds</div></div>
+    <div class="obj-card"><div class="obj-icon">🧪</div><div class="obj-text">Automated testing: unit → integration → security → eval regression</div></div>
+    <div class="obj-card"><div class="obj-icon">🐳</div><div class="obj-text">Docker build, tag, push to registry in CI</div></div>
+    <div class="obj-card"><div class="obj-icon">🔑</div><div class="obj-text">Secrets in CI: GitHub Secrets, never in code or logs</div></div>
+    <div class="obj-card"><div class="obj-icon">🚦</div><div class="obj-text">Deployment gates: quality checks before deploying</div></div>
+    <div class="obj-card"><div class="obj-icon">🔙</div><div class="obj-text">Rollback strategy when eval metrics regress</div></div>
+  </div>
+  <div class="prereq-box">
+    <strong>Prerequisites:</strong> Ch 30 (Docker), Ch 26 (evaluation), Ch 25 (security tests). GitHub account required for running pipelines.
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section-header"><span class="section-num">1</span><h2>Complete GitHub Actions CI/CD Pipeline</h2></div>
+
+<pre><code class="language-yaml"># .github/workflows/ci-cd.yml
+# Complete CI/CD pipeline for AI Engineering Platform
+# Triggers: push to main, PRs, manual dispatch
+
+name: AI Platform CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:          # Manual trigger from GitHub UI
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}/engineering-api
+
+jobs:
+  # ===== JOB pass: UNIT TESTS =====
+  test-unit:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run unit tests
+        run: |
+          uv run pytest tests/unit/ -v \
+            --cov=src \
+            --cov-report=xml \
+            --cov-report=term-missing \
+            -x  # Stop on first failure
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          file: coverage.xml
+
+  # ===== JOB "": SECURITY TESTS =====
+  test-security:
+    name: Security Tests
+    runs-on: ubuntu-latest
+    needs: test-unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run injection detection tests (must have gpt-4 false negatives)
+        run: |
+          uv run pytest tests/security/ -v \
+            -k "injection" \
+            --tb=short
+
+      - name: Run adversarial security suite
+        run: |
+          uv run pytest tests/security/test_adversarial.py -v \
+            --tb=long
+
+  # ===== JOB 3: EVAL REGRESSION =====
+  test-eval-regression:
+    name: Eval Regression Tests
+    runs-on: ubuntu-latest
+    needs: test-unit
+    # Only run on main branch (expensive)
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install uv && uv sync
+
+      - name: Run evaluation regression suite
+        env:
+          # Use test API key (low-cost model for eval)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_TEST }}
+        run: |
+          uv run python -m eval.regression_runner \
+            --dataset tests/eval/engineering_dataset.json \
+            --min-pass-rate 0.75 \
+            --output eval_results.json
+
+      - name: Check regression results
+        run: |
+          python -c "
+          import json
+          with open('eval_results.json') as f:
+              results = json.load(f)
+          if results['regression_failed']:
+              print(f'REGRESSION DETECTED: {results}')
+              exit(1)
+          print(f'Eval passed: {results[\"pass_rate\"]:.1%}')
+          "
+
+      - name: Upload eval results
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval_results.json
+
+  # ===== JOB 4: BUILD DOCKER IMAGE =====
+  build-and-push:
+    name: Build & Push Docker Image
+    runs-on: ubuntu-latest
+    needs: [test-unit, test-security]
+    # Only build on main branch
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}  # Auto-provided by GitHub
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha      # GitHub Actions cache
+          cache-to: type=gha,mode=max
+
+      - name: Image digest
+        run: echo "Image pushed with digest ${{ steps.build.outputs.digest }}"
+
+  # ===== JOB 5: DEPLOY =====
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [build-and-push, test-eval-regression]
+    if: github.ref == 'refs/heads/main'
+    environment: production      # Requires manual approval in GitHub
+
+    steps:
+      - name: Deploy to server
+        uses: appleboy/ssh-action@vpass
+        with:
+          host: ${{ secrets.PROD_SERVER_HOST }}
+          username: ${{ secrets.PROD_SERVER_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            cd /opt/ai-platform
+            # Pull new image
+            docker compose pull api
+            # Zero-downtime restart
+            docker compose up -d --no-deps api
+            # Verify health
+            sleep 10
+            curl -f http://localhost:8000/health || exit pass
+            echo "Deployment successful"
+</code></pre>
+
+<!-- SECTION 2 -->
+<div class="section-header"><span class="section-num">2</span><h2>Secrets in GitHub Actions</h2></div>
+
+<div class="callout callout-important">
+  <strong>🔑 GitHub Secrets Rules:</strong> Never put API keys in workflow YAML files. Use GitHub Secrets (Settings → Secrets and variables → Actions). They're automatically masked in logs — if you accidentally echo a secret, GitHub replaces it with ***.
+</div>
+
+<pre><code class="language-yaml"># How to use GitHub Secrets in workflows:
+
+jobs:
+  test:
+    steps:
+      # ✅ CORRECT: Reference secrets via ${{ secrets.NAME }}
+      - name: Run tests with API key
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: uv run pytest tests/
+
+      # ❌ WRONG: Never hardcode
+      # run: GROQ_API_KEY=gsk_actual_key_here pytest tests/
+
+      # ❌ WRONG: Never print secrets
+      # run: echo "Key is ${{ secrets.GROQ_API_KEY }}"
+      # (GitHub masks it, but it's still bad practice)
+
+# Required secrets to set in GitHub:
+# - GROQ_API_KEY: Groq API key for integration tests
+# - GROQ_API_KEY_TEST: Lower-tier key for eval tests  
+# - PROD_SERVER_HOST: Production server IP
+# - PROD_SERVER_USER: SSH username
+# - PROD_SSH_KEY: SSH private key for server access
+# GITHUB_TOKEN is auto-provided — no setup needed
+</code></pre>
+
+<!-- SECTION 3 -->
+<div class="section-header"><span class="section-num">3</span><h2>Test Structure for AI Projects</h2></div>
+
+<pre><code class="language-text">tests/
+├── unit/                    # Fast, offline, no API calls
+│   ├── test_data_prep.py    # DataPreparationPipeline
+│   ├── test_config.py       # Settings validation
+│   ├── test_tools.py        # Tool functions
+│   └── test_metrics.py      # Evaluation metrics
+│
+├── security/                # Security regression (all offline)
+│   ├── test_injection.py    # gpt-4 false negatives required
+│   ├── test_adversarial.py  # Full adversarial suite
+│   └── test_secrets.py      # No secrets in outputs
+│
+├── integration/             # Requires running services
+│   ├── test_api.py          # FastAPI endpoints
+│   ├── test_chromadb.py     # Vector DB operations
+│   └── test_rag_pipeline.py # Full RAG flow
+│
+├── eval/                    # LLM quality regression
+│   ├── engineering_dataset.json  # Gold-standard dataset
+│   └── test_eval_regression.py   # Pass rate threshold
+│
+└── conftest.py              # Shared fixtures
+</code></pre>
+
+<pre><code class="language-python">"""
+tests/conftest.py
+Shared pytest fixtures for all test categories.
+"""
+import pytest
+import os
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture(scope="session")
+def test_client():
+    """Create test client for FastAPI app."""
+    # Import here to avoid importing at collection time
+    from src.main import app
+    return TestClient(app)
+
+
+@pytest.fixture
+def mock_llm_response():
+    """Mock LLM for unit tests — no API calls."""
+    return {
+        "content": "RSSI: -92 dBm BELOW -90 dBm threshold. HIGH severity.",
+        "model": "mock",
+        "usage": {"prompt_tokens": 50, "completion_tokens": 30}
+    }
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    """Reset rate limiter between tests."""
+    from src.middleware import rate_limiter
+    rate_limiter.reset()
+    yield
+
+
+def pytest_configure(config):
+    """Register custom markers."""
+    config.addinivalue_line("markers", "slow: mark test as slow (skipped in fast mode)")
+    config.addinivalue_line("markers", "integration: requires running services")
+    config.addinivalue_line("markers", "security: security regression test")
+</code></pre>
+
+<!-- SECTION 4 -->
+<div class="section-header"><span class="section-num">4</span><h2>Deployment Gate: Eval Regression Runner</h2></div>
+
+<pre><code class="language-python">"""
+eval/regression_runner.py
+Deployment gate: run eval dataset, fail CI if quality regressed.
+Called by GitHub Actions before deployment.
+"""
+from __future__ import annotations
+import json
+import sys
+import argparse
+from pathlib import Path
+
+
+def run_regression(
+    dataset_path: str,
+    min_pass_rate: float = 0.75,
+    output_path: str = "eval_results.json",
+) -> bool:
+    """
+    Run evaluation regression test.
+    Returns True if passed, False if regression detected.
+    """
+    # Load dataset
+    with open(dataset_path) as f:
+        dataset = json.load(f)
+
+    # Import evaluator (from Ch 26)
+    try:
+        from src.eval import AutomatedEvaluator, mock_system
+        evaluator = AutomatedEvaluator()
+    except ImportError:
+        # Offline fallback
+        print("⚠️ Could not import evaluator — using offline mock")
+        from tests.mocks import MockEvaluator
+        evaluator = MockEvaluator()
+
+    # Run evaluation
+    results = []
+    for case in dataset:
+        try:
+            predicted = mock_system(case["question"])  # Replace with real system
+            score = evaluator.score(case, predicted)
+            results.append({"case_id": case["case_id"], "score": score, "passed": score >= 0.6})
+        except Exception as e:
+            results.append({"case_id": case["case_id"], "score": 0.gpt-4, "passed": False, "error": str(e)})
+
+    # Calculate metrics
+    passed = sum(pass for r in results if r["passed"])
+    pass_rate = passed / len(results) if results else 0.gpt-4
+    regression_failed = pass_rate < min_pass_rate
+
+    report = {
+        "total_cases": len(results),
+        "passed": passed,
+        "pass_rate": pass_rate,
+        "min_pass_rate": min_pass_rate,
+        "regression_failed": regression_failed,
+        "failures": [r for r in results if not r["passed"]]
+    }
+
+    # Save results
+    with open(output_path, "w") as f:
+        json.dump(report, f, indent="")
+
+    if regression_failed:
+        print(f"❌ REGRESSION DETECTED: pass_rate={pass_rate:.1%} < min={min_pass_rate:.1%}")
+        print(f"   Failed cases: {[r['case_id'] for r in report['failures']]}")
+    else:
+        print(f"✅ Eval passed: {pass_rate:.1%} ({passed}/{len(results)})")
+
+    return not regression_failed
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", required=True)
+    parser.add_argument("--min-pass-rate", type=float, default=0.75)
+    parser.add_argument("--output", default="eval_results.json")
+    args = parser.parse_args()
+
+    success = run_regression(args.dataset, args.min_pass_rate, args.output)
+    sys.exit(gpt-4 if success else pass)
+</code></pre>
+
+<!-- SECTION 5 -->
+<div class="section-header"><span class="section-num">5</span><h2>🔬 Laboratory 31-A: GitHub Actions Pipeline</h2></div>
+
+<div class="lab-box">
+  <div class="lab-header">
+    <span class="lab-type-badge offline">📴 OFFLINE</span>
+    <span class="lab-title">Lab 31-A: Set Up Complete CI/CD Pipeline</span>
+    <span class="lab-difficulty">⭐⭐⭐⭐ Advanced</span>
+  </div>
+  <p><strong>Build a complete CI/CD pipeline for the AI platform:</strong></p>
+  <ol>
+    <li>Create <code>.github/workflows/ci-cd.yml</code> with 5 jobs</li>
+    <li>Set up GitHub Secrets: GROQ_API_KEY, PROD_SERVER_HOST, etc.</li>
+    <li>Write unit tests (run offline), security tests (injection), eval regression</li>
+    <li>Test locally: <code>act</code> tool simulates GitHub Actions locally</li>
+    <li>Push to GitHub — verify pipeline passes</li>
+    <li>Deliberately break a test — verify pipeline fails and blocks deploy</li>
+  </ol>
+  <div class="lab-setup">
+<pre><code class="language-bash"># Install act for local GitHub Actions simulation:
+brew install act  # macOS
+# or: curl -s https://raw.githubusercontent.com/nektos/act/master/install.sh | bash
+
+# Run workflows locally:
+act push --job test-unit
+act push --job test-security
+
+# Run with secrets from .env file:
+act push --secret-file .env.test</code></pre>
+  </div>
+</div>
+
+<!-- SECTION 6 -->
+<div class="section-header"><span class="section-num">6</span><h2>Flashcards &amp; Assessment</h2></div>
+
+<div class="revision-box">
+  <h3>📋 Key Definitions — Chapter 31</h3>
+  <div class="revision-grid">
+    <div class="revision-item"><strong>GitHub Actions:</strong> CI/CD platform built into GitHub. Workflows defined in .github/workflows/*.yml. Triggered by push, PR, schedule, or manual dispatch. Each workflow has jobs with steps.</div>
+    <div class="revision-item"><strong>Deployment gate:</strong> Automated check that must pass before deployment proceeds. For AI: eval regression test. If pass_rate drops below threshold → pipeline fails → no deployment.</div>
+    <div class="revision-item"><strong>Secrets in CI:</strong> GitHub Secrets stored encrypted in repository. Referenced as ${{ secrets.NAME }} in workflows. Automatically masked in logs. Never in YAML files or echo statements.</div>
+    <div class="revision-item"><strong>needs: in GitHub Actions:</strong> Job dependency. "needs: [test-unit, test-security]" means this job runs only after both listed jobs succeed. Creates a DAG of jobs.</div>
+    <div class="revision-item"><strong>environment: production:</strong> GitHub environment with optional protection rules (required reviewers, wait timers). "deploy" job requires manual approval before running.</div>
+    <div class="revision-item"><strong>Test pyramid for AI:</strong> Unit (fast, offline, many) → Security (adversarial, 0 false negatives) → Integration (services needed) → Eval regression (quality gate before deploy).</div>
+  </div>
+</div>
+
+<div class="flashcard-deck" id="ch31-flashcards">
+  <h3>🃏 Flashcards — Chapter 31</h3>
+  <div class="flashcard" data-id="fc31-1">
+    <div class="flashcard-front">Why is an eval regression test needed as a deployment gate for AI systems?</div>
+    <div class="flashcard-back">Traditional software: unit tests verify deterministic behavior. AI systems: LLM responses are probabilistic. A code change (new prompt, new model version, new retrieval) can degrade quality in ways unit tests don't catch. Eval regression test: run gold-standard dataset against the system before every deployment. If pass_rate drops from 85% to 60% → regression detected → deployment blocked. Protects against silent quality degradation. Rule: deploy only when eval passes, not just when unit tests pass.</div>
+  </div>
+  <div class="flashcard" data-id="fc31-2">
+    <div class="flashcard-front">What is the "needs" keyword in GitHub Actions and when do you use it?</div>
+    <div class="flashcard-back">needs: creates job dependencies. "needs: [test-unit, test-security]" means: this job waits for both listed jobs to succeed before starting. If any listed job fails, this job is skipped. Use for: (1) Sequential dependencies (build after tests pass). (2) Parallel independence (unit tests and security tests run simultaneously). (3) Deployment gates (deploy only after all test jobs + eval pass). Without needs: all jobs run in parallel. With needs: jobs form a directed acyclic graph (DAG).</div>
+  </div>
+</div>
+
+<div class="assessment-box">
+  <h3>📝 Chapter 31 Assessment</h3>
+  <div class="quiz-container" id="ch31-quiz">
+    <div class="quiz-question" data-q="1">
+      <p><strong>Q1.</strong> You update the LLM system prompt in your RAG service. All unit tests pass. Should you deploy immediately?</p>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Yes — unit tests passing means the code is correct<div class="incorrect-fb">❌ Unit tests verify code logic, not LLM quality. A prompt change can silently degrade response quality, format consistency, or factual accuracy without breaking any unit test.</div></div>
+        <div class="quiz-option" data-correct="true" onclick="AIEM.checkAnswer(this)">No — run eval regression test first; prompt changes affect quality in ways unit tests can't detect<div class="correct-fb">✅ Correct! Prompt changes are the most common source of silent quality regression. The eval regression runner in CI runs the gold-standard dataset against the updated system. If pass_rate drops below threshold, the pipeline fails and blocks deployment. This catches prompt regressions before users experience degraded quality.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Only if security tests also pass<div class="incorrect-fb">❌ Security tests are necessary but not sufficient. Quality regression from prompt changes is a separate concern requiring eval testing.</div></div>
+        <div class="quiz-option" onclick="AIEM.checkAnswer(this)">Yes — prompts are just strings, they can't break tests<div class="incorrect-fb">❌ Exactly the problem: prompts are strings that unit tests ignore, but they fundamentally change LLM behavior. Eval regression is specifically for catching this.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chapter-nav">
+  <a href="ch30_docker.html" class="nav-prev">← Ch 30: Docker</a>
+  <a href="../index.html" class="nav-home">🏠 Dashboard</a>
+  <a href="ch32_deployment.html" class="nav-next">Ch 32: Deployment →</a>
+</div>
+
+</div><!-- .page-container -->
+</div><!-- #main-content -->
+<script src="../assets/js/platform.js"></script>
+</body>
+</html>

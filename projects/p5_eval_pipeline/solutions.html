@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Solutions | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.solution-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #3fb950;border-radius:10px;padding:20px;margin-bottom:20px;}
+.solution-card h3{color:#3fb950;margin:0 0 10px;}
+.note-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:6px;padding:10px 14px;margin:12px 0;font-size:12px;color:#79c0ff;}
+.warning-box{background:#1c1a0f;border:1px solid #bb8009;border-radius:8px;padding:12px 16px;margin:12px 0;color:#e3b341;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item active">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>✅ Solutions</h1>
+<p>Complete solutions. Attempt each exercise yourself first.</p>
+<div class="warning-box"><strong>Spoiler Warning:</strong> Try the exercises before reading solutions.</div>
+
+<h2>Level 1 Solutions</h2>
+
+<div class="solution-card">
+  <h3>Solution 1.1 — /version Endpoint</h3>
+  <pre>import sys
+
+@app.get("/version", tags=["System"])
+async def get_version(
+    platform: Annotated[PlatformState, Depends(get_platform)]
+):
+    return {
+        "version": VERSION,
+        "python_version": sys.version.split()[0],
+        "environment": platform.settings.environment,
+        "offline": platform.settings.is_offline,
+    }
+
+# Test:
+def test_version_endpoint(self, client):
+    resp = client.get("/version")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["version"] == "1.0.0"
+    assert "python_version" in data
+    assert data["environment"] == "development"</pre>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 1.2 — answer_completeness Metric</h3>
+  <pre># evaluation.py
+def compute_answer_completeness(answer: str, ground_truth: str) -> float:
+    if not answer or not ground_truth:
+        return 0.0
+    gt_kw = _keywords(ground_truth)
+    a_kw = _keywords(answer)
+    if not gt_kw:
+        return 1.0
+    return len(gt_kw & a_kw) / len(gt_kw)
+
+# models.py — add to EvalMetrics:
+answer_completeness: float = Field(default=0.0, ge=0.0, le=1.0)
+
+# RAGEvaluator.evaluate_sample():
+completeness = compute_answer_completeness(
+    sample.generated_answer, sample.ground_truth
+)
+overall = (faithfulness + answer_relevance + context_recall + context_precision + completeness) / 5.0
+return {..., "answer_completeness": round(completeness, 4), "overall_score": ...}</pre>
+</div>
+
+<h2>Level 2 Solutions</h2>
+
+<div class="solution-card">
+  <h3>Solution 2.1 — Per-Key Rate Limiting</h3>
+  <pre># security.py
+async def check_rate_limit(
+    request: Request,
+    api_key: str | None = Security(API_KEY_HEADER),  # read key
+    settings: Settings = Depends(get_settings),
+) -> None:
+    if not settings.rate_limit_enabled:
+        return
+    # Use API key as the rate limit key (falls back to IP)
+    rate_key = api_key if api_key else (
+        request.client.host if request.client else "unknown"
+    )
+    limiter = get_rate_limiter()
+    if not limiter.check(rate_key):
+        raise HTTPException(status_code=429, detail="Rate limit exceeded")</pre>
+  <div class="note-box"><strong>Note:</strong> Per-key limiting requires auth to run before rate limiting. With the current order (auth dependency + rate limit dependency), this works naturally since verify_api_key runs first and returns 401 before rate limiting is checked.</div>
+</div>
+
+<div class="solution-card">
+  <h3>Solution 2.2 — Prometheus Metrics (key concept)</h3>
+  <pre>@app.get("/metrics/prometheus", response_class=PlainTextResponse, tags=["System"])
+async def prometheus_metrics(...):
+    snap = metrics.snapshot()
+    lines = [
+        "# HELP platform_requests_total Total HTTP requests",
+        "# TYPE platform_requests_total counter",
+        f"platform_requests_total {snap['total_requests']}",
+        "",
+        "# HELP platform_avg_latency_ms Average response time",
+        "# TYPE platform_avg_latency_ms gauge",
+        f"platform_avg_latency_ms {snap['avg_response_time_ms']}",
+        "",
+        "# HELP platform_errors_total Total error responses",
+        "# TYPE platform_errors_total counter",
+        f"platform_errors_total {snap['error_count']}",
+    ]
+    return "\n".join(lines) + "\n"</pre>
+</div>
+
+<h2>Capstone Challenge — /compare Outline</h2>
+
+<div class="solution-card">
+  <h3>Capstone Solution (structural key concepts)</h3>
+  <pre># models.py
+class RAGConfig(BaseModel):
+    mode: RetrievalMode = RetrievalMode.HYBRID
+    top_k: int = Field(default=5, ge=1, le=20)
+
+class CompareRequest(BaseModel):
+    questions: list[str] = Field(min_length=1, max_length=20)
+    config_a: RAGConfig = Field(default_factory=RAGConfig)
+    config_b: RAGConfig = Field(default_factory=RAGConfig)
+
+class CompareResult(BaseModel):
+    config_a_metrics: EvalMetrics
+    config_b_metrics: EvalMetrics
+    winner_per_metric: dict[str, str]  # "faithfulness" → "A" | "B" | "tie"
+
+# api.py
+@app.post("/api/v1/compare", response_model=CompareResult, tags=["Evaluation"])
+async def compare_configs(request: CompareRequest, platform: ..., auth: ...):
+    samples_a, samples_b = [], []
+    for question in request.questions:
+        # Config A
+        result_a = platform.rag.ask(question, mode=request.config_a.mode.value,
+                                     top_k=request.config_a.top_k)
+        samples_a.append(EvalSample(question=question,
+                                     generated_answer=result_a["answer"],
+                                     retrieved_contexts=[c.text for c, _ in result_a["chunks"]]))
+        # Config B
+        result_b = platform.rag.ask(question, mode=request.config_b.mode.value,
+                                     top_k=request.config_b.top_k)
+        samples_b.append(EvalSample(question=question, generated_answer=result_b["answer"],
+                                     retrieved_contexts=[c.text for c, _ in result_b["chunks"]]))
+    eval_a = platform.evaluator.evaluate_batch(samples_a)["metrics"]
+    eval_b = platform.evaluator.evaluate_batch(samples_b)["metrics"]
+    # Determine winners
+    winners = {}
+    for metric in ["faithfulness", "answer_relevance", "context_recall", "context_precision"]:
+        va = getattr(eval_a, metric)
+        vb = getattr(eval_b, metric)
+        winners[metric] = "A" if va > vb else ("B" if vb > va else "tie")
+    return CompareResult(config_a_metrics=eval_a, config_b_metrics=eval_b, winner_per_metric=winners)</pre>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

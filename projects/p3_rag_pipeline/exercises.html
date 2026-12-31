@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3: Exercises | Knowledge Base API</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.level-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;margin-right:8px;}
+.level-1{background:rgba(63,185,80,.2);color:#3fb950;border:1px solid rgba(63,185,80,.4);}
+.level-2{background:rgba(255,166,87,.2);color:#ffa657;border:1px solid rgba(255,166,87,.4);}
+.level-3{background:rgba(248,81,73,.2);color:#f85149;border:1px solid rgba(248,81,73,.4);}
+.exercise-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;}
+.hint-box{background:#1a1a0d;border:1px solid #bb8009;border-radius:6px;padding:10px 14px;margin:12px 0;font-size:12px;color:#e3b341;}
+.check-list{list-style:none;padding-left:0;}
+.check-list li{padding:3px 0;color:#8b949e;font-size:12px;}
+.check-list li::before{content:"☐ ";color:#58a6ff;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P3</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P3: Knowledge Base API</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item active">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>✏️ Exercises</h1>
+<p>Three levels of increasingly independent exercises. Solutions are in <a href="solutions.html">solutions.html</a>.</p>
+
+<h2>Level 1 — Guided</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-1">Level 1</span> Exercise 1.1 — Add a Source Filter Query Parameter</h3>
+  <p>The <code>GET /api/v1/documents</code> endpoint currently returns all documents. Add an optional <code>source_contains</code> query parameter that filters documents by partial source path match.</p>
+  <h3>Requirements:</h3>
+  <ul>
+    <li>Add <code>source_contains: str | None = None</code> query parameter to <code>list_documents()</code></li>
+    <li>Filter <code>docs_raw</code> using <code>if source_contains in d.get("source", "")</code></li>
+    <li>Update <code>DocumentListResponse.total</code> to reflect the filtered count</li>
+    <li>Write 1 test: ingest 2 docs with different sources, filter returns only 1</li>
+  </ul>
+  <div class="hint-box">
+    <strong>Hint:</strong> FastAPI query params use the same function signature as route params but without Path():
+    <pre>async def list_documents(
+    source_contains: str | None = None,
+    state: Annotated[AppState, Depends(get_app_state)] = ...,
+)</pre>
+  </div>
+  <ul class="check-list">
+    <li>GET /api/v1/documents?source_contains=fastapi returns only FastAPI docs</li>
+    <li>GET /api/v1/documents (no filter) returns all docs</li>
+    <li>Test passes</li>
+  </ul>
+</div>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-1">Exercise 1.2 — Add X-Request-ID Header</span></h3>
+  <p>Add a middleware that generates a unique request ID for every request and includes it in both the request (for downstream logging) and response headers.</p>
+  <div class="hint-box">
+    <strong>Hint:</strong> Use <code>import uuid; request_id = str(uuid.uuid4())[:8]</code>. Add to response headers: <code>response.headers["X-Request-ID"] = request_id</code>
+  </div>
+  <ul class="check-list">
+    <li>Every response has X-Request-ID header</li>
+    <li>IDs are unique across requests</li>
+    <li>Test: two requests return different IDs</li>
+  </ul>
+</div>
+
+<h2>Level 2 — Partial Scaffolding</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-2">Level 2</span> Exercise 2.1 — Add a /ask/batch Endpoint</h3>
+  <p>Add a <code>POST /api/v1/ask/batch</code> endpoint that answers multiple questions in one request and returns a list of AskResponse objects.</p>
+  <h3>Starter code:</h3>
+  <pre>class BatchAskRequest(BaseModel):
+    questions: list[str] = Field(min_length=1, max_length=10)
+    mode: RetrievalMode = RetrievalMode.HYBRID
+    provider: LLMProvider = LLMProvider.MOCK
+    top_k: int = Field(default=3, ge=1, le=10)
+
+class BatchAskResponse(BaseModel):
+    results: list[AskResponse]
+    total_time_ms: float
+
+@app.post("/api/v1/ask/batch", response_model=BatchAskResponse, tags=["RAG"])
+async def ask_batch(
+    request: BatchAskRequest,
+    state: Annotated[AppState, Depends(get_app_state)],
+) -> BatchAskResponse:
+    t0 = time.monotonic()
+    results = []
+    for question in request.questions:
+        # TODO: reuse the existing ask() logic
+        # Hint: create an AskRequest and call the ask() logic
+        ...
+    return BatchAskResponse(
+        results=results,
+        total_time_ms=(time.monotonic() - t0) * 1000,
+    )</pre>
+  <ul class="check-list">
+    <li>POST /api/v1/ask/batch with 3 questions returns 3 AskResponse objects</li>
+    <li>Max 10 questions enforced (422 for more)</li>
+    <li>Test passes</li>
+  </ul>
+</div>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-2">Exercise 2.2 — Add BM25 Diagnostics to Search Response</span></h3>
+  <p>Add BM25-specific diagnostics to the SearchResponse when mode=bm25 or mode=hybrid. Report: total BM25 chunks searched, average BM25 score, top BM25 score.</p>
+  <h3>Starter:</h3>
+  <pre>class BM25Diagnostics(BaseModel):
+    total_indexed: int
+    avg_score: float
+    max_score: float
+
+class SearchResponse(BaseModel):  # Updated
+    ...
+    bm25_diagnostics: BM25Diagnostics | None = None</pre>
+  <ul class="check-list">
+    <li>bm25_diagnostics is populated for bm25 and hybrid modes</li>
+    <li>bm25_diagnostics is None for semantic mode</li>
+    <li>total_indexed matches BM25 index size</li>
+  </ul>
+</div>
+
+<h2>Level 3 — Independent Challenge</h2>
+
+<div class="exercise-card">
+  <h3><span class="level-badge level-3">Level 3</span> Independent Challenge — Configurable Retrieval Strategy Plugin</h3>
+  <p>Implement a configurable retrieval strategy system behind a common interface, then register a new TF-IDF strategy.</p>
+
+  <h3>Requirements:</h3>
+  <ol>
+    <li>Define a <code>RetrievalStrategy</code> abstract base class with a <code>search(query, top_k) → list[tuple[InternalChunk, float]]</code> method</li>
+    <li>Refactor <code>BM25Index</code> to implement <code>RetrievalStrategy</code></li>
+    <li>Implement a <code>TFIDFStrategy</code> that uses term frequency × inverse document frequency (simpler than BM25 — no length normalisation)</li>
+    <li>Register strategies by name: <code>{"bm25": BM25Strategy, "tfidf": TFIDFStrategy}</code></li>
+    <li>Add a <code>retrieval_strategy</code> query parameter to <code>POST /api/v1/search</code></li>
+    <li>Write 3 tests for the new strategy</li>
+  </ol>
+
+  <h3>TF-IDF formula (simpler than BM25):</h3>
+  <pre>score(t, d) = tf(t,d) * log(N / df(t))
+# Where: tf = term frequency in doc, N = total docs, df = doc frequency</pre>
+
+  <ul class="check-list">
+    <li>RetrievalStrategy ABC defined</li>
+    <li>BM25 and TFIDF both implement it</li>
+    <li>Strategy registry works by name</li>
+    <li>POST /search?retrieval_strategy=tfidf works</li>
+    <li>3 tests for TFIDFStrategy pass</li>
+    <li>Existing BM25 tests still pass</li>
+  </ul>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

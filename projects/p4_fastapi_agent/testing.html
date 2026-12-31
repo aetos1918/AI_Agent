@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4: Testing Strategy | AI Engineering Agent</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:16px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0;}
+th{background:#1f2937;color:#e6edf3;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;}
+td{padding:7px 12px;border-top:1px solid #21262d;color:#8b949e;}
+tr:hover td{background:#1c2128;}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;}
+.b-unit{background:rgba(63,185,80,.15);color:#3fb950;border:1px solid rgba(63,185,80,.3);}
+.b-int{background:rgba(88,166,255,.15);color:#58a6ff;border:1px solid rgba(88,166,255,.3);}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P4</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P4: AI Engineering Agent</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item active">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🔬 Testing Strategy</h1>
+<p>How to test an AI agent with stateful workflows, tool execution, and MCP server — without API keys, without network, without external dependencies.</p>
+
+<div class="info-box">
+  <strong>Run the tests:</strong>
+  <pre style="margin:4px 0 0;background:transparent;border:none;padding:0">cd projects/p4_fastapi_agent/app
+uv pip install pydantic pytest
+python -m pytest tests/ -v --tb=short</pre>
+</div>
+
+<h2>Test Architecture Principles</h2>
+
+<ul>
+  <li><strong>No API calls</strong>: MOCK LLM provider — deterministic tool selection, no Gemini/OpenAI</li>
+  <li><strong>Offline data</strong>: Synthetic JSON files in data/. Tools have inline fallback data.</li>
+  <li><strong>Pure function tools</strong>: No shared state between tests. Each test call is independent.</li>
+  <li><strong>Immutable state</strong>: AgentState.model_copy() — tests can safely pass state between functions</li>
+  <li><strong>TOOL_REGISTRY restore</strong>: Tests that modify TOOL_REGISTRY always restore in try/finally</li>
+</ul>
+
+<h2>Test File Summary</h2>
+
+<table>
+  <thead>
+    <tr><th>Class</th><th>Tests</th><th>Coverage</th><th>Type</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>TestReadTestReport</td><td>4</td><td>read_test_report(): file load, fallback, failures, pass_rate</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestAnalyzeFailures</td><td>5</td><td>analyze_failures(): root causes, recommendations, confidence</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestSearchDocumentation</td><td>4</td><td>search_documentation(): results, BT query, empty query, filter</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestQueryTestResults</td><td>4</td><td>query_test_results(): list, FAILED filter, limit, summary</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestGetKnownIssues</td><td>4</td><td>get_known_issues(): list, component filter, severity filter</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestExecuteTool</td><td>3</td><td>execute_tool(): success, valid tool, failure recovery</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestAgentWorkflow</td><td>6</td><td>node_plan, node_execute, node_synthesize, trace, should_stop</td><td><span class="badge b-unit">Unit</span></td></tr>
+    <tr><td>TestEngineeringAgent</td><td>8</td><td>full run, multi-tool, trace, timing, limit, BT task, audio, display</td><td><span class="badge b-int">Integration</span></td></tr>
+    <tr><td>TestMCPServer</td><td>6</td><td>tools list, schemas, tool call, unknown tool error</td><td><span class="badge b-unit">Unit</span></td></tr>
+  </tbody>
+</table>
+
+<p><strong>Total: ~50 tests</strong> — all offline, all fast (&lt;5 seconds total), all isolated.</p>
+
+<h2>Key Testing Patterns</h2>
+
+<h3>Pattern 1: Testing a Pure Tool Function</h3>
+<pre>def test_analyze_failures_identifies_bt_cause(self):
+    failures = [{"name": "test_reconnect_after_disconnect", "severity": "HIGH"}]
+    result = analyze_failures({"failures": failures})
+    # Test the output contract, not implementation details
+    assert "root_causes" in result
+    causes = [c["cause"] for c in result["root_causes"]]
+    assert any("reconnect" in c.lower() or "timeout" in c.lower() for c in causes)</pre>
+
+<h3>Pattern 2: Testing a Workflow Node in Isolation</h3>
+<pre>def test_plan_node_generates_plan(self):
+    state = AgentState(task="Analyze BT failures", trace=ExecutionTrace(task="..."))
+    llm = LLMProvider("mock")
+    # Call node directly — no need to run the full workflow
+    new_state = node_plan(state, llm)
+    # Assert state delta, not internal implementation
+    assert new_state.plan  # plan was generated
+    assert new_state.status == AgentStatus.PLANNING
+    assert new_state.iteration == 1  # iteration incremented
+    assert new_state.trace.total_steps == 1  # trace recorded step</pre>
+
+<h3>Pattern 3: Testing Tool Failure Recovery</h3>
+<pre>def test_tool_failure_captured_gracefully(self):
+    from agent.tools import TOOL_REGISTRY, ToolName
+    original = TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES]
+    try:
+        def always_fail(params):
+            raise RuntimeError("simulated failure")
+        TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES] = always_fail
+        tc = ToolCall(tool_name=ToolName.GET_KNOWN_ISSUES, parameters={})
+        result = execute_tool(tc)
+        assert result.success is False
+        assert "simulated failure" in result.error
+    finally:
+        TOOL_REGISTRY[ToolName.GET_KNOWN_ISSUES] = original  # always restore</pre>
+
+<h3>Pattern 4: Testing the Full Agent Integration</h3>
+<pre>def test_agent_full_investigation_completes(self):
+    agent = EngineeringAgent(llm_provider="mock", max_iterations=15)
+    response = agent.run("Analyze the latest BT disconnect failures")
+    # Integration test: test observable outputs, not internal state
+    assert response.status == AgentStatus.COMPLETED
+    assert len(response.answer) > 50          # has content
+    assert len(response.tools_called) >= 2    # used multiple tools
+    assert response.total_time_ms > 0         # timing works
+    assert "Task:" in response.trace_summary  # trace recorded</pre>
+
+<h2>Running Tests</h2>
+
+<pre># Run all tests
+python -m pytest tests/ -v
+
+# Run a specific class
+python -m pytest tests/test_agent.py::TestEngineeringAgent -v
+
+# Run only unit tests (fast)
+python -m pytest tests/test_agent.py::TestReadTestReport tests/test_agent.py::TestAnalyzeFailures -v
+
+# Run with coverage
+uv pip install pytest-cov
+python -m pytest tests/ --cov=agent --cov-report=term-missing
+
+# Run tests matching a name pattern
+python -m pytest tests/ -k "mcp" -v</pre>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

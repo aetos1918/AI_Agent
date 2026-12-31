@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5: Revision | Production Platform</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#d2a8ff;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;font-size:13px;}
+.revision-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px;margin-bottom:16px;}
+.revision-card h3{color:#58a6ff;margin:0 0 8px;}
+.flashcard{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:14px;margin-bottom:10px;}
+.flashcard-q{color:#79c0ff;font-size:13px;font-weight:600;margin-bottom:8px;}
+.flashcard-a{color:#8b949e;font-size:12px;}
+.spaced-rep{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;margin-bottom:12px;}
+.sr-title{color:#3fb950;font-size:12px;font-weight:700;margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P5</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P5: Production Platform</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item">🐛 Debugging</a>
+    <a href="testing.html" class="nav-item">🔬 Testing</a>
+    <a href="revision.html" class="nav-item active">🔁 Revision</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🔁 Revision Planner — P5 Production Platform</h1>
+<p>Spaced repetition schedule and key concept flashcards for the Production AI Engineering Platform capstone.</p>
+
+<h2>Spaced Repetition Schedule</h2>
+<div class="spaced-rep"><div class="sr-title">Day 1 — First Review</div><p>Start the platform: <code>PYTHONPATH=src uvicorn platform.api:app --reload</code>. Open /docs. Test auth, ingest, ask. Run all tests.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 3 — Second Review</div><p>Explain the 4 RAGAS metrics without notes. Explain why offline proxies instead of real RAGAS in CI.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 7 — Third Review</div><p>Answer all interview questions. Explain multi-stage Docker build from memory.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 14 — Fourth Review</div><p>Build docker compose up --build. Add a new endpoint (Exercise 1.1) without reference.</p></div>
+<div class="spaced-rep"><div class="sr-title">Day 30 — Final Review</div><p>Demo the full platform to a colleague: start, auth, ingest, search, evaluate. Explain all design decisions.</p></div>
+
+<h2>Key Concept Flashcards</h2>
+
+<div class="revision-card">
+  <h3>Production vs Demo</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: Name 6 things that make P5 "production-ready" that a demo lacks.</div>
+    <div class="flashcard-a">A: (1) Auth — X-API-Key header validation. (2) Rate limiting — 60 rpm per IP. (3) Structured error responses — JSON not stack traces. (4) Request tracing — X-Request-ID per request. (5) Health checks — component-level status. (6) Docker — multi-stage, non-root user, docker compose up.</div>
+  </div>
+</div>
+
+<div class="revision-card">
+  <h3>RAGAS Metrics</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: What is faithfulness and how does P5 compute it offline?</div>
+    <div class="flashcard-a">A: Faithfulness = fraction of answer keywords found in retrieved contexts. Formula: |answer_kw ∩ context_kw| / |answer_kw|. Tells you if the answer is grounded in evidence (not hallucinated). Real RAGAS uses LLM NLI; P5 uses keyword overlap as a free proxy.</div>
+  </div>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: Why are offline evaluation proxies acceptable for CI?</div>
+    <div class="flashcard-a">A: CI runs on every push. Real RAGAS costs money + API keys + 1-5s per sample. Offline proxies: $0, no keys, deterministic (same input = same score), &lt;1ms. Use proxies for fast CI feedback; use real RAGAS for release testing or nightly evaluation.</div>
+  </div>
+</div>
+
+<div class="revision-card">
+  <h3>Pydantic Settings</h3>
+  <div class="flashcard">
+    <div class="flashcard-q">Q: How does Pydantic Settings enable the same code to run in dev, staging, and production?</div>
+    <div class="flashcard-a">A: Settings reads env vars → .env file → defaults (in that order). Development: no env vars, runs on defaults. Staging: some vars set. Production: all vars from secrets manager. Code never changes — only the environment does. This is the 12-factor app configuration principle.</div>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

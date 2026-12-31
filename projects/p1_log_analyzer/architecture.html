@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture | P1: Log Analyzer | AI Engineering Masterclass</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:16px;font-size:12px;overflow-x:auto;color:#a5d6ff}
+.arch-box{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;margin:16px 0}
+.arch-box h4{color:#58a6ff;margin-bottom:12px}
+.flow-diagram{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:20px;font-family:monospace;font-size:12px;color:#8b949e;overflow-x:auto}
+.decision-box{background:#1c2128;border-left:3px solid #d2a8ff;padding:12px 16px;margin:10px 0;border-radius:0 6px 6px 0}
+.decision-box strong{color:#d2a8ff}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+th{background:#161b22;color:#8b949e;text-transform:uppercase;font-size:11px;padding:10px 12px;border-bottom:1px solid #30363d;text-align:left}
+td{padding:9px 12px;border-bottom:1px solid #21262d;color:#e6edf3}
+</style>
+
+<style id="p1-layout">
+/* Self-contained sidebar + main layout */
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+/* Sidebar */
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color 0.15s,background 0.15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+/* Main content area — offset by sidebar width */
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+/* Typography */
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:15px;color:#d2a8ff;margin:20px 0 10px;}
+h4{font-size:14px;color:#e6edf3;margin:12px 0 8px;}
+p{color:#8b949e;margin:0 0 12px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul,ol{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:5px 0;}
+.text-muted{color:#8b949e;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Projects</div>
+    <a href="README.html" class="nav-item">P1: Log Analyzer</a>
+    <a href="architecture.html" class="nav-item active">Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">Implementation Guide</a>
+    <a href="labs.html" class="nav-item">Labs (1-6)</a>
+    <a href="exercises.html" class="nav-item">Exercises</a>
+    <a href="solutions.html" class="nav-item">Solutions</a>
+    <a href="debugging.html" class="nav-item">Debugging Guide</a>
+    <a href="testing.html" class="nav-item">Testing</a>
+    <a href="interview_questions.html" class="nav-item">Interview Questions</a>
+    <div class="nav-section-title">Volumes</div>
+    <a href="../../index.html" class="nav-item">Back to Masterclass</a>
+  </nav>
+</div>
+<div class="main-content">
+  <div class="content-wrapper">
+    <h1>System Architecture</h1>
+    <p class="text-muted">Understanding WHY each architectural decision was made is as important as knowing WHAT was built.</p>
+
+    <h2>Processing Pipeline</h2>
+    <div class="flow-diagram">
+<pre style="border:none;background:none;padding:0;color:#8b949e">
+┌─────────────────────────────────────────────────────────────────┐
+│                    INPUT                                        │
+│  .log / .txt file  ──or──  inline text  ──or──  --demo flag    │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │
+                    ┌──────▼──────┐
+                    │   parser    │  parse_lines()
+                    │             │  Multi-format timestamp extraction
+                    │             │  Lenient: no line is ever dropped
+                    └──────┬──────┘
+                           │  List[LogLine]
+                    ┌──────▼──────┐
+                    │  classifier │  classify_lines()
+                    │             │  11 rules, ordered by severity
+                    │             │  First match wins per line
+                    └──────┬──────┘
+                           │  List[FailureEvent]
+                    ┌──────▼──────┐
+                    │   grouper   │  group_events()
+                    │             │  Temporal + type clustering
+                    │             │  Detects "storms" and patterns
+                    └──────┬──────┘
+                           │  List[FailureGroup]
+                    ┌──────▼──────────────────┐
+                    │  offline_analyzer        │  analyze_text()
+                    │                          │  Builds IncidentSummary
+                    │  Factual findings only   │  Rule-based actions
+                    │  No LLM, no network      │  Deterministic output
+                    └──────┬───────────────────┘
+                           │  IncidentSummary (complete)
+              ┌────────────┴────────────┐
+              │  OPTIONAL LLM LAYER     │
+              │  enrich_with_llm()      │
+              │  provider=mock|gemini   │
+              │  Attaches hypotheses    │
+              │  NEVER modifies facts   │
+              └────────────┬────────────┘
+                           │  IncidentSummary (enriched)
+              ┌────────────┼────────────┐
+              ▼            ▼            ▼
+         Terminal        JSON          HTML
+         format_      save_json()  save_html()
+         terminal()
+</pre>
+    </div>
+
+    <h2>Module Responsibilities</h2>
+    <table>
+      <thead>
+        <tr><th>Module</th><th>Responsibility</th><th>Key Design Decision</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>models.py</strong></td>
+          <td>Pydantic v2 data models: LogLine, FailureEvent, FailureGroup, LLMAnalysis, IncidentSummary</td>
+          <td>AnalysisSource enum (OBSERVED/RULE_BASED/LLM_HYPOTHESIS) forces developers to label their findings honestly</td>
+        </tr>
+        <tr>
+          <td><strong>parser.py</strong></td>
+          <td>Converts raw log text to structured LogLine objects</td>
+          <td>Lenient parsing — unmatched lines stored as-is. No silent data loss. 6 timestamp patterns tried in order.</td>
+        </tr>
+        <tr>
+          <td><strong>classifier.py</strong></td>
+          <td>Applies 11 rules to detect failure event types</td>
+          <td>Open/Closed Principle: add rules without modifying existing code. CLASSIFIER_RULES list is the extension point.</td>
+        </tr>
+        <tr>
+          <td><strong>grouper.py</strong></td>
+          <td>Clusters related events into named FailureGroups</td>
+          <td>Groups by type first, then temporal proximity. Prevents "15 bugs" appearing as "1 storm".</td>
+        </tr>
+        <tr>
+          <td><strong>offline_analyzer.py</strong></td>
+          <td>Orchestrates the full analysis pipeline</td>
+          <td>Returns complete IncidentSummary without LLM. This is the primary output — LLM is an enhancement.</td>
+        </tr>
+        <tr>
+          <td><strong>llm_analyzer.py</strong></td>
+          <td>Optionally enriches summary with AI hypotheses</td>
+          <td>Graceful degradation: if LLM fails, returns unchanged summary. LLM failure must never break core analysis.</td>
+        </tr>
+        <tr>
+          <td><strong>reporter.py</strong></td>
+          <td>Renders IncidentSummary in multiple formats</td>
+          <td>Separation of concerns — presentation is separate from analysis logic.</td>
+        </tr>
+        <tr>
+          <td><strong>cli.py</strong></td>
+          <td>Command-line interface</td>
+          <td>Exit code 1 for critical events = CI/CD integration. Exit code 0 = clean.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Key Architectural Decisions</h2>
+
+    <div class="arch-box">
+      <h4>Decision 1: Offline-First, LLM-Optional</h4>
+      <div class="decision-box">
+        <strong>WHY:</strong> In a real engineering workflow, you cannot block incident triage on LLM API availability.
+        Network outages, API rate limits, missing credentials — all would halt analysis. The offline engine
+        is the guaranteed path. LLM is a "nice to have" that adds hypotheses but never blocks.
+      </div>
+      <p style="color:#8b949e;font-size:13px">
+        This also means every output of the offline analyzer is deterministic and testable — same input
+        always produces same output. LLM responses are not deterministic, which is why they are always
+        labelled as hypotheses and kept separate from factual findings.
+      </p>
+    </div>
+
+    <div class="arch-box">
+      <h4>Decision 2: Open/Closed Principle for Classifier Rules</h4>
+      <div class="decision-box">
+        <strong>WHY:</strong> Real teams need to add domain-specific rules (e.g., a new chipset with
+        unique error patterns). The design allows adding a rule without touching any existing code.
+        Each rule is independently testable. Bugs in new rules cannot break existing rules.
+      </div>
+      <pre># Adding a new rule: ZERO changes to existing files
+def _classify_watchdog_reset(line: LogLine) -> FailureEvent | None:
+    if "WATCHDOG RESET" not in line.raw_text.upper():
+        return None
+    return FailureEvent(event_type=EventType.PANIC, severity=Severity.CRITICAL, ...)
+
+# Just append to the registry:
+CLASSIFIER_RULES.append(_classify_watchdog_reset)</pre>
+    </div>
+
+    <div class="arch-box">
+      <h4>Decision 3: Explicit AnalysisSource Labelling</h4>
+      <div class="decision-box">
+        <strong>WHY:</strong> In AI-augmented engineering tools, it is critical to know WHAT BASIS
+        a finding rests on. An observed PANIC in the log is a fact. An LLM hypothesis about why
+        it happened is speculation. Conflating these leads to wasted engineering time chasing
+        incorrect root causes.
+      </div>
+      <pre>class AnalysisSource(str, Enum):
+    OBSERVED = "OBSERVED"           # Direct quote from log
+    RULE_BASED = "RULE_BASED"       # Pattern match inference
+    LLM_HYPOTHESIS = "LLM_HYPOTHESIS"  # AI suggestion — validate before acting</pre>
+    </div>
+
+    <div class="arch-box">
+      <h4>Decision 4: Pydantic v2 Models for All Data</h4>
+      <div class="decision-box">
+        <strong>WHY:</strong> Pydantic provides automatic validation, serialization, and type safety.
+        When we call model.model_dump(), we get clean JSON that tools and dashboards can consume.
+        Without Pydantic, serializing nested dataclasses with Optional fields and datetime objects
+        requires significant boilerplate.
+      </div>
+    </div>
+
+    <h2>Data Flow: IncidentSummary Fields</h2>
+    <div class="arch-box">
+      <h4>What goes in each section of IncidentSummary</h4>
+      <table>
+        <thead><tr><th>Field</th><th>Source</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>rule_based_summary</td><td>offline_analyzer</td><td>Factual sentence about what was found</td></tr>
+          <tr><td>events</td><td>classifier</td><td>Individual FailureEvents with OBSERVED evidence</td></tr>
+          <tr><td>groups</td><td>grouper</td><td>Clusters with RULE_BASED suspected causes</td></tr>
+          <tr><td>immediate_actions</td><td>offline_analyzer</td><td>Rule-based investigation steps</td></tr>
+          <tr><td>llm_analysis</td><td>llm_analyzer (optional)</td><td>LLM_HYPOTHESIS — requires validation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Extensibility Points</h2>
+    <p style="color:#8b949e;font-size:13px;margin-bottom:12px">The Independent Challenge for this project is to add a new classifier rule. Here are the designed extension points:</p>
+    <ul style="color:#8b949e;font-size:13px;padding-left:20px">
+      <li><strong>classifier.py → CLASSIFIER_RULES</strong>: Add new failure detection rules</li>
+      <li><strong>llm_analyzer.py → provider dispatch</strong>: Add new LLM providers (OpenAI, Anthropic, Ollama)</li>
+      <li><strong>reporter.py</strong>: Add new output formats (CSV, Markdown, Slack webhook)</li>
+      <li><strong>models.py → EventType</strong>: Add new event categories</li>
+    </ul>
+
+  </div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3: Debugging Guide | Knowledge Base API</title>
+<link rel="stylesheet" href="../../assets/css/platform.css">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#161b22;border-right:1px solid #30363d;padding:0;z-index:100;}
+.sidebar-header{padding:20px 16px 12px;border-bottom:1px solid #30363d;}
+.sidebar-logo{font-size:14px;font-weight:800;color:#58a6ff;line-height:1.2;}
+.sidebar-subtitle{font-size:11px;color:#8b949e;margin-top:3px;}
+.sidebar-nav{padding:12px 0;}
+.nav-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b949e;padding:12px 16px 4px;font-weight:700;}
+.nav-item{display:block;padding:7px 16px;font-size:12.5px;color:#8b949e;text-decoration:none;transition:color .15s,background .15s;}
+.nav-item:hover{color:#e6edf3;background:#1c2128;}
+.nav-item.active{color:#58a6ff;background:#1c2128;border-left:2px solid #58a6ff;}
+.main-content{margin-left:240px;min-height:100vh;}
+.content-wrapper{max-width:960px;margin:0 auto;padding:32px 40px 60px;}
+h1{font-size:26px;font-weight:800;margin:0 0 12px;background:linear-gradient(90deg,#58a6ff,#d2a8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+h2{font-size:18px;color:#58a6ff;border-bottom:1px solid #30363d;padding-bottom:8px;margin:32px 0 16px;}
+h3{font-size:14px;color:#f85149;margin:0 0 8px;}
+p{color:#8b949e;margin:0 0 10px;font-size:13px;}
+a{color:#58a6ff;}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:12px;color:#a5d6ff;}
+ul{padding-left:20px;color:#8b949e;font-size:13px;}
+li{margin:4px 0;}
+pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:14px;font-size:12px;overflow-x:auto;color:#a5d6ff;line-height:1.6;}
+.bug-card{background:#161b22;border:1px solid #30363d;border-left:3px solid #f85149;border-radius:8px;padding:18px;margin-bottom:18px;}
+.fix-box{background:#0a1a0a;border:1px solid #238636;border-left:3px solid #3fb950;border-radius:0 6px 6px 0;padding:12px 16px;margin-top:10px;}
+.fix-label{font-size:10px;color:#3fb950;font-weight:700;text-transform:uppercase;margin-bottom:6px;}
+.info-box{background:#0d1f2d;border:1px solid #0d4a7a;border-radius:8px;padding:12px 16px;margin:12px 0;color:#79c0ff;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">AI Engineering</div>
+    <div class="sidebar-subtitle">Masterclass · P3</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">P3: Knowledge Base API</div>
+    <a href="README.html" class="nav-item">📋 Project Overview</a>
+    <a href="architecture.html" class="nav-item">🏛️ Architecture</a>
+    <a href="implementation_guide.html" class="nav-item">📖 Implementation Guide</a>
+    <a href="labs.html" class="nav-item">🧪 Labs (1–8)</a>
+    <a href="exercises.html" class="nav-item">✏️ Exercises</a>
+    <a href="solutions.html" class="nav-item">✅ Solutions</a>
+    <a href="debugging.html" class="nav-item active">🐛 Debugging Guide</a>
+    <a href="testing.html" class="nav-item">🔬 Testing Strategy</a>
+    <a href="interview_questions.html" class="nav-item">🎯 Interview Questions</a>
+    <div class="nav-section-title">Navigation</div>
+    <a href="../../index.html" class="nav-item">🏠 Masterclass Dashboard</a>
+  </nav>
+</div>
+
+<div class="main-content">
+<div class="content-wrapper">
+
+<h1>🐛 Debugging Guide</h1>
+<p>Common failures, root causes, and fixes for the Knowledge Base API. Organised by component.</p>
+
+<div class="info-box">
+  <strong>First step:</strong> Enable debug logging and check the server console.
+  <pre style="margin:6px 0 0;background:transparent;border:none;padding:0">uvicorn knowledge_api.app:app --reload --log-level debug</pre>
+</div>
+
+<h2>Installation & Startup</h2>
+
+<div class="bug-card">
+  <h3>ImportError: No module named 'fastapi'</h3>
+  <p>FastAPI is not installed in the active virtual environment.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix</div>
+    <pre>uv pip install fastapi uvicorn pydantic python-dotenv python-multipart</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>ImportError: No module named 'knowledge_api'</h3>
+  <p>Python cannot find the package. The src/ directory is not on the Python path.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix — Run from app/ directory using uvicorn</div>
+    <pre>cd projects/p3_rag_pipeline/app
+uvicorn knowledge_api.app:app --reload</pre>
+    <div class="fix-label" style="margin-top:8px">Fix — Or install as editable package</div>
+    <pre>uv pip install -e .   # From app/ directory</pre>
+  </div>
+</div>
+
+<h2>API Errors</h2>
+
+<div class="bug-card">
+  <h3>422 Unprocessable Entity on /documents/ingest</h3>
+  <p>The request body failed Pydantic validation. The 422 response body tells you which field failed and why.</p>
+  <div class="fix-box">
+    <div class="fix-label">Read the validation error</div>
+    <pre>curl -X POST http://localhost:8000/api/v1/documents/ingest \
+  -H "Content-Type: application/json" \
+  -d '{"content": "hi"}' | python -m json.tool
+# Look for: "detail" with field-level errors</pre>
+    <div class="fix-label" style="margin-top:8px">Common causes</div>
+    <ul>
+      <li>content too short (min 10 chars)</li>
+      <li>chunk_overlap >= chunk_size</li>
+      <li>chunk_size > 4096 or &lt; 50</li>
+    </ul>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>404 Not Found on DELETE /documents/{doc_id}</h3>
+  <p>The doc_id does not exist in the BM25 index (not the ChromaDB).</p>
+  <div class="fix-box">
+    <div class="fix-label">List documents first to get valid IDs</div>
+    <pre>curl http://localhost:8000/api/v1/documents | python -m json.tool
+# Copy a doc_id from the response
+curl -X DELETE http://localhost:8000/api/v1/documents/&lt;the_id&gt;</pre>
+  </div>
+</div>
+
+<h2>Search Issues</h2>
+
+<div class="bug-card">
+  <h3>BM25 search returns empty results</h3>
+  <p>No documents have been indexed yet, or the query terms don't match any indexed content.</p>
+  <div class="fix-box">
+    <div class="fix-label">Diagnosis</div>
+    <pre>curl http://localhost:8000/health | python -m json.tool
+# Check: index_size should be > 0
+
+curl http://localhost:8000/api/v1/documents
+# If total = 0, ingest documents first</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Semantic search returns all scores near 0</h3>
+  <p>The mock embedder produces deterministic vectors. If the query and chunks share no vocabulary, similarity is near zero. This is expected behaviour for the MOCK provider.</p>
+  <div class="fix-box">
+    <div class="fix-label">Use hybrid mode instead</div>
+    <pre>curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "exact keywords from document", "mode": "hybrid"}'</pre>
+    <div class="fix-label" style="margin-top:8px">Or install real embedding support</div>
+    <pre>uv pip install chromadb  # from P2
+# Then set PYTHONPATH to include P2 src/</pre>
+  </div>
+</div>
+
+<h2>SSE Streaming Issues</h2>
+
+<div class="bug-card">
+  <h3>SSE stream returns no data with curl</h3>
+  <p>curl buffers output by default. Use <code>-N</code> (no-buffer) for streaming.</p>
+  <div class="fix-box">
+    <div class="fix-label">Fix</div>
+    <pre>curl -N -X POST http://localhost:8000/api/v1/ask/stream \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is RAG?"}'</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>TestClient returns whole SSE body at once (not streaming)</h3>
+  <p>TestClient doesn't do real HTTP streaming — it returns the complete response body. Use <code>resp.text</code> to check SSE format and parse event types.</p>
+  <div class="fix-box">
+    <div class="fix-label">Test SSE format, not streaming behaviour</div>
+    <pre>resp = client.post("/api/v1/ask/stream", json={"question": "test?"})
+# Check format:
+assert "event: sources" in resp.text
+assert "event: token" in resp.text
+assert "event: done" in resp.text</pre>
+  </div>
+</div>
+
+<h2>Test Failures</h2>
+
+<div class="bug-card">
+  <h3>Tests fail with AppState not found</h3>
+  <p>The lifespan didn't run, so <code>app.state.app_state</code> doesn't exist.</p>
+  <div class="fix-box">
+    <div class="fix-label">Use TestClient as context manager (triggers lifespan)</div>
+    <pre>with TestClient(app) as client:
+    resp = client.get("/health")
+
+# OR: use the fixture from conftest.py which uses dependency_overrides
+# so AppState is never needed from app.state</pre>
+  </div>
+</div>
+
+<div class="bug-card">
+  <h3>Tests pass individually but fail together (state pollution)</h3>
+  <p>The AppState (or BM25 index) is shared between tests that should be isolated.</p>
+  <div class="fix-box">
+    <div class="fix-label">Use function-scoped fixtures (default in pytest)</div>
+    <pre># conftest.py uses @pytest.fixture() (function scope by default)
+# Each test gets its own mock_state with fresh RetrievalEngine
+
+# If you see state pollution, verify the fixture scope:
+@pytest.fixture()   # function scope ← correct
+def mock_state(): ...
+
+# NOT:
+@pytest.fixture(scope="session")  # ← wrong for stateful tests</pre>
+  </div>
+</div>
+
+</div>
+</div>
+<script src="../../assets/js/platform.js"></script>
+</body>
+</html>
